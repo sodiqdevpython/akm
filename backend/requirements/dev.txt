@@ -1,0 +1,12 @@
+-r base.txt
+# pytest 9.2 Python 3.10.0 da ichki xato beradi ('NodeId' object has no attribute '_str_cache')
+pytest>=8.3,<9
+pytest-django>=4.9
+pytest-cov>=6.0
+# hypothesis 6.150+ ham Python 3.10.0 da yiqiladi ('TreeNode' object has no attribute 'is_exhausted').
+# Python 3.10.1+ / 3.12 ga o'tilganda bu ikki cheklovni olib tashlash mumkin.
+hypothesis>=6.120,<6.141
+# vaqtga bog'liq testlar: sessiya muddati, kirish cheklovi, kechikish
+time-machine>=2.16
+ruff>=0.8
+mypy>=1.13

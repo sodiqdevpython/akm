@@ -1,0 +1,432 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "shadcn/tailwind.css";
+
+@custom-variant dark (&:is(.dark *));
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --font-sans: var(--font-inter-tight), system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+  --font-heading: var(--font-inter-tight), system-ui, sans-serif;
+  --color-sidebar-ring: var(--sidebar-ring);
+  --color-sidebar-border: var(--sidebar-border);
+  --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+  --color-sidebar-accent: var(--sidebar-accent);
+  --color-sidebar-primary-foreground: var(--sidebar-primary-foreground);
+  --color-sidebar-primary: var(--sidebar-primary);
+  --color-sidebar-foreground: var(--sidebar-foreground);
+  --color-sidebar: var(--sidebar);
+  --color-chart-5: var(--chart-5);
+  --color-chart-6: var(--chart-6);
+  --color-success: var(--color-success);
+  --color-warning: var(--color-warning);
+  --color-error: var(--color-error);
+  --color-info: var(--color-info);
+  --color-violet: var(--color-violet);
+  --color-status-good: var(--status-good);
+  --color-status-mid: var(--status-mid);
+  --color-status-bad: var(--status-bad);
+  --color-status-none: var(--status-none);
+  --color-brand-accent: var(--color-accent-hex);
+  --color-brand-600: var(--color-primary-600);
+  --color-subtle: var(--color-subtle);
+  --color-chart-4: var(--chart-4);
+  --color-chart-3: var(--chart-3);
+  --color-chart-2: var(--chart-2);
+  --color-chart-1: var(--chart-1);
+  --color-ring: var(--ring);
+  --color-input: var(--input);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-accent: var(--accent);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-muted: var(--muted);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-secondary: var(--secondary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-primary: var(--primary);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-popover: var(--popover);
+  --color-card-foreground: var(--card-foreground);
+  --color-card: var(--card);
+  --radius-sm: calc(var(--radius) * 0.6);
+  --radius-md: calc(var(--radius) * 0.8);
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) * 1.4);
+  --radius-2xl: calc(var(--radius) * 1.8);
+  --radius-3xl: calc(var(--radius) * 2.2);
+  --radius-4xl: calc(var(--radius) * 2.6);
+}
+
+/* ─────────────── AKM MONITORING dizayn tokenlari (Trendora) ───────────────
+   Oq fon, nozik kulrang chegaralar, ko'k (#2563eb) urg'u rangi, Inter Tight shrifti.
+   Grafik seriyalari: binafsha · ko'k · sariq · zumrad. */
+:root {
+  /* asosiy — ko'k */
+  --color-primary-hex: #2563eb;
+  --color-primary-600: #1d4ed8;
+  --color-primary-soft: #eef4ff;
+  --color-primary-ghost: #bfd4fe;
+  --brand: #2563eb;
+  --brand-strong: #1d4ed8;
+  --brand-grad: linear-gradient(180deg, #2f6ff0 0%, #2563eb 100%);
+  --app-frame: #ffffff;
+  --color-accent-hex: #f4b342;
+  --color-bg: #ffffff;
+  --color-surface: #ffffff;
+  --color-subtle: #f8f9fb;
+  --color-border-hex: #e6e8ee;
+  --color-text: #0d0d12;
+  --color-text-muted: #666d80;
+  --color-text-faint: #676e81;
+  --color-success: #1f9e84;
+  --color-warning: #b77a1a;
+  --color-error: #df1c41;
+  --color-info: #106a97;
+  --color-violet: #4b18a8;
+
+  /* yumshoq status fonlari (Trendora alert palitrasi) */
+  --tone-green-bg: #effefa;
+  --tone-green-fg: #1d7f6b;
+  --tone-blue-bg: #effbff;
+  --tone-blue-fg: #106a97;
+  --tone-violet-bg: #f3effd;
+  --tone-violet-fg: #4b18a8;
+  --tone-rose-bg: #fff0f3;
+  --tone-rose-fg: #c4133a;
+  --tone-amber-bg: #fff6e0;
+  --tone-amber-fg: #956321;
+  --tone-slate-bg: #f1f3f6;
+  --tone-slate-fg: #4a5163;
+  --tone-sky-bg: #effbff;
+  --tone-sky-fg: #106a97;
+
+  --cell-error-bg: #fff0f3;
+  --cell-warning-bg: #fff8e8;
+  --cell-computed-bg: #f6f8fa;
+  --cell-selected-bg: #eef4ff;
+  --cell-highlight-bg: #fff6dd;
+  --cell-disabled: repeating-linear-gradient(45deg, #f6f8fa 0 4px, #eceff3 4px 8px);
+
+  /* shadcn/ui o'zgaruvchilari */
+  --background: var(--color-bg);
+  --foreground: var(--color-text);
+  --card: var(--color-surface);
+  --card-foreground: var(--color-text);
+  --popover: #ffffff;
+  --popover-foreground: var(--color-text);
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --secondary: #f6f8fa;
+  --secondary-foreground: var(--color-text);
+  --muted: #f1f3f6;
+  --muted-foreground: var(--color-text-muted);
+  --accent: #f6f8fa;
+  --accent-foreground: #0d0d12;
+  --destructive: var(--color-error);
+  --border: var(--color-border-hex);
+  --input: #dfe1e7;
+  --ring: #2563eb;
+  --chart-1: #2563eb;
+  --chart-2: #3b82f6;
+  --chart-3: #7fa8f8;
+  --chart-4: #bfd4fe;
+  --chart-5: #eef4ff;
+  --chart-6: #f4b342;
+  /* kategorik seriyalar: binafsha · ko'k · sariq · zumrad */
+  --series-1: #4b18a8;
+  --series-2: #2563eb;
+  --series-3: #f4b342;
+  --series-4: #2bb596;
+  --chart-grid: #eceff3;
+  /* holat ranglari (nuqta, chiziq, xarita pini): yuqori · o'rta · past · baholanmagan */
+  --status-good: #2bb596;
+  --status-mid: #f4b342;
+  --status-bad: #df1c41;
+  --status-none: #a4acb9;
+  /* xarita ketma-ket shkalasi (past → yuqori): eng past pog'ona "ma'lumot yo'q" kulrangidan ajralib tursin */
+  --seq-1: #d6e4ff;
+  --seq-2: #a9c5fd;
+  --seq-3: #78a2f8;
+  --seq-4: #4580f1;
+  --seq-5: #1d4ed8;
+  --radius: 10px;
+  --shadow-xs: 0 1px 2px rgb(13 13 18 / 0.06);
+  --shadow-card: 0 1px 2px rgb(13 13 18 / 0.05);
+  --shadow-card-hover: 0 6px 16px -4px rgb(13 13 18 / 0.1), 0 2px 4px -2px rgb(13 13 18 / 0.05);
+  --shadow-pop: 0 16px 40px -12px rgb(13 13 18 / 0.22), 0 0 0 1px rgb(13 13 18 / 0.04);
+  --hero-from: #3b82f6;
+  --hero-via: #2563eb;
+  --hero-to: #1d4ed8;
+  --hero-fg: #ffffff;
+  --hero-muted: rgb(255 255 255 / 0.8);
+  --hero-glass: rgb(255 255 255 / 0.14);
+  --hero-glass-border: rgb(255 255 255 / 0.22);
+  --sidebar: #ffffff;
+  --sidebar-foreground: #0d0d12;
+  --sidebar-primary: #2563eb;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #f6f8fa;
+  --sidebar-accent-foreground: #0d0d12;
+  --sidebar-border: #e6e8ee;
+  --sidebar-ring: #2563eb;
+}
+
+.dark {
+  --color-bg: #0c0c11;
+  --color-surface: #13131a;
+  --color-subtle: #18181f;
+  --color-border-hex: #262631;
+  --color-text: #eceff3;
+  --color-text-muted: #a4acb9;
+  --color-text-faint: #808897;
+  --shadow-xs: 0 1px 2px rgb(0 0 0 / 0.4);
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.35);
+  --shadow-card-hover: 0 8px 20px -6px rgb(0 0 0 / 0.6);
+  --shadow-pop: 0 16px 40px -12px rgb(0 0 0 / 0.7), 0 0 0 1px rgb(255 255 255 / 0.06);
+  --tone-green-bg: #0d2a23;
+  --tone-green-fg: #6fe0c6;
+  --tone-blue-bg: #0b2433;
+  --tone-blue-fg: #7fd3f5;
+  --tone-violet-bg: #1f1838;
+  --tone-violet-fg: #c3b2fb;
+  --tone-rose-bg: #34121c;
+  --tone-rose-fg: #ff9cb5;
+  --tone-amber-bg: #33260c;
+  --tone-amber-fg: #fbd082;
+  --tone-slate-bg: #1d1d26;
+  --tone-slate-fg: #b8bfcc;
+  --tone-sky-bg: #0b2433;
+  --tone-sky-fg: #7fd3f5;
+  --cell-error-bg: #34121c;
+  --cell-warning-bg: color-mix(in oklab, var(--tone-amber-fg), transparent 85%);
+  --cell-computed-bg: #1a1a22;
+  --cell-selected-bg: #132544;
+  --cell-highlight-bg: color-mix(in oklab, var(--brand), transparent 78%);
+  --cell-disabled: repeating-linear-gradient(45deg, #1a1a22 0 4px, #22222c 4px 8px);
+  --popover: #17171f;
+  --primary: #2563eb;
+  --primary-foreground: #ffffff;
+  --color-primary-hex: #6b9dff;
+  --color-primary-600: #6b9dff;
+  --color-primary-soft: #0f1d3a;
+  --color-primary-ghost: #1c3466;
+  --brand: #4f8bff;
+  --brand-strong: #6b9dff;
+  --brand-grad: linear-gradient(180deg, #2f6ff0 0%, #2563eb 100%);
+  --app-frame: #0c0c11;
+  --chart-1: #4f8bff;
+  --chart-2: #3a6fd6;
+  --chart-3: #2c56a6;
+  --chart-4: #1f3d75;
+  --chart-5: #132544;
+  --secondary: #1d1d26;
+  --muted: #1d1d26;
+  --accent: #1d1d26;
+  --accent-foreground: #eceff3;
+  --input: #2e2e3a;
+  --series-1: #9d7bf2;
+  --series-2: #4f8bff;
+  --series-3: #f4b342;
+  --series-4: #3cc9a8;
+  --chart-grid: #22222c;
+  --status-good: #3cc9a8;
+  --status-mid: #f4b342;
+  --status-bad: #f0476a;
+  --status-none: #6b7280;
+  --seq-1: #1a2b52;
+  --seq-2: #213f7a;
+  --seq-3: #2b57aa;
+  --seq-4: #3b72dc;
+  --seq-5: #6b9dff;
+  --sidebar: #0f0f15;
+  --sidebar-foreground: #eceff3;
+  --sidebar-primary: #4f8bff;
+  --sidebar-primary-foreground: #ffffff;
+  --sidebar-accent: #1d1d26;
+  --sidebar-accent-foreground: #ffffff;
+  --sidebar-border: #262631;
+}
+
+/* qobiq balandligi (yuqori panel + ramka chetlari) — ish maydoni ekranlari uchun */
+:root { --shell-offset: 64px; }
+@media (min-width: 1024px) { :root { --shell-offset: 72px; } }
+
+@layer base {
+  * {
+    @apply border-border outline-ring/50;
+  }
+  body {
+    @apply bg-background text-foreground;
+  }
+  button:not(:disabled), [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html {
+    @apply font-sans;
+  }
+}
+@layer base {
+  body {
+    font-feature-settings: "cv11", "ss01";
+    letter-spacing: -0.005em;
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+/* ─────────────── Grid kataklari ─────────────── */
+@layer components {
+  .grid-cell {
+    font-size: 13px;
+    line-height: 20px;
+    font-variant-numeric: tabular-nums;
+  }
+  .cell-disabled {
+    background: var(--cell-disabled);
+  }
+  .cell-computed {
+    background: var(--cell-computed-bg);
+  }
+  .cell-error {
+    background: var(--cell-error-bg);
+    box-shadow: inset 0 0 0 1px var(--color-error);
+  }
+  .cell-warning {
+    background: var(--cell-warning-bg);
+    box-shadow: inset 0 0 0 1px var(--color-warning);
+  }
+  .cell-corner-error::after,
+  .cell-corner-warning::after,
+  .cell-corner-manager::before {
+    content: "";
+    position: absolute;
+    width: 0;
+    height: 0;
+    border-style: solid;
+    pointer-events: none;
+  }
+  .cell-corner-error::after {
+    top: 0;
+    right: 0;
+    border-width: 0 7px 7px 0;
+    border-color: transparent var(--color-error) transparent transparent;
+  }
+  .cell-corner-warning::after {
+    top: 0;
+    right: 0;
+    border-width: 0 7px 7px 0;
+    border-color: transparent var(--color-warning) transparent transparent;
+  }
+  .cell-corner-manager::before {
+    top: 0;
+    left: 0;
+    border-width: 7px 7px 0 0;
+    border-color: var(--color-violet) transparent transparent transparent;
+  }
+  /* hero banner fon: gradient + nozik nuqtali naqsh */
+  .hero-surface {
+    background:
+      radial-gradient(circle at 1px 1px, rgb(255 255 255 / 0.09) 1px, transparent 0) 0 0 / 18px 18px,
+      radial-gradient(120% 140% at 100% 0%, rgb(255 255 255 / 0.14), transparent 55%),
+      linear-gradient(135deg, var(--hero-from) 0%, var(--hero-via) 55%, var(--hero-to) 100%);
+    color: var(--hero-fg);
+  }
+  .glass-tile {
+    background: var(--hero-glass);
+    border: 1px solid var(--hero-glass-border);
+    backdrop-filter: blur(6px);
+  }
+  .card-interactive {
+    transition: box-shadow 0.15s ease, border-color 0.15s ease, transform 0.15s ease;
+  }
+  .card-interactive:hover {
+    box-shadow: var(--shadow-card-hover);
+    border-color: color-mix(in oklab, var(--input), var(--foreground) 12%);
+    transform: translateY(-1px);
+  }
+  .card-interactive:active {
+    transform: translateY(0);
+    box-shadow: var(--shadow-card);
+  }
+  .fade-in-up {
+    animation: fade-in-up 0.35s ease both;
+  }
+  @keyframes fade-in-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  /* kichik bosh harfli yorliqlar (Trendora: "TOTAL SPEND", "JUMP TO") */
+  .mono-label {
+    font-size: 11.5px;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    text-transform: uppercase;
+    color: var(--color-text-faint);
+  }
+  /* ko'k gradient tugma / karta foni */
+  /* aylantiriladigan ro'yxat pastida yumshoq so'nish — "davomi bor" ishorasi */
+  .scroll-fade-b {
+    mask-image: linear-gradient(to bottom, black calc(100% - 28px), transparent);
+  }
+  .brand-grad {
+    background: var(--brand-grad);
+    color: #fff;
+  }
+  /* nuqtali fon (auth sahifalari) */
+  .dot-grid {
+    background-image: radial-gradient(circle at 1px 1px, color-mix(in oklab, var(--muted-foreground), transparent 70%) 1px, transparent 0);
+    background-size: 24px 24px;
+  }
+  /* grafiklar uchun shtrixlangan fon */
+  .hatch {
+    background-image: repeating-linear-gradient(135deg, color-mix(in oklab, var(--muted-foreground), transparent 86%) 0 1px, transparent 1px 7px);
+  }
+  .skeleton-shimmer {
+    background: linear-gradient(90deg, var(--muted) 25%, color-mix(in oklab, var(--muted), white 40%) 37%, var(--muted) 63%);
+    background-size: 400% 100%;
+    animation: shimmer 1.4s ease infinite;
+  }
+  @keyframes shimmer {
+    0% { background-position: 100% 50%; }
+    100% { background-position: 0 50%; }
+  }
+}
+
+/* ─────────────── Toast joylashuvi ───────────────
+   Pastki amallar paneli bor ekranlarda (hisobot grid'i, konstruktor, e'lon ustasi) xabar panel ustida turadi. */
+body:has(#app-main[data-workspace]) [data-sonner-toaster][data-y-position="bottom"],
+body:has(#app-main .sticky.bottom-0) [data-sonner-toaster][data-y-position="bottom"] {
+  --offset-bottom: 84px !important;
+  --mobile-offset-bottom: 84px !important;
+}
+
+/* Kirish / rol / 404 sahifalari (qobiqsiz): xabar pastki havolalar (Maxfiylik, Shartlar…) ustida;
+   kirish sahifasida keng ekranda — forma ustuni markazida (ko'k panelni kesib o'tmaydi). */
+body:not(:has(#app-main)) [data-sonner-toaster][data-y-position="bottom"] {
+  --offset-bottom: 76px !important;
+  --mobile-offset-bottom: 72px !important;
+}
+@media (min-width: 1024px) {
+  body:has([data-auth-showcase]) [data-sonner-toaster][data-y-position="bottom"][data-x-position="center"] {
+    left: 25% !important;
+  }
+}
+
+/* ─────────────── Harakatni kamaytirish (prefers-reduced-motion) ─────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    animation-delay: 0ms !important;
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+    scroll-behavior: auto !important;
+  }
+}

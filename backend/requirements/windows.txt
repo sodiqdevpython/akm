@@ -1,0 +1,4 @@
+# Windows Server (Docker'siz) production: gunicorn Windows'da ishlamaydi — o'rniga waitress (sof Python WSGI server).
+# O'rnatish: ../deploy/windows/install.ps1 (yoki: .venv\Scripts\python.exe -m pip install -r requirements\windows.txt)
+-r base.txt
+waitress>=3.0,<4

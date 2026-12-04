@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "backend",
+      "runtimeExecutable": "C:/Users/sodiq/Desktop/projects/akm/backend/.venv/Scripts/python.exe",
+      "runtimeArgs": ["C:/Users/sodiq/Desktop/projects/akm/backend/manage.py", "runserver", "127.0.0.1:8000", "--noreload"],
+      "port": 8000
+    },
+    {
+      "name": "frontend",
+      "runtimeExecutable": "C:/Program Files/nodejs/npm.cmd",
+      "runtimeArgs": ["--prefix", "C:/Users/sodiq/Desktop/projects/akm/frontend", "run", "dev"],
+      "port": 3000
+    }
+  ]
+}

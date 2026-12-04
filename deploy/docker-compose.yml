@@ -1,0 +1,124 @@
+# AKM MONITORING — production (bitta server, Docker). Qo'llanma: DEPLOY.md
+#
+#   caddy (80/443, HTTPS avtomatik) ─┬─ /drf/*  → backend /api/*   (frontend shu yo'l bilan ishlaydi)
+#                                    ├─ /api/*, /admin/* → backend (gunicorn, Django)
+#                                    ├─ /static/* → akm_static (Django admin CSS/JS)
+#                                    └─ qolgani → frontend (Next.js)
+#   db (PostgreSQL 17) — tashqariga ochilmaydi; scheduler — muddat eslatmalari (har 15 daqiqa)
+#
+# Volume'lar `external`: compose ularni yaratmaydi va O'CHIRMAYDI. Bir marta: ./scripts/init.sh (yoki docker volume create).
+# HECH QACHON: docker compose down -v, docker volume rm/prune, docker system prune --volumes.
+
+name: akm
+
+x-logging: &logs
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+x-backend-env: &backend-env
+  DJANGO_SETTINGS_MODULE: config.settings.prod
+  DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?.env da DJANGO_SECRET_KEY yo'q}
+  DJANGO_ALLOWED_HOSTS: ${AKM_HOST:?.env da AKM_HOST yo'q}
+  CSRF_TRUSTED_ORIGINS: ${AKM_ORIGIN:?.env da AKM_ORIGIN yo'q}
+  AKM_HTTPS: ${AKM_HTTPS:-1}
+  DATABASE_URL: postgres://${POSTGRES_USER:-akm}:${POSTGRES_PASSWORD:?.env da POSTGRES_PASSWORD yo'q}@db:5432/${POSTGRES_DB:-akm}
+  NUM_PROXIES: "1"
+  ENGINE_API_PUBLIC: "0"
+  ENGINE_THROTTLE_RATE: ${ENGINE_THROTTLE_RATE:-300/min}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  GUNICORN_WORKERS: ${GUNICORN_WORKERS:-3}
+  AKM_PASSWORD_VALIDATION: ${AKM_PASSWORD_VALIDATION:-1}
+  MEDIA_ROOT: /app/media
+  STATIC_ROOT: /app/staticfiles
+  TZ: Asia/Tashkent
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-akm}
+      POSTGRES_USER: ${POSTGRES_USER:-akm}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env da POSTGRES_PASSWORD yo'q}
+      TZ: Asia/Tashkent
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    logging: *logs
+
+  backend:
+    build: ../backend
+    image: akm-backend:latest
+    restart: unless-stopped
+    environment: *backend-env
+    depends_on:
+      db: { condition: service_healthy }
+    volumes:
+      - media:/app/media # yuklangan fayllar — zaxiralanadi
+      - static:/app/staticfiles # admin CSS/JS (collectstatic)
+    logging: *logs
+
+  # rejali ishlar (Celery'siz): muddat eslatmalari — idempotent
+  scheduler:
+    image: akm-backend:latest
+    restart: unless-stopped
+    command: python manage.py run_scheduler
+    healthcheck:
+      disable: true # HTTP server emas (image'dagi healthcheck faqat backend uchun)
+    environment: *backend-env
+    depends_on:
+      db: { condition: service_healthy }
+      backend: { condition: service_started }
+    volumes:
+      - media:/app/media
+    logging: *logs
+
+  frontend:
+    build:
+      context: ../frontend
+      args:
+        NEXT_PUBLIC_AKM_DRF: "1"
+        NEXT_PUBLIC_DEMO: "0"
+        AKM_DRF_URL: http://backend:8000
+    image: akm-frontend:latest
+    restart: unless-stopped
+    environment:
+      TZ: Asia/Tashkent
+    depends_on:
+      - backend
+    logging: *logs
+
+  caddy:
+    image: caddy:2
+    restart: unless-stopped
+    ports:
+      - "${AKM_HTTP_PORT:-80}:80"
+      - "${AKM_HTTPS_PORT:-443}:443"
+    environment:
+      AKM_SITE_ADDRESS: ${AKM_SITE_ADDRESS:?.env da AKM_SITE_ADDRESS yo'q}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - static:/srv/static:ro
+      - caddy_data:/data # HTTPS sertifikatlari
+      - caddy_config:/config
+    depends_on:
+      - backend
+      - frontend
+    logging: *logs
+
+volumes:
+  pgdata:
+    external: true
+    name: ${AKM_PGDATA_VOLUME:-akm_pgdata}
+  media:
+    external: true
+    name: ${AKM_MEDIA_VOLUME:-akm_media}
+  static:
+    name: ${AKM_STATIC_VOLUME:-akm_static}
+  caddy_data:
+    name: ${AKM_CADDY_VOLUME:-akm_caddy_data}
+  caddy_config:

@@ -1,0 +1,2466 @@
+{
+  "source": "Модуллар.docx (2026-11-30)",
+  "forms": [
+    {
+      "code": "BINO",
+      "title": "Bino",
+      "kind": "form",
+      "periodicity": "year",
+      "unit": "",
+      "note": "Yilda bir marta. «Модуллар.docx», 1-bo'lim",
+      "columns": [
+        {
+          "key": "son",
+          "label": "Qiymat",
+          "valueType": "int"
+        },
+        {
+          "key": "maydon",
+          "label": "Maydoni, m²",
+          "valueType": "decimal",
+          "unit": "m²",
+          "decimals": 1,
+          "measure": "stock"
+        },
+        {
+          "key": "rasm",
+          "label": "Rasmlar",
+          "valueType": "file"
+        },
+        {
+          "key": "yangi",
+          "label": "Yangi bino rejalashtirilganmi",
+          "valueType": "enum",
+          "options": [
+            "Ha",
+            "Yo'q"
+          ]
+        },
+        {
+          "key": "qaror",
+          "label": "Qaror (matn)",
+          "valueType": "longtext"
+        },
+        {
+          "key": "moslashgan",
+          "label": "Faoliyatga moslashganligi",
+          "valueType": "enum",
+          "options": [
+            "Moslashgan",
+            "Moslashmagan"
+          ]
+        },
+        {
+          "key": "balans",
+          "label": "Balansda saqlovchi",
+          "valueType": "enum",
+          "options": [
+            "O'z balansida",
+            "Vaqtinchalik binoda"
+          ]
+        },
+        {
+          "key": "isitish",
+          "label": "Isitish",
+          "valueType": "enum",
+          "options": [
+            "Markaziy yoki avtonom isitish tizimi bor, qishda barcha xonalarda harorat +18…+20°C",
+            "Isitish tizimi bor, lekin ayrim xonalarda harorat yetarli emas yoki vaqti-vaqti bilan uzilishlar bo'ladi",
+            "Isitish tizimi yo'q, faqat mahalliy isitgichlar (elektr pech va h.k.), harorat +17°C dan past",
+            "Isitish umuman yo'q"
+          ]
+        },
+        {
+          "key": "elektr",
+          "label": "Elektr ta'minoti",
+          "valueType": "enum",
+          "options": [
+            "Elektr doimiy, uzilishlarsiz; zaxira manbai (generator, uzluksiz ta'minot qurilmasi) bor",
+            "Elektr doimiy, zaxira manbai yo'q",
+            "Vaqti-vaqti bilan uzilishlar bo'ladi",
+            "Tez-tez uzilishlar bo'ladi yoki ichki elektr tarmog'i eskirgan va nosoz",
+            "Elektr ta'minoti yo'q"
+          ]
+        },
+        {
+          "key": "suv",
+          "label": "Suv, kanalizatsiya, sanitariya",
+          "valueType": "enum",
+          "options": [
+            "Bino ichida vodoprovod va kanalizatsiya ishlaydi, xodimlar va kitobxonlar uchun sanitariya xonalari bor",
+            "Suv va kanalizatsiya bor, lekin nosozliklar bor yoki sanitariya xonasi faqat xodimlar uchun",
+            "Binoda suv yo'q yoki sanitariya xonasi bino tashqarisida",
+            "Suv va sanitariya sharoiti umuman yo'q"
+          ]
+        },
+        {
+          "key": "havo",
+          "label": "Ventilyatsiya, namlik, yoritish",
+          "valueType": "enum",
+          "options": [
+            "Xonalar shamollatiladi, fond xonalarida namlik va mog'or yo'q, tabiiy va sun'iy yoritish yetarli",
+            "Ayrim xonalarda shamollatish yoki yoritish yetarli emas",
+            "Fond xonalarida namlik, mog'or bor yoki yoritish yetarli emas",
+            "Namlik yoki boshqa sharoit tufayli fondga zarar yetmoqda"
+          ]
+        },
+        {
+          "key": "yongin",
+          "label": "Yong'in xavfsizligi",
+          "valueType": "enum",
+          "options": [
+            "Har 50 m² ga 1 ta va har xonada kamida 1 ta o't o'chirgich (muddati o'tmagan), ishlaydigan yong'in signalizatsiyasi, evakuatsiya rejasi va ko'rsatkichlari bor, chiqish yo'llari ochiq",
+            "Bitta element yetishmaydi (masalan, evakuatsiya rejasi yoki ko'rsatkichlari yo'q)",
+            "Yong'in signalizatsiyasi yo'q yoki o't o'chirgichlar yetarli emas / muddati o'tgan",
+            "Yong'in xavfsizligi vositalari yo'q"
+          ]
+        },
+        {
+          "key": "texnik",
+          "label": "Texnik holati",
+          "valueType": "enum",
+          "options": [
+            "Tom, devorlar, pol, eshik va derazalar butun, yoriq va namlik yo'q; ta'mir talab etilmaydi",
+            "Joriy (kosmetik) ta'mir talab etiladi: bo'yoq, suvoq, ayrim eshik-derazalarni almashtirish",
+            "Bir nechta elementlarda joriy ta'mir kerak",
+            "Mukammal ta'mir talab etiladi: tomdan suv o'tadi, devorlarda yoriqlar, kommunikatsiyalarni almashtirish kerak",
+            "Binoning bir qismidan foydalanib bo'lmaydi",
+            "Bino avariya holatida, undan foydalanish odamlar uchun xavfli (tasdiqlovchi xulosa bor)"
+          ]
+        },
+        {
+          "key": "nogiron",
+          "label": "Nogironligi bo'lganlar uchun sharoit",
+          "valueType": "enum",
+          "options": [
+            "Me'yoriy qiyalikdagi pandus, tutqichlar, keng kirish eshigi, zarur bo'lsa lift yoki ko'targich, maxsus o'qish o'rni bor",
+            "Pandus bor, lekin boshqa moslamalar (tutqich, maxsus o'rin) yo'q",
+            "Pandus bor, lekin me'yorga mos emas (qiyaligi katta, tutqichsiz)",
+            "Hech qanday sharoit yo'q"
+          ]
+        },
+        {
+          "key": "moslik",
+          "label": "Kutubxona faoliyatiga moslashganligi",
+          "valueType": "enum",
+          "options": [
+            "Bino kutubxona uchun qurilgan yoki to'liq moslashtirilgan: alohida o'quv zali, abonement, fond saqlash xonasi, bolalar bo'limi (2-qavatdan yuqori emas), vestibyul va garderob bor",
+            "Asosiy xonalar bor, lekin ayrimlari (bolalar bo'limi, garderob va h.k.) yo'q yoki birlashtirilgan",
+            "Kutubxona bir-ikki xonada joylashgan, vazifalar aralash",
+            "Bino kutubxona faoliyatiga mos emas"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Aholi soni (xizmat ko'rsatiladigan hudud)"
+        },
+        {
+          "code": "2",
+          "label": "Binolar soni"
+        },
+        {
+          "code": "3",
+          "label": "Bino qurilishi",
+          "children": [
+            {
+              "code": "3.1",
+              "label": "Bino qurilgan yil",
+              "note": "To'rt xonali yil, masalan 1987"
+            },
+            {
+              "code": "3.2",
+              "label": "Oxirgi ta'mirlangan yil",
+              "note": "Me'yoriy hujjat bo'yicha keyingi ta'mir muddati shu yildan hisoblanadi (admin / tahlil)"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "4",
+          "label": "Yangi bino",
+          "children": [
+            {
+              "code": "4.1",
+              "label": "Yangi bino rejalashtirilganmi"
+            },
+            {
+              "code": "4.2",
+              "label": "Rejalashtirilgan bo'lsa — qaror (raqami, sanasi, mazmuni)"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "5",
+          "label": "Axborot-kutubxona faoliyatini ko'rsatishga moslashganligi"
+        },
+        {
+          "code": "6",
+          "label": "Balansda saqlovchi"
+        },
+        {
+          "code": "7",
+          "label": "Maydonlar",
+          "children": [
+            {
+              "code": "7.1",
+              "label": "Binoning umumiy maydoni"
+            },
+            {
+              "code": "7.2",
+              "label": "O'quv zali maydoni",
+              "note": "2 ta rasm biriktiring"
+            },
+            {
+              "code": "7.3",
+              "label": "Fond saqlash maydoni",
+              "note": "2 ta rasm biriktiring"
+            },
+            {
+              "code": "7.4",
+              "label": "Abonement maydoni",
+              "note": "2 ta rasm biriktiring"
+            },
+            {
+              "code": "7.5",
+              "label": "Xodimlar ish xonalari maydoni",
+              "note": "2 ta rasm biriktiring"
+            },
+            {
+              "code": "7.6",
+              "label": "Tadbirlar xonasi maydoni",
+              "note": "2 ta rasm biriktiring"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "8",
+          "label": "Bino suratlari (4 tomondan)",
+          "note": "Binoning 4 tomonidan 4 ta rasm biriktiring"
+        },
+        {
+          "code": "9",
+          "label": "O'quv zalidagi o'rinlar soni"
+        },
+        {
+          "code": "10",
+          "label": "Bino holati",
+          "children": [
+            {
+              "code": "10.1",
+              "label": "Isitish"
+            },
+            {
+              "code": "10.2",
+              "label": "Elektr ta'minoti"
+            },
+            {
+              "code": "10.3",
+              "label": "Suv, kanalizatsiya, sanitariya"
+            },
+            {
+              "code": "10.4",
+              "label": "Ventilyatsiya, namlik, yoritish"
+            },
+            {
+              "code": "10.5",
+              "label": "Yong'in xavfsizligi"
+            },
+            {
+              "code": "10.6",
+              "label": "Texnik holati"
+            },
+            {
+              "code": "10.7",
+              "label": "Nogironligi bo'lganlar uchun sharoit"
+            },
+            {
+              "code": "10.8",
+              "label": "Kutubxona faoliyatiga moslashganligi"
+            }
+          ],
+          "childrenRelation": "none"
+        }
+      ],
+      "rules": [
+        {
+          "id": "BINO-R01",
+          "type": "row_compare",
+          "left": "7.1",
+          "op": ">=",
+          "right": "7.2",
+          "columns": [
+            "maydon"
+          ],
+          "severity": "warning",
+          "penalty": 1,
+          "message": "O'quv zali maydoni binoning umumiy maydonidan katta bo'lishi mumkin emas",
+          "enabled": true
+        }
+      ],
+      "disabledCells": [
+        "1/maydon",
+        "1/rasm",
+        "1/yangi",
+        "1/qaror",
+        "1/moslashgan",
+        "1/balans",
+        "1/isitish",
+        "1/elektr",
+        "1/suv",
+        "1/havo",
+        "1/yongin",
+        "1/texnik",
+        "1/nogiron",
+        "1/moslik",
+        "2/maydon",
+        "2/rasm",
+        "2/yangi",
+        "2/qaror",
+        "2/moslashgan",
+        "2/balans",
+        "2/isitish",
+        "2/elektr",
+        "2/suv",
+        "2/havo",
+        "2/yongin",
+        "2/texnik",
+        "2/nogiron",
+        "2/moslik",
+        "3/son",
+        "3/maydon",
+        "3/rasm",
+        "3/yangi",
+        "3/qaror",
+        "3/moslashgan",
+        "3/balans",
+        "3/isitish",
+        "3/elektr",
+        "3/suv",
+        "3/havo",
+        "3/yongin",
+        "3/texnik",
+        "3/nogiron",
+        "3/moslik",
+        "3.1/maydon",
+        "3.1/rasm",
+        "3.1/yangi",
+        "3.1/qaror",
+        "3.1/moslashgan",
+        "3.1/balans",
+        "3.1/isitish",
+        "3.1/elektr",
+        "3.1/suv",
+        "3.1/havo",
+        "3.1/yongin",
+        "3.1/texnik",
+        "3.1/nogiron",
+        "3.1/moslik",
+        "3.2/maydon",
+        "3.2/rasm",
+        "3.2/yangi",
+        "3.2/qaror",
+        "3.2/moslashgan",
+        "3.2/balans",
+        "3.2/isitish",
+        "3.2/elektr",
+        "3.2/suv",
+        "3.2/havo",
+        "3.2/yongin",
+        "3.2/texnik",
+        "3.2/nogiron",
+        "3.2/moslik",
+        "4/son",
+        "4/maydon",
+        "4/rasm",
+        "4/yangi",
+        "4/qaror",
+        "4/moslashgan",
+        "4/balans",
+        "4/isitish",
+        "4/elektr",
+        "4/suv",
+        "4/havo",
+        "4/yongin",
+        "4/texnik",
+        "4/nogiron",
+        "4/moslik",
+        "4.1/son",
+        "4.1/maydon",
+        "4.1/rasm",
+        "4.1/qaror",
+        "4.1/moslashgan",
+        "4.1/balans",
+        "4.1/isitish",
+        "4.1/elektr",
+        "4.1/suv",
+        "4.1/havo",
+        "4.1/yongin",
+        "4.1/texnik",
+        "4.1/nogiron",
+        "4.1/moslik",
+        "4.2/son",
+        "4.2/maydon",
+        "4.2/rasm",
+        "4.2/yangi",
+        "4.2/moslashgan",
+        "4.2/balans",
+        "4.2/isitish",
+        "4.2/elektr",
+        "4.2/suv",
+        "4.2/havo",
+        "4.2/yongin",
+        "4.2/texnik",
+        "4.2/nogiron",
+        "4.2/moslik",
+        "5/son",
+        "5/maydon",
+        "5/rasm",
+        "5/yangi",
+        "5/qaror",
+        "5/balans",
+        "5/isitish",
+        "5/elektr",
+        "5/suv",
+        "5/havo",
+        "5/yongin",
+        "5/texnik",
+        "5/nogiron",
+        "5/moslik",
+        "6/son",
+        "6/maydon",
+        "6/rasm",
+        "6/yangi",
+        "6/qaror",
+        "6/moslashgan",
+        "6/isitish",
+        "6/elektr",
+        "6/suv",
+        "6/havo",
+        "6/yongin",
+        "6/texnik",
+        "6/nogiron",
+        "6/moslik",
+        "7/son",
+        "7/maydon",
+        "7/rasm",
+        "7/yangi",
+        "7/qaror",
+        "7/moslashgan",
+        "7/balans",
+        "7/isitish",
+        "7/elektr",
+        "7/suv",
+        "7/havo",
+        "7/yongin",
+        "7/texnik",
+        "7/nogiron",
+        "7/moslik",
+        "7.1/son",
+        "7.1/rasm",
+        "7.1/yangi",
+        "7.1/qaror",
+        "7.1/moslashgan",
+        "7.1/balans",
+        "7.1/isitish",
+        "7.1/elektr",
+        "7.1/suv",
+        "7.1/havo",
+        "7.1/yongin",
+        "7.1/texnik",
+        "7.1/nogiron",
+        "7.1/moslik",
+        "7.2/son",
+        "7.2/yangi",
+        "7.2/qaror",
+        "7.2/moslashgan",
+        "7.2/balans",
+        "7.2/isitish",
+        "7.2/elektr",
+        "7.2/suv",
+        "7.2/havo",
+        "7.2/yongin",
+        "7.2/texnik",
+        "7.2/nogiron",
+        "7.2/moslik",
+        "7.3/son",
+        "7.3/yangi",
+        "7.3/qaror",
+        "7.3/moslashgan",
+        "7.3/balans",
+        "7.3/isitish",
+        "7.3/elektr",
+        "7.3/suv",
+        "7.3/havo",
+        "7.3/yongin",
+        "7.3/texnik",
+        "7.3/nogiron",
+        "7.3/moslik",
+        "7.4/son",
+        "7.4/yangi",
+        "7.4/qaror",
+        "7.4/moslashgan",
+        "7.4/balans",
+        "7.4/isitish",
+        "7.4/elektr",
+        "7.4/suv",
+        "7.4/havo",
+        "7.4/yongin",
+        "7.4/texnik",
+        "7.4/nogiron",
+        "7.4/moslik",
+        "7.5/son",
+        "7.5/yangi",
+        "7.5/qaror",
+        "7.5/moslashgan",
+        "7.5/balans",
+        "7.5/isitish",
+        "7.5/elektr",
+        "7.5/suv",
+        "7.5/havo",
+        "7.5/yongin",
+        "7.5/texnik",
+        "7.5/nogiron",
+        "7.5/moslik",
+        "7.6/son",
+        "7.6/yangi",
+        "7.6/qaror",
+        "7.6/moslashgan",
+        "7.6/balans",
+        "7.6/isitish",
+        "7.6/elektr",
+        "7.6/suv",
+        "7.6/havo",
+        "7.6/yongin",
+        "7.6/texnik",
+        "7.6/nogiron",
+        "7.6/moslik",
+        "8/son",
+        "8/maydon",
+        "8/yangi",
+        "8/qaror",
+        "8/moslashgan",
+        "8/balans",
+        "8/isitish",
+        "8/elektr",
+        "8/suv",
+        "8/havo",
+        "8/yongin",
+        "8/texnik",
+        "8/nogiron",
+        "8/moslik",
+        "9/maydon",
+        "9/rasm",
+        "9/yangi",
+        "9/qaror",
+        "9/moslashgan",
+        "9/balans",
+        "9/isitish",
+        "9/elektr",
+        "9/suv",
+        "9/havo",
+        "9/yongin",
+        "9/texnik",
+        "9/nogiron",
+        "9/moslik",
+        "10/son",
+        "10/maydon",
+        "10/rasm",
+        "10/yangi",
+        "10/qaror",
+        "10/moslashgan",
+        "10/balans",
+        "10/isitish",
+        "10/elektr",
+        "10/suv",
+        "10/havo",
+        "10/yongin",
+        "10/texnik",
+        "10/nogiron",
+        "10/moslik",
+        "10.1/son",
+        "10.1/maydon",
+        "10.1/rasm",
+        "10.1/yangi",
+        "10.1/qaror",
+        "10.1/moslashgan",
+        "10.1/balans",
+        "10.1/elektr",
+        "10.1/suv",
+        "10.1/havo",
+        "10.1/yongin",
+        "10.1/texnik",
+        "10.1/nogiron",
+        "10.1/moslik",
+        "10.2/son",
+        "10.2/maydon",
+        "10.2/rasm",
+        "10.2/yangi",
+        "10.2/qaror",
+        "10.2/moslashgan",
+        "10.2/balans",
+        "10.2/isitish",
+        "10.2/suv",
+        "10.2/havo",
+        "10.2/yongin",
+        "10.2/texnik",
+        "10.2/nogiron",
+        "10.2/moslik",
+        "10.3/son",
+        "10.3/maydon",
+        "10.3/rasm",
+        "10.3/yangi",
+        "10.3/qaror",
+        "10.3/moslashgan",
+        "10.3/balans",
+        "10.3/isitish",
+        "10.3/elektr",
+        "10.3/havo",
+        "10.3/yongin",
+        "10.3/texnik",
+        "10.3/nogiron",
+        "10.3/moslik",
+        "10.4/son",
+        "10.4/maydon",
+        "10.4/rasm",
+        "10.4/yangi",
+        "10.4/qaror",
+        "10.4/moslashgan",
+        "10.4/balans",
+        "10.4/isitish",
+        "10.4/elektr",
+        "10.4/suv",
+        "10.4/yongin",
+        "10.4/texnik",
+        "10.4/nogiron",
+        "10.4/moslik",
+        "10.5/son",
+        "10.5/maydon",
+        "10.5/rasm",
+        "10.5/yangi",
+        "10.5/qaror",
+        "10.5/moslashgan",
+        "10.5/balans",
+        "10.5/isitish",
+        "10.5/elektr",
+        "10.5/suv",
+        "10.5/havo",
+        "10.5/texnik",
+        "10.5/nogiron",
+        "10.5/moslik",
+        "10.6/son",
+        "10.6/maydon",
+        "10.6/rasm",
+        "10.6/yangi",
+        "10.6/qaror",
+        "10.6/moslashgan",
+        "10.6/balans",
+        "10.6/isitish",
+        "10.6/elektr",
+        "10.6/suv",
+        "10.6/havo",
+        "10.6/yongin",
+        "10.6/nogiron",
+        "10.6/moslik",
+        "10.7/son",
+        "10.7/maydon",
+        "10.7/rasm",
+        "10.7/yangi",
+        "10.7/qaror",
+        "10.7/moslashgan",
+        "10.7/balans",
+        "10.7/isitish",
+        "10.7/elektr",
+        "10.7/suv",
+        "10.7/havo",
+        "10.7/yongin",
+        "10.7/texnik",
+        "10.7/moslik",
+        "10.8/son",
+        "10.8/maydon",
+        "10.8/rasm",
+        "10.8/yangi",
+        "10.8/qaror",
+        "10.8/moslashgan",
+        "10.8/balans",
+        "10.8/isitish",
+        "10.8/elektr",
+        "10.8/suv",
+        "10.8/havo",
+        "10.8/yongin",
+        "10.8/texnik",
+        "10.8/nogiron"
+      ]
+    },
+    {
+      "code": "MTB",
+      "title": "Moddiy-texnika baza",
+      "kind": "form",
+      "periodicity": "year",
+      "unit": "",
+      "note": "Yilda bir marta. «Модуллар.docx», 2-bo'lim",
+      "columns": [
+        {
+          "key": "jami",
+          "label": "Jami",
+          "valueType": "int",
+          "measure": "stock"
+        },
+        {
+          "key": "soz",
+          "label": "Soz",
+          "valueType": "int",
+          "measure": "stock"
+        },
+        {
+          "key": "nosoz",
+          "label": "Nosoz",
+          "valueType": "int",
+          "measure": "stock"
+        },
+        {
+          "key": "internet",
+          "label": "Internet",
+          "valueType": "enum",
+          "options": [
+            "Barcha kompyuterlar internetga ulangan, kitobxonlar uchun Wi-Fi bor, tezlik yetarli",
+            "Internet bor, lekin barcha kompyuterlarda emas yoki kitobxonlar uchun Wi-Fi yo'q",
+            "Internet sekin yoki tez-tez uziladi",
+            "Internet yo'q"
+          ]
+        },
+        {
+          "key": "texnika",
+          "label": "Texnik vositalar holati",
+          "valueType": "enum",
+          "options": [
+            "Barcha texnik vositalar bor va soz",
+            "Ulardan 1–2 tasi yo'q yoki nosoz",
+            "Faqat 1–2 ta vosita bor",
+            "Texnik vositalar yo'q"
+          ]
+        },
+        {
+          "key": "mebel",
+          "label": "Mebel va uskunalar holati",
+          "valueType": "enum",
+          "options": [
+            "Stollar va stullar yetarli va zamonaviy; texnika 5 yildan eski emas",
+            "Mebel va uskunalar qisman eskirgan yoki biroz yetishmaydi",
+            "Mebel va uskunalar asosan eskirgan yoki yetarli emas",
+            "Mebel va uskunalar yaroqsiz"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Kompyuterlar"
+        },
+        {
+          "code": "2",
+          "label": "Internet"
+        },
+        {
+          "code": "3",
+          "label": "Texnik vositalar",
+          "children": [
+            {
+              "code": "3.1",
+              "label": "Printer"
+            },
+            {
+              "code": "3.2",
+              "label": "Skaner"
+            },
+            {
+              "code": "3.3",
+              "label": "Nusxa ko'chirish qurilmasi"
+            },
+            {
+              "code": "3.4",
+              "label": "Proyektor (ekran)"
+            },
+            {
+              "code": "3.5",
+              "label": "Audio-video uskuna"
+            },
+            {
+              "code": "3.6",
+              "label": "Telefon"
+            },
+            {
+              "code": "3.7",
+              "label": "Texnik vositalar holati"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "4",
+          "label": "Mebel va uskunalar",
+          "children": [
+            {
+              "code": "4.1",
+              "label": "Javonlar (stellaj)"
+            },
+            {
+              "code": "4.2",
+              "label": "Stellaj (6 polkali, standart)",
+              "note": "Koeffitsiyentga ta'sir qiladi"
+            },
+            {
+              "code": "4.3",
+              "label": "Stellaj (shiftgacha)",
+              "note": "Koeffitsiyentga ta'sir qiladi"
+            },
+            {
+              "code": "4.4",
+              "label": "Mebel va uskunalar holati"
+            }
+          ],
+          "childrenRelation": "none"
+        }
+      ],
+      "rules": [
+        {
+          "id": "MTB-R01",
+          "type": "col_sum",
+          "target": "jami",
+          "of": [
+            "soz",
+            "nosoz"
+          ],
+          "rows": [
+            "1",
+            "3.1",
+            "3.2",
+            "3.3",
+            "3.4",
+            "3.5",
+            "3.6"
+          ],
+          "severity": "error",
+          "penalty": 2,
+          "message": "Soz va nosoz qurilmalar yig'indisi jamiga teng emas",
+          "enabled": true
+        }
+      ],
+      "disabledCells": [
+        "1/internet",
+        "1/texnika",
+        "1/mebel",
+        "2/jami",
+        "2/soz",
+        "2/nosoz",
+        "2/texnika",
+        "2/mebel",
+        "3/jami",
+        "3/soz",
+        "3/nosoz",
+        "3/internet",
+        "3/texnika",
+        "3/mebel",
+        "3.1/internet",
+        "3.1/texnika",
+        "3.1/mebel",
+        "3.2/internet",
+        "3.2/texnika",
+        "3.2/mebel",
+        "3.3/internet",
+        "3.3/texnika",
+        "3.3/mebel",
+        "3.4/internet",
+        "3.4/texnika",
+        "3.4/mebel",
+        "3.5/internet",
+        "3.5/texnika",
+        "3.5/mebel",
+        "3.6/internet",
+        "3.6/texnika",
+        "3.6/mebel",
+        "3.7/jami",
+        "3.7/soz",
+        "3.7/nosoz",
+        "3.7/internet",
+        "3.7/mebel",
+        "4/jami",
+        "4/soz",
+        "4/nosoz",
+        "4/internet",
+        "4/texnika",
+        "4/mebel",
+        "4.1/soz",
+        "4.1/nosoz",
+        "4.1/internet",
+        "4.1/texnika",
+        "4.1/mebel",
+        "4.2/soz",
+        "4.2/nosoz",
+        "4.2/internet",
+        "4.2/texnika",
+        "4.2/mebel",
+        "4.3/soz",
+        "4.3/nosoz",
+        "4.3/internet",
+        "4.3/texnika",
+        "4.3/mebel",
+        "4.4/jami",
+        "4.4/soz",
+        "4.4/nosoz",
+        "4.4/internet",
+        "4.4/texnika"
+      ]
+    },
+    {
+      "code": "FOND",
+      "title": "Fond",
+      "kind": "form",
+      "periodicity": "year",
+      "unit": "",
+      "note": "Yilda bir marta. «Модуллар.docx», 3-bo'lim",
+      "columns": [
+        {
+          "key": "nomda",
+          "label": "Nomda",
+          "valueType": "int",
+          "measure": "stock"
+        },
+        {
+          "key": "nusxada",
+          "label": "Nusxada",
+          "valueType": "int",
+          "measure": "stock"
+        },
+        {
+          "key": "komplekt",
+          "label": "Komplekt",
+          "valueType": "int",
+          "measure": "stock"
+        },
+        {
+          "key": "soni",
+          "label": "Soni",
+          "valueType": "int"
+        },
+        {
+          "key": "mablag",
+          "label": "Mablag', mln so'm",
+          "valueType": "decimal",
+          "decimals": 2
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Umumiy fond",
+          "children": [
+            {
+              "code": "1.1",
+              "label": "Bolalar adabiyoti"
+            },
+            {
+              "code": "1.2",
+              "label": "Nodir nashrlar"
+            },
+            {
+              "code": "1.3",
+              "label": "Brayl yozuvidagi resurslar"
+            },
+            {
+              "code": "1.4",
+              "label": "Ilmiy fond",
+              "children": [
+                {
+                  "code": "1.4.1",
+                  "label": "Dissertatsiya"
+                },
+                {
+                  "code": "1.4.2",
+                  "label": "Avtoreferat"
+                },
+                {
+                  "code": "1.4.3",
+                  "label": "Ilmiy baza"
+                }
+              ],
+              "childrenRelation": "none"
+            },
+            {
+              "code": "1.5",
+              "label": "Audio resurslar"
+            },
+            {
+              "code": "1.6",
+              "label": "Video resurslar"
+            },
+            {
+              "code": "1.7",
+              "label": "Jurnal"
+            },
+            {
+              "code": "1.8",
+              "label": "Gazeta"
+            },
+            {
+              "code": "1.9",
+              "label": "CD/DVD"
+            }
+          ],
+          "childrenRelation": "subset"
+        },
+        {
+          "code": "2",
+          "label": "Fondga kelib tushgan",
+          "children": [
+            {
+              "code": "2.1",
+              "label": "Beg'araz kelib tushgan"
+            },
+            {
+              "code": "2.2",
+              "label": "Sotib olingan",
+              "note": "Mablag' bilan solishtirilib 1 mln so'mga o'rtacha nechta kitob olingani hisoblanadi"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "3",
+          "label": "Ajratilgan mablag'",
+          "children": [
+            {
+              "code": "3.1",
+              "label": "Kitob uchun"
+            },
+            {
+              "code": "3.2",
+              "label": "Gazeta uchun"
+            },
+            {
+              "code": "3.3",
+              "label": "Jurnal uchun"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "4",
+          "label": "Obuna",
+          "children": [
+            {
+              "code": "4.1",
+              "label": "Jurnal"
+            },
+            {
+              "code": "4.2",
+              "label": "Gazeta"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "5",
+          "label": "Hisobdan chiqarilgan"
+        },
+        {
+          "code": "6",
+          "label": "Tillar bo'yicha",
+          "children": [
+            {
+              "code": "6.1",
+              "label": "O'zbek tili",
+              "children": [
+                {
+                  "code": "6.1.1",
+                  "label": "Lotin alifbosida"
+                },
+                {
+                  "code": "6.1.2",
+                  "label": "Kirill alifbosida"
+                }
+              ],
+              "childrenRelation": "none"
+            },
+            {
+              "code": "6.2",
+              "label": "Xorijiy tillar",
+              "children": [
+                {
+                  "code": "6.2.1",
+                  "label": "Rus tili"
+                },
+                {
+                  "code": "6.2.2",
+                  "label": "Ingliz tili"
+                },
+                {
+                  "code": "6.2.3",
+                  "label": "Boshqa tillar",
+                  "allowDynamicRows": true,
+                  "note": "«+ qator» bilan tilni qo'shing va sonini kiriting"
+                }
+              ],
+              "childrenRelation": "none"
+            }
+          ],
+          "childrenRelation": "none"
+        }
+      ],
+      "rules": [],
+      "disabledCells": [
+        "1/komplekt",
+        "1/soni",
+        "1/mablag",
+        "1.1/komplekt",
+        "1.1/soni",
+        "1.1/mablag",
+        "1.2/nusxada",
+        "1.2/komplekt",
+        "1.2/soni",
+        "1.2/mablag",
+        "1.3/komplekt",
+        "1.3/soni",
+        "1.3/mablag",
+        "1.4/nomda",
+        "1.4/nusxada",
+        "1.4/komplekt",
+        "1.4/soni",
+        "1.4/mablag",
+        "1.4.1/nomda",
+        "1.4.1/nusxada",
+        "1.4.1/komplekt",
+        "1.4.1/mablag",
+        "1.4.2/nomda",
+        "1.4.2/nusxada",
+        "1.4.2/komplekt",
+        "1.4.2/mablag",
+        "1.4.3/nomda",
+        "1.4.3/nusxada",
+        "1.4.3/komplekt",
+        "1.4.3/mablag",
+        "1.5/nomda",
+        "1.5/nusxada",
+        "1.5/komplekt",
+        "1.5/mablag",
+        "1.6/nomda",
+        "1.6/nusxada",
+        "1.6/komplekt",
+        "1.6/mablag",
+        "1.7/komplekt",
+        "1.7/soni",
+        "1.7/mablag",
+        "1.8/nusxada",
+        "1.8/soni",
+        "1.8/mablag",
+        "1.9/nomda",
+        "1.9/nusxada",
+        "1.9/komplekt",
+        "1.9/mablag",
+        "2/nomda",
+        "2/nusxada",
+        "2/komplekt",
+        "2/soni",
+        "2/mablag",
+        "2.1/nomda",
+        "2.1/nusxada",
+        "2.1/komplekt",
+        "2.1/mablag",
+        "2.2/nomda",
+        "2.2/nusxada",
+        "2.2/komplekt",
+        "2.2/mablag",
+        "3/nomda",
+        "3/nusxada",
+        "3/komplekt",
+        "3/soni",
+        "3/mablag",
+        "3.1/nomda",
+        "3.1/nusxada",
+        "3.1/komplekt",
+        "3.1/soni",
+        "3.2/nomda",
+        "3.2/nusxada",
+        "3.2/komplekt",
+        "3.2/soni",
+        "3.3/nomda",
+        "3.3/nusxada",
+        "3.3/komplekt",
+        "3.3/soni",
+        "4/nomda",
+        "4/nusxada",
+        "4/komplekt",
+        "4/soni",
+        "4/mablag",
+        "4.1/nomda",
+        "4.1/nusxada",
+        "4.1/komplekt",
+        "4.1/mablag",
+        "4.2/nomda",
+        "4.2/nusxada",
+        "4.2/komplekt",
+        "4.2/mablag",
+        "5/komplekt",
+        "5/soni",
+        "5/mablag",
+        "6/nomda",
+        "6/nusxada",
+        "6/komplekt",
+        "6/soni",
+        "6/mablag",
+        "6.1/nomda",
+        "6.1/nusxada",
+        "6.1/komplekt",
+        "6.1/soni",
+        "6.1/mablag",
+        "6.1.1/komplekt",
+        "6.1.1/soni",
+        "6.1.1/mablag",
+        "6.1.2/komplekt",
+        "6.1.2/soni",
+        "6.1.2/mablag",
+        "6.2/nomda",
+        "6.2/nusxada",
+        "6.2/komplekt",
+        "6.2/soni",
+        "6.2/mablag",
+        "6.2.1/komplekt",
+        "6.2.1/soni",
+        "6.2.1/mablag",
+        "6.2.2/komplekt",
+        "6.2.2/soni",
+        "6.2.2/mablag",
+        "6.2.3/komplekt",
+        "6.2.3/soni",
+        "6.2.3/mablag"
+      ]
+    },
+    {
+      "code": "KADR",
+      "title": "Kadrlar",
+      "kind": "form",
+      "periodicity": "year",
+      "unit": "",
+      "note": "Yilda bir marta. «Модуллар.docx», 4-bo'lim",
+      "columns": [
+        {
+          "key": "soni",
+          "label": "Soni",
+          "valueType": "int",
+          "measure": "stock"
+        },
+        {
+          "key": "dan",
+          "label": "Davr boshi",
+          "valueType": "date"
+        },
+        {
+          "key": "gacha",
+          "label": "Davr oxiri",
+          "valueType": "date"
+        },
+        {
+          "key": "staj",
+          "label": "Yil",
+          "valueType": "decimal",
+          "decimals": 1
+        },
+        {
+          "key": "bor",
+          "label": "Ha / Yo'q",
+          "valueType": "enum",
+          "options": [
+            "Ha",
+            "Yo'q"
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Tasdiqlangan shtat birligi"
+        },
+        {
+          "code": "2",
+          "label": "Amaldagi xodimlar soni"
+        },
+        {
+          "code": "3",
+          "label": "Vakant o'rinlar"
+        },
+        {
+          "code": "4",
+          "label": "Jinsi",
+          "children": [
+            {
+              "code": "4.1",
+              "label": "Erkak"
+            },
+            {
+              "code": "4.2",
+              "label": "Ayol"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "auto",
+          "mustEqualRow": "2"
+        },
+        {
+          "code": "5",
+          "label": "Ma'lumoti",
+          "children": [
+            {
+              "code": "5.1",
+              "label": "Oliy ma'lumotli (mutaxassis)"
+            },
+            {
+              "code": "5.2",
+              "label": "Oliy ma'lumotli (nomutaxassis)"
+            },
+            {
+              "code": "5.3",
+              "label": "O'rta maxsus (mutaxassis)"
+            },
+            {
+              "code": "5.4",
+              "label": "O'rta maxsus (nomutaxassis)"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "6",
+          "label": "Yoshi",
+          "children": [
+            {
+              "code": "6.1",
+              "label": "18–30 yosh"
+            },
+            {
+              "code": "6.2",
+              "label": "31–50 yosh"
+            },
+            {
+              "code": "6.3",
+              "label": "51–59 yosh"
+            },
+            {
+              "code": "6.4",
+              "label": "60 yosh va undan katta"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "7",
+          "label": "Malaka oshirish",
+          "children": [
+            {
+              "code": "7.1",
+              "label": "Malaka oshirish kursini tugatgan"
+            },
+            {
+              "code": "7.2",
+              "label": "3 yildan ortiq vaqt davomida tugatmagan"
+            },
+            {
+              "code": "7.3",
+              "label": "Seminarlarda qatnashgan"
+            },
+            {
+              "code": "7.4",
+              "label": "Vebinarlarda qatnashgan"
+            },
+            {
+              "code": "7.5",
+              "label": "Sertifikat olgan"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "8",
+          "label": "Ish tajribasi",
+          "children": [
+            {
+              "code": "8.1",
+              "label": "1 yilgacha"
+            },
+            {
+              "code": "8.2",
+              "label": "1–5 yil"
+            },
+            {
+              "code": "8.3",
+              "label": "5–10 yil"
+            },
+            {
+              "code": "8.4",
+              "label": "10 yildan ortiq"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "9",
+          "label": "Kadrlar harakati (qo'nimsizlik)",
+          "children": [
+            {
+              "code": "9.1",
+              "label": "Ishga qabul qilingan xodimlar"
+            },
+            {
+              "code": "9.2",
+              "label": "Ishdan bo'shatilgan xodimlar"
+            },
+            {
+              "code": "9.3",
+              "label": "Lavozimdan ozod etilganlar"
+            },
+            {
+              "code": "9.4",
+              "label": "O'rtacha ish staji"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "10",
+          "label": "Raqamli ko'nikmalar",
+          "children": [
+            {
+              "code": "10.1",
+              "label": "Avtomatlashtirilgan kutubxona tizimlarida ishlash"
+            },
+            {
+              "code": "10.2",
+              "label": "Excel'da ishlash"
+            },
+            {
+              "code": "10.3",
+              "label": "Elektron resurslar bilan ishlash"
+            },
+            {
+              "code": "10.4",
+              "label": "Ijtimoiy media ko'nikmalari"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "11",
+          "label": "Boshqaruv xodimlari",
+          "children": [
+            {
+              "code": "11.1",
+              "label": "Direktor"
+            },
+            {
+              "code": "11.2",
+              "label": "Direktor o'rinbosari"
+            },
+            {
+              "code": "11.3",
+              "label": "Bosh hisobchi"
+            },
+            {
+              "code": "11.4",
+              "label": "Yuriskonsult"
+            },
+            {
+              "code": "11.5",
+              "label": "Komplaens"
+            },
+            {
+              "code": "11.6",
+              "label": "Kadrlar bo'yicha inspektor"
+            }
+          ],
+          "childrenRelation": "none"
+        }
+      ],
+      "rules": [],
+      "disabledCells": [
+        "1/dan",
+        "1/gacha",
+        "1/staj",
+        "1/bor",
+        "2/dan",
+        "2/gacha",
+        "2/staj",
+        "2/bor",
+        "3/dan",
+        "3/gacha",
+        "3/staj",
+        "3/bor",
+        "4.1/dan",
+        "4.1/gacha",
+        "4.1/staj",
+        "4.1/bor",
+        "4.2/dan",
+        "4.2/gacha",
+        "4.2/staj",
+        "4.2/bor",
+        "5/soni",
+        "5/dan",
+        "5/gacha",
+        "5/staj",
+        "5/bor",
+        "5.1/dan",
+        "5.1/gacha",
+        "5.1/staj",
+        "5.1/bor",
+        "5.2/dan",
+        "5.2/gacha",
+        "5.2/staj",
+        "5.2/bor",
+        "5.3/dan",
+        "5.3/gacha",
+        "5.3/staj",
+        "5.3/bor",
+        "5.4/dan",
+        "5.4/gacha",
+        "5.4/staj",
+        "5.4/bor",
+        "6/soni",
+        "6/dan",
+        "6/gacha",
+        "6/staj",
+        "6/bor",
+        "6.1/dan",
+        "6.1/gacha",
+        "6.1/staj",
+        "6.1/bor",
+        "6.2/dan",
+        "6.2/gacha",
+        "6.2/staj",
+        "6.2/bor",
+        "6.3/dan",
+        "6.3/gacha",
+        "6.3/staj",
+        "6.3/bor",
+        "6.4/dan",
+        "6.4/gacha",
+        "6.4/staj",
+        "6.4/bor",
+        "7/soni",
+        "7/dan",
+        "7/gacha",
+        "7/staj",
+        "7/bor",
+        "7.1/dan",
+        "7.1/gacha",
+        "7.1/staj",
+        "7.1/bor",
+        "7.2/dan",
+        "7.2/gacha",
+        "7.2/staj",
+        "7.2/bor",
+        "7.3/dan",
+        "7.3/gacha",
+        "7.3/staj",
+        "7.3/bor",
+        "7.4/dan",
+        "7.4/gacha",
+        "7.4/staj",
+        "7.4/bor",
+        "7.5/dan",
+        "7.5/gacha",
+        "7.5/staj",
+        "7.5/bor",
+        "8/soni",
+        "8/dan",
+        "8/gacha",
+        "8/staj",
+        "8/bor",
+        "8.1/dan",
+        "8.1/gacha",
+        "8.1/staj",
+        "8.1/bor",
+        "8.2/dan",
+        "8.2/gacha",
+        "8.2/staj",
+        "8.2/bor",
+        "8.3/dan",
+        "8.3/gacha",
+        "8.3/staj",
+        "8.3/bor",
+        "8.4/dan",
+        "8.4/gacha",
+        "8.4/staj",
+        "8.4/bor",
+        "9/soni",
+        "9/dan",
+        "9/gacha",
+        "9/staj",
+        "9/bor",
+        "9.1/staj",
+        "9.1/bor",
+        "9.2/staj",
+        "9.2/bor",
+        "9.3/dan",
+        "9.3/gacha",
+        "9.3/staj",
+        "9.3/bor",
+        "9.4/soni",
+        "9.4/dan",
+        "9.4/gacha",
+        "9.4/bor",
+        "10/soni",
+        "10/dan",
+        "10/gacha",
+        "10/staj",
+        "10/bor",
+        "10.1/soni",
+        "10.1/dan",
+        "10.1/gacha",
+        "10.1/staj",
+        "10.2/soni",
+        "10.2/dan",
+        "10.2/gacha",
+        "10.2/staj",
+        "10.3/soni",
+        "10.3/dan",
+        "10.3/gacha",
+        "10.3/staj",
+        "10.4/soni",
+        "10.4/dan",
+        "10.4/gacha",
+        "10.4/staj",
+        "11/soni",
+        "11/dan",
+        "11/gacha",
+        "11/staj",
+        "11/bor",
+        "11.1/dan",
+        "11.1/gacha",
+        "11.1/staj",
+        "11.1/bor",
+        "11.2/dan",
+        "11.2/gacha",
+        "11.2/staj",
+        "11.2/bor",
+        "11.3/dan",
+        "11.3/gacha",
+        "11.3/staj",
+        "11.3/bor",
+        "11.4/dan",
+        "11.4/gacha",
+        "11.4/staj",
+        "11.4/bor",
+        "11.5/dan",
+        "11.5/gacha",
+        "11.5/staj",
+        "11.5/bor",
+        "11.6/dan",
+        "11.6/gacha",
+        "11.6/staj",
+        "11.6/bor"
+      ]
+    },
+    {
+      "code": "FOYD",
+      "title": "Foydalanuvchilar",
+      "kind": "form",
+      "periodicity": "year",
+      "unit": "",
+      "note": "Yilda bir marta. «Модуллар.docx», 5-bo'lim",
+      "columns": [
+        {
+          "key": "soni",
+          "label": "Soni",
+          "valueType": "int",
+          "measure": "flow"
+        },
+        {
+          "key": "yangi",
+          "label": "Yangi a'zo bo'lganlar",
+          "valueType": "int",
+          "measure": "flow"
+        },
+        {
+          "key": "jami",
+          "label": "Umumiy soni",
+          "valueType": "int",
+          "measure": "stock"
+        },
+        {
+          "key": "ayol",
+          "label": "Ayol",
+          "valueType": "int"
+        },
+        {
+          "key": "erkak",
+          "label": "Erkak",
+          "valueType": "int"
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Yosh toifasi bo'yicha",
+          "children": [
+            {
+              "code": "1.1",
+              "label": "6–15 yosh"
+            },
+            {
+              "code": "1.2",
+              "label": "16–30 yosh"
+            },
+            {
+              "code": "1.3",
+              "label": "31–50 yosh"
+            },
+            {
+              "code": "1.4",
+              "label": "51–59 yosh"
+            },
+            {
+              "code": "1.5",
+              "label": "60 yosh va undan yuqori"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "2",
+          "label": "Toifasi bo'yicha",
+          "children": [
+            {
+              "code": "2.1",
+              "label": "Litsey, texnikum"
+            },
+            {
+              "code": "2.2",
+              "label": "Bakalavr"
+            },
+            {
+              "code": "2.3",
+              "label": "Magistr"
+            },
+            {
+              "code": "2.4",
+              "label": "Tadqiqotchi"
+            },
+            {
+              "code": "2.5",
+              "label": "Dotsent"
+            },
+            {
+              "code": "2.6",
+              "label": "Professor"
+            },
+            {
+              "code": "2.7",
+              "label": "Akademik"
+            },
+            {
+              "code": "2.8",
+              "label": "Oliy ma'lumotli davlat xizmatchilari"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "3",
+          "label": "Jinsi bo'yicha",
+          "children": [
+            {
+              "code": "3.1",
+              "label": "Erkak"
+            },
+            {
+              "code": "3.2",
+              "label": "Ayol"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "4",
+          "label": "A'zolik",
+          "children": [
+            {
+              "code": "4.1",
+              "label": "An'anaviy usulda a'zo bo'lganlar"
+            },
+            {
+              "code": "4.2",
+              "label": "Onlayn tarzda a'zo bo'lganlar"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "5",
+          "label": "Ko'chma kutubxona: ro'yxatdan o'tgan foydalanuvchilar",
+          "children": [
+            {
+              "code": "5.1",
+              "label": "Ayol"
+            },
+            {
+              "code": "5.2",
+              "label": "Erkak"
+            },
+            {
+              "code": "5.3",
+              "label": "Bolalar"
+            },
+            {
+              "code": "5.4",
+              "label": "50 yoshdan kattalar"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "6",
+          "label": "Yangi foydalanuvchilar",
+          "children": [
+            {
+              "code": "6.1",
+              "label": "Bolalar"
+            },
+            {
+              "code": "6.2",
+              "label": "Yoshlar"
+            },
+            {
+              "code": "6.3",
+              "label": "Kattalar"
+            },
+            {
+              "code": "6.4",
+              "label": "Nafaqaxo'rlar"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "7",
+          "label": "Qayta ro'yxatdan o'tganlar (kartasini yo'qotganlar ham)",
+          "children": [
+            {
+              "code": "7.1",
+              "label": "An'anaviy usulda a'zo bo'lganlar"
+            },
+            {
+              "code": "7.2",
+              "label": "Onlayn tarzda a'zo bo'lganlar"
+            },
+            {
+              "code": "7.3",
+              "label": "Ko'chma kutubxona"
+            }
+          ],
+          "childrenRelation": "none"
+        }
+      ],
+      "rules": [],
+      "disabledCells": [
+        "1/soni",
+        "1/yangi",
+        "1/jami",
+        "1/ayol",
+        "1/erkak",
+        "1.1/yangi",
+        "1.1/jami",
+        "1.1/ayol",
+        "1.1/erkak",
+        "1.2/yangi",
+        "1.2/jami",
+        "1.2/ayol",
+        "1.2/erkak",
+        "1.3/yangi",
+        "1.3/jami",
+        "1.3/ayol",
+        "1.3/erkak",
+        "1.4/yangi",
+        "1.4/jami",
+        "1.4/ayol",
+        "1.4/erkak",
+        "1.5/yangi",
+        "1.5/jami",
+        "1.5/ayol",
+        "1.5/erkak",
+        "2/soni",
+        "2/yangi",
+        "2/jami",
+        "2/ayol",
+        "2/erkak",
+        "2.1/yangi",
+        "2.1/jami",
+        "2.1/ayol",
+        "2.1/erkak",
+        "2.2/yangi",
+        "2.2/jami",
+        "2.2/ayol",
+        "2.2/erkak",
+        "2.3/yangi",
+        "2.3/jami",
+        "2.3/ayol",
+        "2.3/erkak",
+        "2.4/yangi",
+        "2.4/jami",
+        "2.4/ayol",
+        "2.4/erkak",
+        "2.5/yangi",
+        "2.5/jami",
+        "2.5/ayol",
+        "2.5/erkak",
+        "2.6/yangi",
+        "2.6/jami",
+        "2.6/ayol",
+        "2.6/erkak",
+        "2.7/yangi",
+        "2.7/jami",
+        "2.7/ayol",
+        "2.7/erkak",
+        "2.8/yangi",
+        "2.8/jami",
+        "2.8/ayol",
+        "2.8/erkak",
+        "3/soni",
+        "3/yangi",
+        "3/jami",
+        "3/ayol",
+        "3/erkak",
+        "3.1/yangi",
+        "3.1/jami",
+        "3.1/ayol",
+        "3.1/erkak",
+        "3.2/yangi",
+        "3.2/jami",
+        "3.2/ayol",
+        "3.2/erkak",
+        "4/soni",
+        "4/yangi",
+        "4/jami",
+        "4/ayol",
+        "4/erkak",
+        "4.1/soni",
+        "4.1/ayol",
+        "4.1/erkak",
+        "4.2/soni",
+        "4.2/ayol",
+        "4.2/erkak",
+        "5/soni",
+        "5/yangi",
+        "5/jami",
+        "5/ayol",
+        "5/erkak",
+        "5.1/yangi",
+        "5.1/jami",
+        "5.1/ayol",
+        "5.1/erkak",
+        "5.2/yangi",
+        "5.2/jami",
+        "5.2/ayol",
+        "5.2/erkak",
+        "5.3/yangi",
+        "5.3/jami",
+        "5.3/ayol",
+        "5.3/erkak",
+        "5.4/yangi",
+        "5.4/jami",
+        "5.4/ayol",
+        "5.4/erkak",
+        "6/soni",
+        "6/yangi",
+        "6/jami",
+        "6/ayol",
+        "6/erkak",
+        "6.1/yangi",
+        "6.1/jami",
+        "6.1/ayol",
+        "6.1/erkak",
+        "6.2/soni",
+        "6.2/yangi",
+        "6.2/jami",
+        "6.3/soni",
+        "6.3/yangi",
+        "6.3/jami",
+        "6.4/soni",
+        "6.4/yangi",
+        "6.4/jami",
+        "7/soni",
+        "7/yangi",
+        "7/jami",
+        "7/ayol",
+        "7/erkak",
+        "7.1/yangi",
+        "7.1/jami",
+        "7.1/ayol",
+        "7.1/erkak",
+        "7.2/yangi",
+        "7.2/jami",
+        "7.2/ayol",
+        "7.2/erkak",
+        "7.3/yangi",
+        "7.3/jami",
+        "7.3/ayol",
+        "7.3/erkak"
+      ]
+    },
+    {
+      "code": "XIZMAT",
+      "title": "Xizmat ko'rsatish",
+      "kind": "form",
+      "periodicity": "year",
+      "unit": "",
+      "note": "Yilda bir marta. «Модуллар.docx», 6-bo'lim",
+      "columns": [
+        {
+          "key": "anana",
+          "label": "An'anaviy / statsionar",
+          "valueType": "int",
+          "measure": "flow"
+        },
+        {
+          "key": "kochma",
+          "label": "Ko'chma kutubxona orqali",
+          "valueType": "int",
+          "measure": "flow"
+        },
+        {
+          "key": "masofa",
+          "label": "Masofadan",
+          "valueType": "int",
+          "measure": "flow"
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Foydalanuvchilar tashrifi"
+        },
+        {
+          "code": "2",
+          "label": "Foydalanuvchilarga berilgan resurslar",
+          "children": [
+            {
+              "code": "2.1",
+              "label": "Kitoblar"
+            },
+            {
+              "code": "2.2",
+              "label": "Jurnallar"
+            },
+            {
+              "code": "2.3",
+              "label": "Gazetalar"
+            },
+            {
+              "code": "2.4",
+              "label": "Boshqa resurslar"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "auto"
+        }
+      ],
+      "rules": [],
+      "disabledCells": []
+    },
+    {
+      "code": "KOCHMA",
+      "title": "Ko'chma kutubxona",
+      "kind": "form",
+      "periodicity": "year",
+      "unit": "",
+      "note": "Yilda bir marta. «Модуллар.docx», 7-bo'lim",
+      "columns": [
+        {
+          "key": "soni",
+          "label": "Soni",
+          "valueType": "int"
+        },
+        {
+          "key": "mavjud",
+          "label": "Mavjud",
+          "valueType": "int"
+        },
+        {
+          "key": "mavjud_emas",
+          "label": "Mavjud emas",
+          "valueType": "int"
+        },
+        {
+          "key": "jami",
+          "label": "Jami",
+          "valueType": "int",
+          "computed": "mavjud + mavjud_emas"
+        },
+        {
+          "key": "oy",
+          "label": "Oyda",
+          "valueType": "int"
+        },
+        {
+          "key": "chorak",
+          "label": "Chorakda",
+          "valueType": "int"
+        },
+        {
+          "key": "yil",
+          "label": "Yilda",
+          "valueType": "int"
+        },
+        {
+          "key": "ayol",
+          "label": "Ayol",
+          "valueType": "int"
+        },
+        {
+          "key": "erkak",
+          "label": "Erkak",
+          "valueType": "int"
+        },
+        {
+          "key": "bolalar",
+          "label": "Bolalar",
+          "valueType": "int"
+        },
+        {
+          "key": "katta50",
+          "label": "50 yoshdan kattalar",
+          "valueType": "int"
+        },
+        {
+          "key": "yoshlar",
+          "label": "Yoshlar",
+          "valueType": "int"
+        },
+        {
+          "key": "kattalar",
+          "label": "Kattalar",
+          "valueType": "int"
+        },
+        {
+          "key": "nafaqa",
+          "label": "Nafaqaxo'rlar",
+          "valueType": "int"
+        },
+        {
+          "key": "nomda",
+          "label": "Nomda",
+          "valueType": "int"
+        },
+        {
+          "key": "nusxada",
+          "label": "Nusxada",
+          "valueType": "int"
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Ko'chma kutubxonalar soni"
+        },
+        {
+          "code": "2",
+          "label": "Kitob bibliobuslari"
+        },
+        {
+          "code": "3",
+          "label": "Ko'chma qabul qilish punktlari"
+        },
+        {
+          "code": "4",
+          "label": "Xizmat ko'rsatiladigan aholi punktlari soni"
+        },
+        {
+          "code": "5",
+          "label": "Yo'nalishlar",
+          "children": [
+            {
+              "code": "5.1",
+              "label": "Marshrutlar (lokatsiya) soni",
+              "note": "Marshrutlarni xaritada ko'rsatish — keyingi bosqichda"
+            },
+            {
+              "code": "5.2",
+              "label": "Yo'nalishlar (safarlar) soni"
+            },
+            {
+              "code": "5.3",
+              "label": "Tashrif buyurilgan aholi punktlari soni"
+            },
+            {
+              "code": "5.4",
+              "label": "Yangi aholi punktlari soni"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "6",
+          "label": "Aholi qamrovi",
+          "children": [
+            {
+              "code": "6.1",
+              "label": "Xizmat ko'rsatilgan aholi soni"
+            },
+            {
+              "code": "6.2",
+              "label": "Ro'yxatdan o'tgan foydalanuvchilar soni"
+            },
+            {
+              "code": "6.3",
+              "label": "Yangi foydalanuvchilar"
+            }
+          ],
+          "childrenRelation": "none"
+        },
+        {
+          "code": "7",
+          "label": "Mobil kutubxonalar orqali kitob berilishi",
+          "children": [
+            {
+              "code": "7.1",
+              "label": "Umumiy kitob berilishi"
+            },
+            {
+              "code": "7.2",
+              "label": "Turi bo'yicha"
+            }
+          ],
+          "childrenRelation": "none"
+        }
+      ],
+      "rules": [],
+      "disabledCells": [
+        "1/mavjud",
+        "1/mavjud_emas",
+        "1/jami",
+        "1/oy",
+        "1/chorak",
+        "1/yil",
+        "1/ayol",
+        "1/erkak",
+        "1/bolalar",
+        "1/katta50",
+        "1/yoshlar",
+        "1/kattalar",
+        "1/nafaqa",
+        "1/nomda",
+        "1/nusxada",
+        "2/soni",
+        "2/oy",
+        "2/chorak",
+        "2/yil",
+        "2/ayol",
+        "2/erkak",
+        "2/bolalar",
+        "2/katta50",
+        "2/yoshlar",
+        "2/kattalar",
+        "2/nafaqa",
+        "2/nomda",
+        "2/nusxada",
+        "3/soni",
+        "3/oy",
+        "3/chorak",
+        "3/yil",
+        "3/ayol",
+        "3/erkak",
+        "3/bolalar",
+        "3/katta50",
+        "3/yoshlar",
+        "3/kattalar",
+        "3/nafaqa",
+        "3/nomda",
+        "3/nusxada",
+        "4/mavjud",
+        "4/mavjud_emas",
+        "4/jami",
+        "4/oy",
+        "4/chorak",
+        "4/yil",
+        "4/ayol",
+        "4/erkak",
+        "4/bolalar",
+        "4/katta50",
+        "4/yoshlar",
+        "4/kattalar",
+        "4/nafaqa",
+        "4/nomda",
+        "4/nusxada",
+        "5/soni",
+        "5/mavjud",
+        "5/mavjud_emas",
+        "5/jami",
+        "5/oy",
+        "5/chorak",
+        "5/yil",
+        "5/ayol",
+        "5/erkak",
+        "5/bolalar",
+        "5/katta50",
+        "5/yoshlar",
+        "5/kattalar",
+        "5/nafaqa",
+        "5/nomda",
+        "5/nusxada",
+        "5.1/soni",
+        "5.1/mavjud",
+        "5.1/mavjud_emas",
+        "5.1/jami",
+        "5.1/ayol",
+        "5.1/erkak",
+        "5.1/bolalar",
+        "5.1/katta50",
+        "5.1/yoshlar",
+        "5.1/kattalar",
+        "5.1/nafaqa",
+        "5.1/nomda",
+        "5.1/nusxada",
+        "5.2/soni",
+        "5.2/mavjud",
+        "5.2/mavjud_emas",
+        "5.2/jami",
+        "5.2/ayol",
+        "5.2/erkak",
+        "5.2/bolalar",
+        "5.2/katta50",
+        "5.2/yoshlar",
+        "5.2/kattalar",
+        "5.2/nafaqa",
+        "5.2/nomda",
+        "5.2/nusxada",
+        "5.3/mavjud",
+        "5.3/mavjud_emas",
+        "5.3/jami",
+        "5.3/oy",
+        "5.3/chorak",
+        "5.3/yil",
+        "5.3/ayol",
+        "5.3/erkak",
+        "5.3/bolalar",
+        "5.3/katta50",
+        "5.3/yoshlar",
+        "5.3/kattalar",
+        "5.3/nafaqa",
+        "5.3/nomda",
+        "5.3/nusxada",
+        "5.4/mavjud",
+        "5.4/mavjud_emas",
+        "5.4/jami",
+        "5.4/oy",
+        "5.4/chorak",
+        "5.4/yil",
+        "5.4/ayol",
+        "5.4/erkak",
+        "5.4/bolalar",
+        "5.4/katta50",
+        "5.4/yoshlar",
+        "5.4/kattalar",
+        "5.4/nafaqa",
+        "5.4/nomda",
+        "5.4/nusxada",
+        "6/soni",
+        "6/mavjud",
+        "6/mavjud_emas",
+        "6/jami",
+        "6/oy",
+        "6/chorak",
+        "6/yil",
+        "6/ayol",
+        "6/erkak",
+        "6/bolalar",
+        "6/katta50",
+        "6/yoshlar",
+        "6/kattalar",
+        "6/nafaqa",
+        "6/nomda",
+        "6/nusxada",
+        "6.1/soni",
+        "6.1/mavjud",
+        "6.1/mavjud_emas",
+        "6.1/jami",
+        "6.1/oy",
+        "6.1/chorak",
+        "6.1/yil",
+        "6.1/yoshlar",
+        "6.1/kattalar",
+        "6.1/nafaqa",
+        "6.1/nomda",
+        "6.1/nusxada",
+        "6.2/soni",
+        "6.2/mavjud",
+        "6.2/mavjud_emas",
+        "6.2/jami",
+        "6.2/oy",
+        "6.2/chorak",
+        "6.2/yil",
+        "6.2/yoshlar",
+        "6.2/kattalar",
+        "6.2/nafaqa",
+        "6.2/nomda",
+        "6.2/nusxada",
+        "6.3/soni",
+        "6.3/mavjud",
+        "6.3/mavjud_emas",
+        "6.3/jami",
+        "6.3/oy",
+        "6.3/chorak",
+        "6.3/yil",
+        "6.3/ayol",
+        "6.3/erkak",
+        "6.3/katta50",
+        "6.3/nomda",
+        "6.3/nusxada",
+        "7/soni",
+        "7/mavjud",
+        "7/mavjud_emas",
+        "7/jami",
+        "7/oy",
+        "7/chorak",
+        "7/yil",
+        "7/ayol",
+        "7/erkak",
+        "7/bolalar",
+        "7/katta50",
+        "7/yoshlar",
+        "7/kattalar",
+        "7/nafaqa",
+        "7/nomda",
+        "7/nusxada",
+        "7.1/mavjud",
+        "7.1/mavjud_emas",
+        "7.1/jami",
+        "7.1/oy",
+        "7.1/chorak",
+        "7.1/yil",
+        "7.1/ayol",
+        "7.1/erkak",
+        "7.1/bolalar",
+        "7.1/katta50",
+        "7.1/yoshlar",
+        "7.1/kattalar",
+        "7.1/nafaqa",
+        "7.1/nomda",
+        "7.1/nusxada",
+        "7.2/soni",
+        "7.2/mavjud",
+        "7.2/mavjud_emas",
+        "7.2/jami",
+        "7.2/oy",
+        "7.2/chorak",
+        "7.2/yil",
+        "7.2/ayol",
+        "7.2/erkak",
+        "7.2/bolalar",
+        "7.2/katta50",
+        "7.2/yoshlar",
+        "7.2/kattalar",
+        "7.2/nafaqa"
+      ]
+    }
+  ]
+}

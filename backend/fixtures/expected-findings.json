@@ -1,0 +1,357 @@
+{
+ "note": "Nodirabegim AKM 2026-H1 namunasi ustida kutilayotgan natijalar (vitest fixture)",
+ "scores": {
+  "J1": 100,
+  "J2": 97.0,
+  "J3": 95.0,
+  "J4": 100,
+  "J5": 96.0,
+  "J6": 40.0,
+  "J9": 100,
+  "J10": 100,
+  "IR": 100
+ },
+ "overall": 92.6,
+ "findings": [
+  {
+   "t": "J2",
+   "rule": "J2-R05",
+   "sev": "error",
+   "pen": 3,
+   "where": "2/yosh.y6_15",
+   "msg": "Yangi a'zolar umumiy foydalanuvchilardan ko'p bo'lishi mumkin emas",
+   "got": 406,
+   "exp": 366
+  },
+  {
+   "t": "J5",
+   "rule": "J5-R01",
+   "sev": "warning",
+   "pen": 1,
+   "where": "1/link",
+   "msg": "Havola noto'g'ri formatda (https://... bo'lishi kerak)",
+   "got": "Namangan.natlib.uz",
+   "exp": null
+  },
+  {
+   "t": "J5",
+   "rule": "J5-R01",
+   "sev": "warning",
+   "pen": 1,
+   "where": "2.1/link",
+   "msg": "Havola noto'g'ri formatda (https://... bo'lishi kerak)",
+   "got": "Facebook.com/namangan.vakm",
+   "exp": null
+  },
+  {
+   "t": "J5",
+   "rule": "J5-R01",
+   "sev": "warning",
+   "pen": 1,
+   "where": "2.2/link",
+   "msg": "Havola noto'g'ri formatda (https://... bo'lishi kerak)",
+   "got": "Instagram.com/nodirabegim_akm",
+   "exp": null
+  },
+  {
+   "t": "J5",
+   "rule": "J5-R01",
+   "sev": "warning",
+   "pen": 1,
+   "where": "3.1.1/link",
+   "msg": "Havola noto'g'ri formatda (https://... bo'lishi kerak)",
+   "got": "t.me/namanganakm",
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R01",
+   "sev": "error",
+   "pen": 5,
+   "where": "1",
+   "msg": "Jinsi bo'yicha jami amaldagi xodimlar soniga (kishi) teng emas",
+   "got": 5.5,
+   "exp": 6
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R01",
+   "sev": "error",
+   "pen": 5,
+   "where": "1.4",
+   "msg": "Jinsi bo'yicha jami amaldagi xodimlar soniga (kishi) teng emas",
+   "got": 0.5,
+   "exp": 1
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R01",
+   "sev": "error",
+   "pen": 5,
+   "where": "T",
+   "msg": "Jinsi bo'yicha jami amaldagi xodimlar soniga (kishi) teng emas",
+   "got": 59.5,
+   "exp": 60
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R02",
+   "sev": "error",
+   "pen": 5,
+   "where": "1",
+   "msg": "Ma'lumoti bo'yicha jami amaldagi xodimlar soniga teng emas",
+   "got": 5.5,
+   "exp": 6
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R02",
+   "sev": "error",
+   "pen": 5,
+   "where": "1.4",
+   "msg": "Ma'lumoti bo'yicha jami amaldagi xodimlar soniga teng emas",
+   "got": 0.5,
+   "exp": 1
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R02",
+   "sev": "error",
+   "pen": 5,
+   "where": "T",
+   "msg": "Ma'lumoti bo'yicha jami amaldagi xodimlar soniga teng emas",
+   "got": 59.5,
+   "exp": 60
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R03",
+   "sev": "error",
+   "pen": 5,
+   "where": "1",
+   "msg": "Yoshi bo'yicha jami amaldagi xodimlar soniga teng emas",
+   "got": 5.5,
+   "exp": 6
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R03",
+   "sev": "error",
+   "pen": 5,
+   "where": "1.4",
+   "msg": "Yoshi bo'yicha jami amaldagi xodimlar soniga teng emas",
+   "got": 0.5,
+   "exp": 1
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R03",
+   "sev": "error",
+   "pen": 5,
+   "where": "T",
+   "msg": "Yoshi bo'yicha jami amaldagi xodimlar soniga teng emas",
+   "got": 59.5,
+   "exp": 60
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1/jins.erkak",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 0.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1/jins.jami",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 5.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1/malumot.boshqa.oliy",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 3.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1/malumot.jami",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 5.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1/yosh.y31_50",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 1.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1/yosh.jami",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 5.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1.4/jins.erkak",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 0.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1.4/jins.jami",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 0.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1.4/malumot.boshqa.oliy",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 0.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1.4/malumot.jami",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 0.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1.4/yosh.y31_50",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 0.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "1.4/yosh.jami",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 0.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "T/jins.erkak",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 14.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "T/jins.jami",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 59.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "T/malumot.boshqa.oliy",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 10.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "T/malumot.jami",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 59.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "T/yosh.y31_50",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 26.5,
+   "exp": null
+  },
+  {
+   "t": "J6",
+   "rule": "J6-R06",
+   "sev": "error",
+   "pen": 2,
+   "where": "T/yosh.jami",
+   "msg": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)",
+   "got": 59.5,
+   "exp": null
+  },
+  {
+   "t": "J3",
+   "rule": "J3-R03",
+   "sev": "error",
+   "pen": 5,
+   "where": "9.1.4/masofa",
+   "msg": "Yarim yillik < 2-chorak",
+   "got": 1,
+   "exp": 2
+  },
+  {
+   "t": "J3",
+   "rule": "COMPUTED",
+   "sev": "info",
+   "pen": 0,
+   "where": "Q2 9.1.1/jami",
+   "msg": "2-chorak: an'anaviy va jami juftlik qiymatlari farq qiladi",
+   "got": "3/19",
+   "exp": "3/39"
+  }
+ ]
+}

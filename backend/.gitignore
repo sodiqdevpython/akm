@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+htmlcov/
+
+# maxfiy sozlamalar — hech qachon git'ga kirmaydi
+.env
+.env.db
+.env.*
+!.env.example
+!.env.db.example
+
+# yuklangan fayllar va zaxira nusxalar
+media/
+backups/
+*.dump

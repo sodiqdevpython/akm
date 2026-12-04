@@ -1,0 +1,13 @@
+{
+  "permissions": {
+    "deny": [
+      "Bash(docker compose down -v:*)",
+      "Bash(docker compose down --volumes:*)",
+      "Bash(docker volume rm:*)",
+      "Bash(docker volume prune:*)",
+      "Bash(docker system prune:*)",
+      "Bash(python manage.py flush:*)",
+      "Bash(psql:*)"
+    ]
+  }
+}

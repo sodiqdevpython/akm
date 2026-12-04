@@ -1,0 +1,41 @@
+# AKM MONITORING - Windows Server: teskari proksi (Caddy 2, Windows xizmati AKM-Caddy).
+# Sayt manzili C:\AKM\akm.env dagi AKM_SITE_ADDRESS (xizmat muhitiga install.ps1 yozadi):
+#   akm.example.uz yoki 1-2-3-4.sslip.io - HTTPS avtomatik (80/443 internetdan ochiq bo'lsin)
+#   :80                                  - faqat ichki tarmoq, HTTP (u holda AKM_HTTPS=0)
+{$AKM_SITE_ADDRESS} {
+	encode zstd gzip
+
+	request_body {
+		max_size 25MB
+	}
+
+	header {
+		-Server
+	}
+
+	# frontend API'ni /drf/* orqali chaqiradi -> backend /api/*
+	handle_path /drf/* {
+		rewrite * /api{path}
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	@backend path /api/* /admin /admin/*
+	handle @backend {
+		reverse_proxy 127.0.0.1:8000
+	}
+
+	# Django admin CSS/JS (collectstatic -> C:\AKM\data\static)
+	handle_path /static/* {
+		root * {$AKM_STATIC_ROOT}
+		file_server
+	}
+
+	handle {
+		reverse_proxy 127.0.0.1:3000
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

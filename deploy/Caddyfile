@@ -1,0 +1,42 @@
+# AKM MONITORING — teskari proksi (Caddy 2). Sayt manzili .env dagi AKM_SITE_ADDRESS:
+#   akm.example.uz   — domen: HTTPS sertifikati avtomatik olinadi va yangilanadi (80/443 portlar internetga ochiq bo'lsin)
+#   :80              — domensiz, faqat ichki tarmoqda HTTP (u holda .env da AKM_HTTPS=0)
+{$AKM_SITE_ADDRESS} {
+	encode zstd gzip
+
+	# hisobot fayllari 10 MB gacha (backend AKM_ATTACHMENT_MAX_BYTES) — zaxira bilan
+	request_body {
+		max_size 25MB
+	}
+
+	header {
+		-Server
+	}
+
+	# frontend API'ni /drf/* orqali chaqiradi → backend /api/*
+	handle_path /drf/* {
+		rewrite * /api{path}
+		reverse_proxy backend:8000
+	}
+
+	# to'g'ridan-to'g'ri API (Swagger: /api/docs) va Django admin
+	@backend path /api/* /admin /admin/*
+	handle @backend {
+		reverse_proxy backend:8000
+	}
+
+	# Django admin CSS/JS (collectstatic → akm_static volume)
+	handle_path /static/* {
+		root * /srv/static
+		file_server
+	}
+
+	handle {
+		reverse_proxy frontend:3000
+	}
+
+	log {
+		output stdout
+		format console
+	}
+}

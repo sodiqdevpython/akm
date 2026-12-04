@@ -1,0 +1,64 @@
+# AKM MONITORING backend — LOKAL ISHLAB CHIQISH uchun (asosan `db` xizmati, port 5433).
+# PRODUCTION BU FAYL EMAS: ../deploy/docker-compose.yml va ../deploy/DEPLOY.md (Caddy, frontend, zaxira skriptlari).
+#
+# Volume'lar `external`: compose ularni yaratmaydi va O'CHIRMAYDI (`docker compose down -v` ham tegmaydi).
+# Bir marta qo'lda yarating:
+#     docker volume create akm_pgdata
+#     docker volume create akm_media
+#
+# Ishga tushirish:
+#     cp .env.example .env ; cp .env.db.example .env.db      (parollarni to'ldiring)
+#     docker compose up -d --build
+#
+# HECH QACHON: docker compose down -v, docker volume rm/prune, docker system prune --volumes.
+
+x-logging: &logs
+  driver: json-file
+  options: { max-size: "10m", max-file: "5" }
+
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    env_file: .env.db
+    volumes:
+      - akm_pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:5433:5432" # faqat lokal (dev); serverda bu qatorni olib tashlang
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    logging: *logs
+
+  backend:
+    build: .
+    restart: unless-stopped
+    command: gunicorn config.wsgi --bind 0.0.0.0:8000 --workers 3 --timeout 120
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.prod}
+    depends_on:
+      db: { condition: service_healthy }
+    volumes:
+      - akm_media:/app/media # yuklangan fayllar (6-bosqich)
+    ports:
+      - "127.0.0.1:8000:8000"
+    logging: *logs
+
+  # rejali ishlar (Celery'siz): har 15 daqiqada muddat eslatmalari — idempotent
+  scheduler:
+    build: .
+    restart: unless-stopped
+    command: python manage.py run_scheduler
+    env_file: .env
+    environment:
+      DJANGO_SETTINGS_MODULE: ${DJANGO_SETTINGS_MODULE:-config.settings.prod}
+    depends_on:
+      db: { condition: service_healthy }
+    logging: *logs
+
+volumes:
+  akm_pgdata: { external: true }
+  akm_media: { external: true }

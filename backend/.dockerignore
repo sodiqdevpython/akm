@@ -1,0 +1,17 @@
+.venv
+.git
+.env
+.env.*
+!.env.example
+!.env.db.example
+__pycache__
+*.pyc
+.pytest_cache
+.ruff_cache
+.mypy_cache
+.hypothesis
+.coverage
+htmlcov
+media
+staticfiles
+.claude

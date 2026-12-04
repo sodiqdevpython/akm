@@ -1,0 +1,1812 @@
+{
+  "_meta": {
+    "warning": "TO'QIMA RO'YXAT. Bu real reestr emas — prototipdan (frontend/services/mock/geo.ts) vaqtincha olingan.",
+    "source": "frontend/services/mock/geo.ts",
+    "todo": "Milliy kutubxonadan real ro'yxat (nomlar, ierarxiya, aholi soni) kelganda shu fayl almashtiriladi (DRF-BACKEND-REJA.md, 14-bo'lim, 5-savol). Format: backend/README.md → «Tashkilotlar seed'i».",
+    "format": 1
+  },
+  "national": {
+    "code": "mk",
+    "name": "O'zbekiston Milliy kutubxonasi",
+    "shortName": "Milliy kutubxona",
+    "type": "Milliy kutubxona",
+    "fullName": "Alisher Navoiy nomidagi O'zbekiston Milliy kutubxonasi",
+    "region": "ts",
+    "district": "Yunusobod",
+    "population": null
+  },
+  "regions": [
+    {
+      "code": "qr",
+      "name": "Qoraqalpog'iston Respublikasi",
+      "shortName": "Qoraqalpog'iston",
+      "population": 2000000,
+      "tile": {
+        "x": 0,
+        "y": 0
+      },
+      "organization": {
+        "code": "r-qr",
+        "name": "Qoraqalpog'iston Respublikasi axborot-kutubxona markazi",
+        "shortName": "Qoraqalpog'iston AKM",
+        "type": "Viloyat AKM",
+        "district": "Nukus shahri",
+        "population": 2000000
+      },
+      "districts": [
+        {
+          "code": "d-qr-01",
+          "name": "Amudaryo tuman axborot-kutubxona markazi",
+          "shortName": "Amudaryo TAKM",
+          "type": "Tuman AKM",
+          "district": "Amudaryo",
+          "population": null
+        },
+        {
+          "code": "d-qr-02",
+          "name": "Beruniy tuman axborot-kutubxona markazi",
+          "shortName": "Beruniy TAKM",
+          "type": "Tuman AKM",
+          "district": "Beruniy",
+          "population": null
+        },
+        {
+          "code": "d-qr-03",
+          "name": "Bo'zatov tuman axborot-kutubxona markazi",
+          "shortName": "Bo'zatov TAKM",
+          "type": "Tuman AKM",
+          "district": "Bo'zatov",
+          "population": null
+        },
+        {
+          "code": "d-qr-04",
+          "name": "Chimboy tuman axborot-kutubxona markazi",
+          "shortName": "Chimboy TAKM",
+          "type": "Tuman AKM",
+          "district": "Chimboy",
+          "population": null
+        },
+        {
+          "code": "d-qr-05",
+          "name": "Ellikqal'a tuman axborot-kutubxona markazi",
+          "shortName": "Ellikqal'a TAKM",
+          "type": "Tuman AKM",
+          "district": "Ellikqal'a",
+          "population": null
+        },
+        {
+          "code": "d-qr-06",
+          "name": "Kegeyli tuman axborot-kutubxona markazi",
+          "shortName": "Kegeyli TAKM",
+          "type": "Tuman AKM",
+          "district": "Kegeyli",
+          "population": null
+        },
+        {
+          "code": "d-qr-07",
+          "name": "Mo'ynoq tuman axborot-kutubxona markazi",
+          "shortName": "Mo'ynoq TAKM",
+          "type": "Tuman AKM",
+          "district": "Mo'ynoq",
+          "population": null
+        },
+        {
+          "code": "d-qr-08",
+          "name": "Nukus tuman axborot-kutubxona markazi",
+          "shortName": "Nukus TAKM",
+          "type": "Tuman AKM",
+          "district": "Nukus tumani",
+          "population": null
+        },
+        {
+          "code": "d-qr-09",
+          "name": "Qanliko'l tuman axborot-kutubxona markazi",
+          "shortName": "Qanliko'l TAKM",
+          "type": "Tuman AKM",
+          "district": "Qanliko'l",
+          "population": null
+        },
+        {
+          "code": "d-qr-10",
+          "name": "Qo'ng'irot tuman axborot-kutubxona markazi",
+          "shortName": "Qo'ng'irot TAKM",
+          "type": "Tuman AKM",
+          "district": "Qo'ng'irot",
+          "population": null
+        },
+        {
+          "code": "d-qr-11",
+          "name": "Qorao'zak tuman axborot-kutubxona markazi",
+          "shortName": "Qorao'zak TAKM",
+          "type": "Tuman AKM",
+          "district": "Qorao'zak",
+          "population": null
+        },
+        {
+          "code": "d-qr-12",
+          "name": "Shumanay tuman axborot-kutubxona markazi",
+          "shortName": "Shumanay TAKM",
+          "type": "Tuman AKM",
+          "district": "Shumanay",
+          "population": null
+        },
+        {
+          "code": "d-qr-13",
+          "name": "Taxiatosh tuman axborot-kutubxona markazi",
+          "shortName": "Taxiatosh TAKM",
+          "type": "Tuman AKM",
+          "district": "Taxiatosh",
+          "population": null
+        },
+        {
+          "code": "d-qr-14",
+          "name": "Taxtako'pir tuman axborot-kutubxona markazi",
+          "shortName": "Taxtako'pir TAKM",
+          "type": "Tuman AKM",
+          "district": "Taxtako'pir",
+          "population": null
+        },
+        {
+          "code": "d-qr-15",
+          "name": "To'rtko'l tuman axborot-kutubxona markazi",
+          "shortName": "To'rtko'l TAKM",
+          "type": "Tuman AKM",
+          "district": "To'rtko'l",
+          "population": null
+        },
+        {
+          "code": "d-qr-16",
+          "name": "Xo'jayli tuman axborot-kutubxona markazi",
+          "shortName": "Xo'jayli TAKM",
+          "type": "Tuman AKM",
+          "district": "Xo'jayli",
+          "population": null
+        },
+        {
+          "code": "d-qr-17",
+          "name": "Nukus shahar axborot-kutubxona markazi",
+          "shortName": "Nukus SHAKM",
+          "type": "Shahar AKM",
+          "district": "Nukus shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "an",
+      "name": "Andijon viloyati",
+      "shortName": "Andijon",
+      "population": 3340000,
+      "tile": {
+        "x": 7,
+        "y": 1
+      },
+      "organization": {
+        "code": "r-an",
+        "name": "Andijon viloyati axborot-kutubxona markazi",
+        "shortName": "Andijon AKM",
+        "type": "Viloyat AKM",
+        "district": "Andijon shahri",
+        "population": 3340000
+      },
+      "districts": [
+        {
+          "code": "d-an-01",
+          "name": "Andijon tuman axborot-kutubxona markazi",
+          "shortName": "Andijon TAKM",
+          "type": "Tuman AKM",
+          "district": "Andijon tumani",
+          "population": null
+        },
+        {
+          "code": "d-an-02",
+          "name": "Asaka tuman axborot-kutubxona markazi",
+          "shortName": "Asaka TAKM",
+          "type": "Tuman AKM",
+          "district": "Asaka",
+          "population": null
+        },
+        {
+          "code": "d-an-03",
+          "name": "Baliqchi tuman axborot-kutubxona markazi",
+          "shortName": "Baliqchi TAKM",
+          "type": "Tuman AKM",
+          "district": "Baliqchi",
+          "population": null
+        },
+        {
+          "code": "d-an-04",
+          "name": "Bo'ston tuman axborot-kutubxona markazi",
+          "shortName": "Bo'ston TAKM",
+          "type": "Tuman AKM",
+          "district": "Bo'ston",
+          "population": null
+        },
+        {
+          "code": "d-an-05",
+          "name": "Buloqboshi tuman axborot-kutubxona markazi",
+          "shortName": "Buloqboshi TAKM",
+          "type": "Tuman AKM",
+          "district": "Buloqboshi",
+          "population": null
+        },
+        {
+          "code": "d-an-06",
+          "name": "Izboskan tuman axborot-kutubxona markazi",
+          "shortName": "Izboskan TAKM",
+          "type": "Tuman AKM",
+          "district": "Izboskan",
+          "population": null
+        },
+        {
+          "code": "d-an-07",
+          "name": "Jalaquduq tuman axborot-kutubxona markazi",
+          "shortName": "Jalaquduq TAKM",
+          "type": "Tuman AKM",
+          "district": "Jalaquduq",
+          "population": null
+        },
+        {
+          "code": "d-an-08",
+          "name": "Xo'jaobod tuman axborot-kutubxona markazi",
+          "shortName": "Xo'jaobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Xo'jaobod",
+          "population": null
+        },
+        {
+          "code": "d-an-09",
+          "name": "Qo'rg'ontepa tuman axborot-kutubxona markazi",
+          "shortName": "Qo'rg'ontepa TAKM",
+          "type": "Tuman AKM",
+          "district": "Qo'rg'ontepa",
+          "population": null
+        },
+        {
+          "code": "d-an-10",
+          "name": "Marhamat tuman axborot-kutubxona markazi",
+          "shortName": "Marhamat TAKM",
+          "type": "Tuman AKM",
+          "district": "Marhamat",
+          "population": null
+        },
+        {
+          "code": "d-an-11",
+          "name": "Oltinko'l tuman axborot-kutubxona markazi",
+          "shortName": "Oltinko'l TAKM",
+          "type": "Tuman AKM",
+          "district": "Oltinko'l",
+          "population": null
+        },
+        {
+          "code": "d-an-12",
+          "name": "Paxtaobod tuman axborot-kutubxona markazi",
+          "shortName": "Paxtaobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Paxtaobod",
+          "population": null
+        },
+        {
+          "code": "d-an-13",
+          "name": "Shahrixon tuman axborot-kutubxona markazi",
+          "shortName": "Shahrixon TAKM",
+          "type": "Tuman AKM",
+          "district": "Shahrixon",
+          "population": null
+        },
+        {
+          "code": "d-an-14",
+          "name": "Ulug'nor tuman axborot-kutubxona markazi",
+          "shortName": "Ulug'nor TAKM",
+          "type": "Tuman AKM",
+          "district": "Ulug'nor",
+          "population": null
+        },
+        {
+          "code": "d-an-15",
+          "name": "Andijon shahar axborot-kutubxona markazi",
+          "shortName": "Andijon SHAKM",
+          "type": "Shahar AKM",
+          "district": "Andijon shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "bu",
+      "name": "Buxoro viloyati",
+      "shortName": "Buxoro",
+      "population": 2030000,
+      "tile": {
+        "x": 2,
+        "y": 1
+      },
+      "organization": {
+        "code": "r-bu",
+        "name": "Buxoro viloyati axborot-kutubxona markazi",
+        "shortName": "Buxoro AKM",
+        "type": "Viloyat AKM",
+        "district": "Buxoro shahri",
+        "population": 2030000
+      },
+      "districts": [
+        {
+          "code": "d-bu-01",
+          "name": "Olot tuman axborot-kutubxona markazi",
+          "shortName": "Olot TAKM",
+          "type": "Tuman AKM",
+          "district": "Olot",
+          "population": null
+        },
+        {
+          "code": "d-bu-02",
+          "name": "Buxoro tuman axborot-kutubxona markazi",
+          "shortName": "Buxoro TAKM",
+          "type": "Tuman AKM",
+          "district": "Buxoro tumani",
+          "population": null
+        },
+        {
+          "code": "d-bu-03",
+          "name": "G'ijduvon tuman axborot-kutubxona markazi",
+          "shortName": "G'ijduvon TAKM",
+          "type": "Tuman AKM",
+          "district": "G'ijduvon",
+          "population": null
+        },
+        {
+          "code": "d-bu-04",
+          "name": "Jondor tuman axborot-kutubxona markazi",
+          "shortName": "Jondor TAKM",
+          "type": "Tuman AKM",
+          "district": "Jondor",
+          "population": null
+        },
+        {
+          "code": "d-bu-05",
+          "name": "Kogon tuman axborot-kutubxona markazi",
+          "shortName": "Kogon TAKM",
+          "type": "Tuman AKM",
+          "district": "Kogon tumani",
+          "population": null
+        },
+        {
+          "code": "d-bu-06",
+          "name": "Qorako'l tuman axborot-kutubxona markazi",
+          "shortName": "Qorako'l TAKM",
+          "type": "Tuman AKM",
+          "district": "Qorako'l",
+          "population": null
+        },
+        {
+          "code": "d-bu-07",
+          "name": "Qorovulbozor tuman axborot-kutubxona markazi",
+          "shortName": "Qorovulbozor TAKM",
+          "type": "Tuman AKM",
+          "district": "Qorovulbozor",
+          "population": null
+        },
+        {
+          "code": "d-bu-08",
+          "name": "Peshku tuman axborot-kutubxona markazi",
+          "shortName": "Peshku TAKM",
+          "type": "Tuman AKM",
+          "district": "Peshku",
+          "population": null
+        },
+        {
+          "code": "d-bu-09",
+          "name": "Romitan tuman axborot-kutubxona markazi",
+          "shortName": "Romitan TAKM",
+          "type": "Tuman AKM",
+          "district": "Romitan",
+          "population": null
+        },
+        {
+          "code": "d-bu-10",
+          "name": "Shofirkon tuman axborot-kutubxona markazi",
+          "shortName": "Shofirkon TAKM",
+          "type": "Tuman AKM",
+          "district": "Shofirkon",
+          "population": null
+        },
+        {
+          "code": "d-bu-11",
+          "name": "Vobkent tuman axborot-kutubxona markazi",
+          "shortName": "Vobkent TAKM",
+          "type": "Tuman AKM",
+          "district": "Vobkent",
+          "population": null
+        },
+        {
+          "code": "d-bu-12",
+          "name": "Buxoro shahar axborot-kutubxona markazi",
+          "shortName": "Buxoro SHAKM",
+          "type": "Shahar AKM",
+          "district": "Buxoro shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "ji",
+      "name": "Jizzax viloyati",
+      "shortName": "Jizzax",
+      "population": 1470000,
+      "tile": {
+        "x": 4,
+        "y": 1
+      },
+      "organization": {
+        "code": "r-ji",
+        "name": "Jizzax viloyati axborot-kutubxona markazi",
+        "shortName": "Jizzax AKM",
+        "type": "Viloyat AKM",
+        "district": "Jizzax shahri",
+        "population": 1470000
+      },
+      "districts": [
+        {
+          "code": "d-ji-01",
+          "name": "Arnasoy tuman axborot-kutubxona markazi",
+          "shortName": "Arnasoy TAKM",
+          "type": "Tuman AKM",
+          "district": "Arnasoy",
+          "population": null
+        },
+        {
+          "code": "d-ji-02",
+          "name": "Baxmal tuman axborot-kutubxona markazi",
+          "shortName": "Baxmal TAKM",
+          "type": "Tuman AKM",
+          "district": "Baxmal",
+          "population": null
+        },
+        {
+          "code": "d-ji-03",
+          "name": "Do'stlik tuman axborot-kutubxona markazi",
+          "shortName": "Do'stlik TAKM",
+          "type": "Tuman AKM",
+          "district": "Do'stlik",
+          "population": null
+        },
+        {
+          "code": "d-ji-04",
+          "name": "Forish tuman axborot-kutubxona markazi",
+          "shortName": "Forish TAKM",
+          "type": "Tuman AKM",
+          "district": "Forish",
+          "population": null
+        },
+        {
+          "code": "d-ji-05",
+          "name": "G'allaorol tuman axborot-kutubxona markazi",
+          "shortName": "G'allaorol TAKM",
+          "type": "Tuman AKM",
+          "district": "G'allaorol",
+          "population": null
+        },
+        {
+          "code": "d-ji-06",
+          "name": "Sharof Rashidov tuman axborot-kutubxona markazi",
+          "shortName": "Sharof Rashidov TAKM",
+          "type": "Tuman AKM",
+          "district": "Sharof Rashidov",
+          "population": null
+        },
+        {
+          "code": "d-ji-07",
+          "name": "Mirzacho'l tuman axborot-kutubxona markazi",
+          "shortName": "Mirzacho'l TAKM",
+          "type": "Tuman AKM",
+          "district": "Mirzacho'l",
+          "population": null
+        },
+        {
+          "code": "d-ji-08",
+          "name": "Paxtakor tuman axborot-kutubxona markazi",
+          "shortName": "Paxtakor TAKM",
+          "type": "Tuman AKM",
+          "district": "Paxtakor",
+          "population": null
+        },
+        {
+          "code": "d-ji-09",
+          "name": "Yangiobod tuman axborot-kutubxona markazi",
+          "shortName": "Yangiobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Yangiobod",
+          "population": null
+        },
+        {
+          "code": "d-ji-10",
+          "name": "Zomin tuman axborot-kutubxona markazi",
+          "shortName": "Zomin TAKM",
+          "type": "Tuman AKM",
+          "district": "Zomin",
+          "population": null
+        },
+        {
+          "code": "d-ji-11",
+          "name": "Zafarobod tuman axborot-kutubxona markazi",
+          "shortName": "Zafarobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Zafarobod",
+          "population": null
+        },
+        {
+          "code": "d-ji-12",
+          "name": "Zarbdor tuman axborot-kutubxona markazi",
+          "shortName": "Zarbdor TAKM",
+          "type": "Tuman AKM",
+          "district": "Zarbdor",
+          "population": null
+        },
+        {
+          "code": "d-ji-13",
+          "name": "Jizzax shahar axborot-kutubxona markazi",
+          "shortName": "Jizzax SHAKM",
+          "type": "Shahar AKM",
+          "district": "Jizzax shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "qa",
+      "name": "Qashqadaryo viloyati",
+      "shortName": "Qashqadaryo",
+      "population": 3500000,
+      "tile": {
+        "x": 3,
+        "y": 2
+      },
+      "organization": {
+        "code": "r-qa",
+        "name": "Qashqadaryo viloyati axborot-kutubxona markazi",
+        "shortName": "Qashqadaryo AKM",
+        "type": "Viloyat AKM",
+        "district": "Qarshi shahri",
+        "population": 3500000
+      },
+      "districts": [
+        {
+          "code": "d-qa-01",
+          "name": "Chiroqchi tuman axborot-kutubxona markazi",
+          "shortName": "Chiroqchi TAKM",
+          "type": "Tuman AKM",
+          "district": "Chiroqchi",
+          "population": null
+        },
+        {
+          "code": "d-qa-02",
+          "name": "Dehqonobod tuman axborot-kutubxona markazi",
+          "shortName": "Dehqonobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Dehqonobod",
+          "population": null
+        },
+        {
+          "code": "d-qa-03",
+          "name": "G'uzor tuman axborot-kutubxona markazi",
+          "shortName": "G'uzor TAKM",
+          "type": "Tuman AKM",
+          "district": "G'uzor",
+          "population": null
+        },
+        {
+          "code": "d-qa-04",
+          "name": "Qamashi tuman axborot-kutubxona markazi",
+          "shortName": "Qamashi TAKM",
+          "type": "Tuman AKM",
+          "district": "Qamashi",
+          "population": null
+        },
+        {
+          "code": "d-qa-05",
+          "name": "Qarshi tuman axborot-kutubxona markazi",
+          "shortName": "Qarshi TAKM",
+          "type": "Tuman AKM",
+          "district": "Qarshi tumani",
+          "population": null
+        },
+        {
+          "code": "d-qa-06",
+          "name": "Koson tuman axborot-kutubxona markazi",
+          "shortName": "Koson TAKM",
+          "type": "Tuman AKM",
+          "district": "Koson",
+          "population": null
+        },
+        {
+          "code": "d-qa-07",
+          "name": "Kasbi tuman axborot-kutubxona markazi",
+          "shortName": "Kasbi TAKM",
+          "type": "Tuman AKM",
+          "district": "Kasbi",
+          "population": null
+        },
+        {
+          "code": "d-qa-08",
+          "name": "Kitob tuman axborot-kutubxona markazi",
+          "shortName": "Kitob TAKM",
+          "type": "Tuman AKM",
+          "district": "Kitob",
+          "population": null
+        },
+        {
+          "code": "d-qa-09",
+          "name": "Mirishkor tuman axborot-kutubxona markazi",
+          "shortName": "Mirishkor TAKM",
+          "type": "Tuman AKM",
+          "district": "Mirishkor",
+          "population": null
+        },
+        {
+          "code": "d-qa-10",
+          "name": "Muborak tuman axborot-kutubxona markazi",
+          "shortName": "Muborak TAKM",
+          "type": "Tuman AKM",
+          "district": "Muborak",
+          "population": null
+        },
+        {
+          "code": "d-qa-11",
+          "name": "Nishon tuman axborot-kutubxona markazi",
+          "shortName": "Nishon TAKM",
+          "type": "Tuman AKM",
+          "district": "Nishon",
+          "population": null
+        },
+        {
+          "code": "d-qa-12",
+          "name": "Shahrisabz tuman axborot-kutubxona markazi",
+          "shortName": "Shahrisabz TAKM",
+          "type": "Tuman AKM",
+          "district": "Shahrisabz tumani",
+          "population": null
+        },
+        {
+          "code": "d-qa-13",
+          "name": "Yakkabog' tuman axborot-kutubxona markazi",
+          "shortName": "Yakkabog' TAKM",
+          "type": "Tuman AKM",
+          "district": "Yakkabog'",
+          "population": null
+        },
+        {
+          "code": "d-qa-14",
+          "name": "Ko'kdala tuman axborot-kutubxona markazi",
+          "shortName": "Ko'kdala TAKM",
+          "type": "Tuman AKM",
+          "district": "Ko'kdala",
+          "population": null
+        },
+        {
+          "code": "d-qa-15",
+          "name": "Qarshi shahar axborot-kutubxona markazi",
+          "shortName": "Qarshi SHAKM",
+          "type": "Shahar AKM",
+          "district": "Qarshi shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "nv",
+      "name": "Navoiy viloyati",
+      "shortName": "Navoiy",
+      "population": 1050000,
+      "tile": {
+        "x": 2,
+        "y": 0
+      },
+      "organization": {
+        "code": "r-nv",
+        "name": "Navoiy viloyati axborot-kutubxona markazi",
+        "shortName": "Navoiy AKM",
+        "type": "Viloyat AKM",
+        "district": "Navoiy shahri",
+        "population": 1050000
+      },
+      "districts": [
+        {
+          "code": "d-nv-01",
+          "name": "Konimex tuman axborot-kutubxona markazi",
+          "shortName": "Konimex TAKM",
+          "type": "Tuman AKM",
+          "district": "Konimex",
+          "population": null
+        },
+        {
+          "code": "d-nv-02",
+          "name": "Karmana tuman axborot-kutubxona markazi",
+          "shortName": "Karmana TAKM",
+          "type": "Tuman AKM",
+          "district": "Karmana",
+          "population": null
+        },
+        {
+          "code": "d-nv-03",
+          "name": "Qiziltepa tuman axborot-kutubxona markazi",
+          "shortName": "Qiziltepa TAKM",
+          "type": "Tuman AKM",
+          "district": "Qiziltepa",
+          "population": null
+        },
+        {
+          "code": "d-nv-04",
+          "name": "Xatirchi tuman axborot-kutubxona markazi",
+          "shortName": "Xatirchi TAKM",
+          "type": "Tuman AKM",
+          "district": "Xatirchi",
+          "population": null
+        },
+        {
+          "code": "d-nv-05",
+          "name": "Navbahor tuman axborot-kutubxona markazi",
+          "shortName": "Navbahor TAKM",
+          "type": "Tuman AKM",
+          "district": "Navbahor",
+          "population": null
+        },
+        {
+          "code": "d-nv-06",
+          "name": "Nurota tuman axborot-kutubxona markazi",
+          "shortName": "Nurota TAKM",
+          "type": "Tuman AKM",
+          "district": "Nurota",
+          "population": null
+        },
+        {
+          "code": "d-nv-07",
+          "name": "Tomdi tuman axborot-kutubxona markazi",
+          "shortName": "Tomdi TAKM",
+          "type": "Tuman AKM",
+          "district": "Tomdi",
+          "population": null
+        },
+        {
+          "code": "d-nv-08",
+          "name": "Uchquduq tuman axborot-kutubxona markazi",
+          "shortName": "Uchquduq TAKM",
+          "type": "Tuman AKM",
+          "district": "Uchquduq",
+          "population": null
+        },
+        {
+          "code": "d-nv-09",
+          "name": "Navoiy shahar axborot-kutubxona markazi",
+          "shortName": "Navoiy SHAKM",
+          "type": "Shahar AKM",
+          "district": "Navoiy shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "nm",
+      "name": "Namangan viloyati",
+      "shortName": "Namangan",
+      "population": 3000000,
+      "tile": {
+        "x": 6,
+        "y": 1
+      },
+      "organization": {
+        "code": "r-nm",
+        "name": "Nodirabegim nomidagi Namangan viloyati AKM",
+        "shortName": "Nodirabegim AKM",
+        "type": "Viloyat AKM",
+        "district": "Namangan",
+        "population": 3000000
+      },
+      "districts": [
+        {
+          "code": "d-nm-01",
+          "name": "Kosonsoy tuman axborot-kutubxona markazi",
+          "shortName": "Kosonsoy TAKM",
+          "type": "Tuman AKM",
+          "district": "Kosonsoy",
+          "population": null
+        },
+        {
+          "code": "d-nm-02",
+          "name": "Mingbuloq tuman axborot-kutubxona markazi",
+          "shortName": "Mingbuloq TAKM",
+          "type": "Tuman AKM",
+          "district": "Mingbuloq",
+          "population": null
+        },
+        {
+          "code": "d-nm-03",
+          "name": "Namangan tuman axborot-kutubxona markazi",
+          "shortName": "Namangan TAKM",
+          "type": "Tuman AKM",
+          "district": "Namangan tumani",
+          "population": null
+        },
+        {
+          "code": "d-nm-04",
+          "name": "Norin tuman axborot-kutubxona markazi",
+          "shortName": "Norin TAKM",
+          "type": "Tuman AKM",
+          "district": "Norin",
+          "population": null
+        },
+        {
+          "code": "d-nm-05",
+          "name": "Pop tuman axborot-kutubxona markazi",
+          "shortName": "Pop TAKM",
+          "type": "Tuman AKM",
+          "district": "Pop",
+          "population": null
+        },
+        {
+          "code": "d-nm-06",
+          "name": "To'raqo'rg'on tuman axborot-kutubxona markazi",
+          "shortName": "To'raqo'rg'on TAKM",
+          "type": "Tuman AKM",
+          "district": "To'raqo'rg'on",
+          "population": null
+        },
+        {
+          "code": "d-nm-07",
+          "name": "Uychi tuman axborot-kutubxona markazi",
+          "shortName": "Uychi TAKM",
+          "type": "Tuman AKM",
+          "district": "Uychi",
+          "population": null
+        },
+        {
+          "code": "d-nm-08",
+          "name": "Uchqo'rg'on tuman axborot-kutubxona markazi",
+          "shortName": "Uchqo'rg'on TAKM",
+          "type": "Tuman AKM",
+          "district": "Uchqo'rg'on",
+          "population": null
+        },
+        {
+          "code": "d-nm-09",
+          "name": "Chortoq tuman axborot-kutubxona markazi",
+          "shortName": "Chortoq TAKM",
+          "type": "Tuman AKM",
+          "district": "Chortoq",
+          "population": null
+        },
+        {
+          "code": "d-nm-10",
+          "name": "Chust tuman axborot-kutubxona markazi",
+          "shortName": "Chust TAKM",
+          "type": "Tuman AKM",
+          "district": "Chust",
+          "population": null
+        },
+        {
+          "code": "d-nm-11",
+          "name": "Yangiqo'rg'on tuman axborot-kutubxona markazi",
+          "shortName": "Yangiqo'rg'on TAKM",
+          "type": "Tuman AKM",
+          "district": "Yangiqo'rg'on",
+          "population": null
+        },
+        {
+          "code": "d-nm-12",
+          "name": "Davlatobod tuman axborot-kutubxona markazi",
+          "shortName": "Davlatobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Davlatobod",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "sa",
+      "name": "Samarqand viloyati",
+      "shortName": "Samarqand",
+      "population": 4200000,
+      "tile": {
+        "x": 3,
+        "y": 1
+      },
+      "organization": {
+        "code": "r-sa",
+        "name": "Samarqand viloyati axborot-kutubxona markazi",
+        "shortName": "Samarqand AKM",
+        "type": "Viloyat AKM",
+        "district": "Samarqand shahri",
+        "population": 4200000
+      },
+      "districts": [
+        {
+          "code": "d-sa-01",
+          "name": "Bulung'ur tuman axborot-kutubxona markazi",
+          "shortName": "Bulung'ur TAKM",
+          "type": "Tuman AKM",
+          "district": "Bulung'ur",
+          "population": null
+        },
+        {
+          "code": "d-sa-02",
+          "name": "Ishtixon tuman axborot-kutubxona markazi",
+          "shortName": "Ishtixon TAKM",
+          "type": "Tuman AKM",
+          "district": "Ishtixon",
+          "population": null
+        },
+        {
+          "code": "d-sa-03",
+          "name": "Jomboy tuman axborot-kutubxona markazi",
+          "shortName": "Jomboy TAKM",
+          "type": "Tuman AKM",
+          "district": "Jomboy",
+          "population": null
+        },
+        {
+          "code": "d-sa-04",
+          "name": "Kattaqo'rg'on tuman axborot-kutubxona markazi",
+          "shortName": "Kattaqo'rg'on TAKM",
+          "type": "Tuman AKM",
+          "district": "Kattaqo'rg'on tumani",
+          "population": null
+        },
+        {
+          "code": "d-sa-05",
+          "name": "Qo'shrabot tuman axborot-kutubxona markazi",
+          "shortName": "Qo'shrabot TAKM",
+          "type": "Tuman AKM",
+          "district": "Qo'shrabot",
+          "population": null
+        },
+        {
+          "code": "d-sa-06",
+          "name": "Narpay tuman axborot-kutubxona markazi",
+          "shortName": "Narpay TAKM",
+          "type": "Tuman AKM",
+          "district": "Narpay",
+          "population": null
+        },
+        {
+          "code": "d-sa-07",
+          "name": "Nurobod tuman axborot-kutubxona markazi",
+          "shortName": "Nurobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Nurobod",
+          "population": null
+        },
+        {
+          "code": "d-sa-08",
+          "name": "Oqdaryo tuman axborot-kutubxona markazi",
+          "shortName": "Oqdaryo TAKM",
+          "type": "Tuman AKM",
+          "district": "Oqdaryo",
+          "population": null
+        },
+        {
+          "code": "d-sa-09",
+          "name": "Paxtachi tuman axborot-kutubxona markazi",
+          "shortName": "Paxtachi TAKM",
+          "type": "Tuman AKM",
+          "district": "Paxtachi",
+          "population": null
+        },
+        {
+          "code": "d-sa-10",
+          "name": "Payariq tuman axborot-kutubxona markazi",
+          "shortName": "Payariq TAKM",
+          "type": "Tuman AKM",
+          "district": "Payariq",
+          "population": null
+        },
+        {
+          "code": "d-sa-11",
+          "name": "Pastdarg'om tuman axborot-kutubxona markazi",
+          "shortName": "Pastdarg'om TAKM",
+          "type": "Tuman AKM",
+          "district": "Pastdarg'om",
+          "population": null
+        },
+        {
+          "code": "d-sa-12",
+          "name": "Samarqand tuman axborot-kutubxona markazi",
+          "shortName": "Samarqand TAKM",
+          "type": "Tuman AKM",
+          "district": "Samarqand tumani",
+          "population": null
+        },
+        {
+          "code": "d-sa-13",
+          "name": "Toyloq tuman axborot-kutubxona markazi",
+          "shortName": "Toyloq TAKM",
+          "type": "Tuman AKM",
+          "district": "Toyloq",
+          "population": null
+        },
+        {
+          "code": "d-sa-14",
+          "name": "Urgut tuman axborot-kutubxona markazi",
+          "shortName": "Urgut TAKM",
+          "type": "Tuman AKM",
+          "district": "Urgut",
+          "population": null
+        },
+        {
+          "code": "d-sa-15",
+          "name": "Samarqand shahar axborot-kutubxona markazi",
+          "shortName": "Samarqand SHAKM",
+          "type": "Shahar AKM",
+          "district": "Samarqand shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "su",
+      "name": "Surxondaryo viloyati",
+      "shortName": "Surxondaryo",
+      "population": 2800000,
+      "tile": {
+        "x": 4,
+        "y": 2
+      },
+      "organization": {
+        "code": "r-su",
+        "name": "Surxondaryo viloyati axborot-kutubxona markazi",
+        "shortName": "Surxondaryo AKM",
+        "type": "Viloyat AKM",
+        "district": "Termiz shahri",
+        "population": 2800000
+      },
+      "districts": [
+        {
+          "code": "d-su-01",
+          "name": "Angor tuman axborot-kutubxona markazi",
+          "shortName": "Angor TAKM",
+          "type": "Tuman AKM",
+          "district": "Angor",
+          "population": null
+        },
+        {
+          "code": "d-su-02",
+          "name": "Bandixon tuman axborot-kutubxona markazi",
+          "shortName": "Bandixon TAKM",
+          "type": "Tuman AKM",
+          "district": "Bandixon",
+          "population": null
+        },
+        {
+          "code": "d-su-03",
+          "name": "Boysun tuman axborot-kutubxona markazi",
+          "shortName": "Boysun TAKM",
+          "type": "Tuman AKM",
+          "district": "Boysun",
+          "population": null
+        },
+        {
+          "code": "d-su-04",
+          "name": "Denov tuman axborot-kutubxona markazi",
+          "shortName": "Denov TAKM",
+          "type": "Tuman AKM",
+          "district": "Denov",
+          "population": null
+        },
+        {
+          "code": "d-su-05",
+          "name": "Jarqo'rg'on tuman axborot-kutubxona markazi",
+          "shortName": "Jarqo'rg'on TAKM",
+          "type": "Tuman AKM",
+          "district": "Jarqo'rg'on",
+          "population": null
+        },
+        {
+          "code": "d-su-06",
+          "name": "Qiziriq tuman axborot-kutubxona markazi",
+          "shortName": "Qiziriq TAKM",
+          "type": "Tuman AKM",
+          "district": "Qiziriq",
+          "population": null
+        },
+        {
+          "code": "d-su-07",
+          "name": "Qumqo'rg'on tuman axborot-kutubxona markazi",
+          "shortName": "Qumqo'rg'on TAKM",
+          "type": "Tuman AKM",
+          "district": "Qumqo'rg'on",
+          "population": null
+        },
+        {
+          "code": "d-su-08",
+          "name": "Muzrabot tuman axborot-kutubxona markazi",
+          "shortName": "Muzrabot TAKM",
+          "type": "Tuman AKM",
+          "district": "Muzrabot",
+          "population": null
+        },
+        {
+          "code": "d-su-09",
+          "name": "Oltinsoy tuman axborot-kutubxona markazi",
+          "shortName": "Oltinsoy TAKM",
+          "type": "Tuman AKM",
+          "district": "Oltinsoy",
+          "population": null
+        },
+        {
+          "code": "d-su-10",
+          "name": "Sariosiyo tuman axborot-kutubxona markazi",
+          "shortName": "Sariosiyo TAKM",
+          "type": "Tuman AKM",
+          "district": "Sariosiyo",
+          "population": null
+        },
+        {
+          "code": "d-su-11",
+          "name": "Sherobod tuman axborot-kutubxona markazi",
+          "shortName": "Sherobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Sherobod",
+          "population": null
+        },
+        {
+          "code": "d-su-12",
+          "name": "Sho'rchi tuman axborot-kutubxona markazi",
+          "shortName": "Sho'rchi TAKM",
+          "type": "Tuman AKM",
+          "district": "Sho'rchi",
+          "population": null
+        },
+        {
+          "code": "d-su-13",
+          "name": "Termiz tuman axborot-kutubxona markazi",
+          "shortName": "Termiz TAKM",
+          "type": "Tuman AKM",
+          "district": "Termiz tumani",
+          "population": null
+        },
+        {
+          "code": "d-su-14",
+          "name": "Uzun tuman axborot-kutubxona markazi",
+          "shortName": "Uzun TAKM",
+          "type": "Tuman AKM",
+          "district": "Uzun",
+          "population": null
+        },
+        {
+          "code": "d-su-15",
+          "name": "Termiz shahar axborot-kutubxona markazi",
+          "shortName": "Termiz SHAKM",
+          "type": "Shahar AKM",
+          "district": "Termiz shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "si",
+      "name": "Sirdaryo viloyati",
+      "shortName": "Sirdaryo",
+      "population": 910000,
+      "tile": {
+        "x": 5,
+        "y": 1
+      },
+      "organization": {
+        "code": "r-si",
+        "name": "Sirdaryo viloyati axborot-kutubxona markazi",
+        "shortName": "Sirdaryo AKM",
+        "type": "Viloyat AKM",
+        "district": "Guliston shahri",
+        "population": 910000
+      },
+      "districts": [
+        {
+          "code": "d-si-01",
+          "name": "Oqoltin tuman axborot-kutubxona markazi",
+          "shortName": "Oqoltin TAKM",
+          "type": "Tuman AKM",
+          "district": "Oqoltin",
+          "population": null
+        },
+        {
+          "code": "d-si-02",
+          "name": "Boyovut tuman axborot-kutubxona markazi",
+          "shortName": "Boyovut TAKM",
+          "type": "Tuman AKM",
+          "district": "Boyovut",
+          "population": null
+        },
+        {
+          "code": "d-si-03",
+          "name": "Guliston tuman axborot-kutubxona markazi",
+          "shortName": "Guliston TAKM",
+          "type": "Tuman AKM",
+          "district": "Guliston tumani",
+          "population": null
+        },
+        {
+          "code": "d-si-04",
+          "name": "Xovos tuman axborot-kutubxona markazi",
+          "shortName": "Xovos TAKM",
+          "type": "Tuman AKM",
+          "district": "Xovos",
+          "population": null
+        },
+        {
+          "code": "d-si-05",
+          "name": "Mirzaobod tuman axborot-kutubxona markazi",
+          "shortName": "Mirzaobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Mirzaobod",
+          "population": null
+        },
+        {
+          "code": "d-si-06",
+          "name": "Sayxunobod tuman axborot-kutubxona markazi",
+          "shortName": "Sayxunobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Sayxunobod",
+          "population": null
+        },
+        {
+          "code": "d-si-07",
+          "name": "Sardoba tuman axborot-kutubxona markazi",
+          "shortName": "Sardoba TAKM",
+          "type": "Tuman AKM",
+          "district": "Sardoba",
+          "population": null
+        },
+        {
+          "code": "d-si-08",
+          "name": "Sirdaryo tuman axborot-kutubxona markazi",
+          "shortName": "Sirdaryo TAKM",
+          "type": "Tuman AKM",
+          "district": "Sirdaryo tumani",
+          "population": null
+        },
+        {
+          "code": "d-si-09",
+          "name": "Guliston shahar axborot-kutubxona markazi",
+          "shortName": "Guliston SHAKM",
+          "type": "Shahar AKM",
+          "district": "Guliston shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "tv",
+      "name": "Toshkent viloyati",
+      "shortName": "Toshkent vil.",
+      "population": 3000000,
+      "tile": {
+        "x": 6,
+        "y": 0
+      },
+      "organization": {
+        "code": "r-tv",
+        "name": "Toshkent viloyati axborot-kutubxona markazi",
+        "shortName": "Toshkent vil. AKM",
+        "type": "Viloyat AKM",
+        "district": "Angren shahri",
+        "population": 3000000
+      },
+      "districts": [
+        {
+          "code": "d-tv-01",
+          "name": "Bekobod tuman axborot-kutubxona markazi",
+          "shortName": "Bekobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Bekobod tumani",
+          "population": null
+        },
+        {
+          "code": "d-tv-02",
+          "name": "Bo'stonliq tuman axborot-kutubxona markazi",
+          "shortName": "Bo'stonliq TAKM",
+          "type": "Tuman AKM",
+          "district": "Bo'stonliq",
+          "population": null
+        },
+        {
+          "code": "d-tv-03",
+          "name": "Bo'ka tuman axborot-kutubxona markazi",
+          "shortName": "Bo'ka TAKM",
+          "type": "Tuman AKM",
+          "district": "Bo'ka",
+          "population": null
+        },
+        {
+          "code": "d-tv-04",
+          "name": "Chinoz tuman axborot-kutubxona markazi",
+          "shortName": "Chinoz TAKM",
+          "type": "Tuman AKM",
+          "district": "Chinoz",
+          "population": null
+        },
+        {
+          "code": "d-tv-05",
+          "name": "Qibray tuman axborot-kutubxona markazi",
+          "shortName": "Qibray TAKM",
+          "type": "Tuman AKM",
+          "district": "Qibray",
+          "population": null
+        },
+        {
+          "code": "d-tv-06",
+          "name": "Ohangaron tuman axborot-kutubxona markazi",
+          "shortName": "Ohangaron TAKM",
+          "type": "Tuman AKM",
+          "district": "Ohangaron tumani",
+          "population": null
+        },
+        {
+          "code": "d-tv-07",
+          "name": "Oqqo'rg'on tuman axborot-kutubxona markazi",
+          "shortName": "Oqqo'rg'on TAKM",
+          "type": "Tuman AKM",
+          "district": "Oqqo'rg'on",
+          "population": null
+        },
+        {
+          "code": "d-tv-08",
+          "name": "Parkent tuman axborot-kutubxona markazi",
+          "shortName": "Parkent TAKM",
+          "type": "Tuman AKM",
+          "district": "Parkent",
+          "population": null
+        },
+        {
+          "code": "d-tv-09",
+          "name": "Piskent tuman axborot-kutubxona markazi",
+          "shortName": "Piskent TAKM",
+          "type": "Tuman AKM",
+          "district": "Piskent",
+          "population": null
+        },
+        {
+          "code": "d-tv-10",
+          "name": "Quyi Chirchiq tuman axborot-kutubxona markazi",
+          "shortName": "Quyi Chirchiq TAKM",
+          "type": "Tuman AKM",
+          "district": "Quyi Chirchiq",
+          "population": null
+        },
+        {
+          "code": "d-tv-11",
+          "name": "O'rta Chirchiq tuman axborot-kutubxona markazi",
+          "shortName": "O'rta Chirchiq TAKM",
+          "type": "Tuman AKM",
+          "district": "O'rta Chirchiq",
+          "population": null
+        },
+        {
+          "code": "d-tv-12",
+          "name": "Yangiyo'l tuman axborot-kutubxona markazi",
+          "shortName": "Yangiyo'l TAKM",
+          "type": "Tuman AKM",
+          "district": "Yangiyo'l tumani",
+          "population": null
+        },
+        {
+          "code": "d-tv-13",
+          "name": "Yuqori Chirchiq tuman axborot-kutubxona markazi",
+          "shortName": "Yuqori Chirchiq TAKM",
+          "type": "Tuman AKM",
+          "district": "Yuqori Chirchiq",
+          "population": null
+        },
+        {
+          "code": "d-tv-14",
+          "name": "Zangiota tuman axborot-kutubxona markazi",
+          "shortName": "Zangiota TAKM",
+          "type": "Tuman AKM",
+          "district": "Zangiota",
+          "population": null
+        },
+        {
+          "code": "d-tv-15",
+          "name": "Toshkent tuman axborot-kutubxona markazi",
+          "shortName": "Toshkent TAKM",
+          "type": "Tuman AKM",
+          "district": "Toshkent tumani",
+          "population": null
+        },
+        {
+          "code": "d-tv-16",
+          "name": "Angren shahar axborot-kutubxona markazi",
+          "shortName": "Angren SHAKM",
+          "type": "Shahar AKM",
+          "district": "Angren shahri",
+          "population": null
+        },
+        {
+          "code": "d-tv-17",
+          "name": "Chirchiq shahar axborot-kutubxona markazi",
+          "shortName": "Chirchiq SHAKM",
+          "type": "Shahar AKM",
+          "district": "Chirchiq shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "fa",
+      "name": "Farg'ona viloyati",
+      "shortName": "Farg'ona",
+      "population": 4000000,
+      "tile": {
+        "x": 6,
+        "y": 2
+      },
+      "organization": {
+        "code": "r-fa",
+        "name": "Farg'ona viloyati axborot-kutubxona markazi",
+        "shortName": "Farg'ona AKM",
+        "type": "Viloyat AKM",
+        "district": "Farg'ona shahri",
+        "population": 4000000
+      },
+      "districts": [
+        {
+          "code": "d-fa-01",
+          "name": "Oltiariq tuman axborot-kutubxona markazi",
+          "shortName": "Oltiariq TAKM",
+          "type": "Tuman AKM",
+          "district": "Oltiariq",
+          "population": null
+        },
+        {
+          "code": "d-fa-02",
+          "name": "Bag'dod tuman axborot-kutubxona markazi",
+          "shortName": "Bag'dod TAKM",
+          "type": "Tuman AKM",
+          "district": "Bag'dod",
+          "population": null
+        },
+        {
+          "code": "d-fa-03",
+          "name": "Beshariq tuman axborot-kutubxona markazi",
+          "shortName": "Beshariq TAKM",
+          "type": "Tuman AKM",
+          "district": "Beshariq",
+          "population": null
+        },
+        {
+          "code": "d-fa-04",
+          "name": "Buvayda tuman axborot-kutubxona markazi",
+          "shortName": "Buvayda TAKM",
+          "type": "Tuman AKM",
+          "district": "Buvayda",
+          "population": null
+        },
+        {
+          "code": "d-fa-05",
+          "name": "Dang'ara tuman axborot-kutubxona markazi",
+          "shortName": "Dang'ara TAKM",
+          "type": "Tuman AKM",
+          "district": "Dang'ara",
+          "population": null
+        },
+        {
+          "code": "d-fa-06",
+          "name": "Farg'ona tuman axborot-kutubxona markazi",
+          "shortName": "Farg'ona TAKM",
+          "type": "Tuman AKM",
+          "district": "Farg'ona tumani",
+          "population": null
+        },
+        {
+          "code": "d-fa-07",
+          "name": "Furqat tuman axborot-kutubxona markazi",
+          "shortName": "Furqat TAKM",
+          "type": "Tuman AKM",
+          "district": "Furqat",
+          "population": null
+        },
+        {
+          "code": "d-fa-08",
+          "name": "Qo'shtepa tuman axborot-kutubxona markazi",
+          "shortName": "Qo'shtepa TAKM",
+          "type": "Tuman AKM",
+          "district": "Qo'shtepa",
+          "population": null
+        },
+        {
+          "code": "d-fa-09",
+          "name": "Quva tuman axborot-kutubxona markazi",
+          "shortName": "Quva TAKM",
+          "type": "Tuman AKM",
+          "district": "Quva",
+          "population": null
+        },
+        {
+          "code": "d-fa-10",
+          "name": "Rishton tuman axborot-kutubxona markazi",
+          "shortName": "Rishton TAKM",
+          "type": "Tuman AKM",
+          "district": "Rishton",
+          "population": null
+        },
+        {
+          "code": "d-fa-11",
+          "name": "So'x tuman axborot-kutubxona markazi",
+          "shortName": "So'x TAKM",
+          "type": "Tuman AKM",
+          "district": "So'x",
+          "population": null
+        },
+        {
+          "code": "d-fa-12",
+          "name": "Toshloq tuman axborot-kutubxona markazi",
+          "shortName": "Toshloq TAKM",
+          "type": "Tuman AKM",
+          "district": "Toshloq",
+          "population": null
+        },
+        {
+          "code": "d-fa-13",
+          "name": "Uchko'prik tuman axborot-kutubxona markazi",
+          "shortName": "Uchko'prik TAKM",
+          "type": "Tuman AKM",
+          "district": "Uchko'prik",
+          "population": null
+        },
+        {
+          "code": "d-fa-14",
+          "name": "O'zbekiston tuman axborot-kutubxona markazi",
+          "shortName": "O'zbekiston TAKM",
+          "type": "Tuman AKM",
+          "district": "O'zbekiston",
+          "population": null
+        },
+        {
+          "code": "d-fa-15",
+          "name": "Yozyovon tuman axborot-kutubxona markazi",
+          "shortName": "Yozyovon TAKM",
+          "type": "Tuman AKM",
+          "district": "Yozyovon",
+          "population": null
+        },
+        {
+          "code": "d-fa-16",
+          "name": "Farg'ona shahar axborot-kutubxona markazi",
+          "shortName": "Farg'ona SHAKM",
+          "type": "Shahar AKM",
+          "district": "Farg'ona shahri",
+          "population": null
+        },
+        {
+          "code": "d-fa-17",
+          "name": "Qo'qon shahar axborot-kutubxona markazi",
+          "shortName": "Qo'qon SHAKM",
+          "type": "Shahar AKM",
+          "district": "Qo'qon shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "xo",
+      "name": "Xorazm viloyati",
+      "shortName": "Xorazm",
+      "population": 1950000,
+      "tile": {
+        "x": 1,
+        "y": 1
+      },
+      "organization": {
+        "code": "r-xo",
+        "name": "Xorazm viloyati axborot-kutubxona markazi",
+        "shortName": "Xorazm AKM",
+        "type": "Viloyat AKM",
+        "district": "Urganch shahri",
+        "population": 1950000
+      },
+      "districts": [
+        {
+          "code": "d-xo-01",
+          "name": "Bog'ot tuman axborot-kutubxona markazi",
+          "shortName": "Bog'ot TAKM",
+          "type": "Tuman AKM",
+          "district": "Bog'ot",
+          "population": null
+        },
+        {
+          "code": "d-xo-02",
+          "name": "Gurlan tuman axborot-kutubxona markazi",
+          "shortName": "Gurlan TAKM",
+          "type": "Tuman AKM",
+          "district": "Gurlan",
+          "population": null
+        },
+        {
+          "code": "d-xo-03",
+          "name": "Xonqa tuman axborot-kutubxona markazi",
+          "shortName": "Xonqa TAKM",
+          "type": "Tuman AKM",
+          "district": "Xonqa",
+          "population": null
+        },
+        {
+          "code": "d-xo-04",
+          "name": "Hazorasp tuman axborot-kutubxona markazi",
+          "shortName": "Hazorasp TAKM",
+          "type": "Tuman AKM",
+          "district": "Hazorasp",
+          "population": null
+        },
+        {
+          "code": "d-xo-05",
+          "name": "Xiva tuman axborot-kutubxona markazi",
+          "shortName": "Xiva TAKM",
+          "type": "Tuman AKM",
+          "district": "Xiva tumani",
+          "population": null
+        },
+        {
+          "code": "d-xo-06",
+          "name": "Qo'shko'pir tuman axborot-kutubxona markazi",
+          "shortName": "Qo'shko'pir TAKM",
+          "type": "Tuman AKM",
+          "district": "Qo'shko'pir",
+          "population": null
+        },
+        {
+          "code": "d-xo-07",
+          "name": "Shovot tuman axborot-kutubxona markazi",
+          "shortName": "Shovot TAKM",
+          "type": "Tuman AKM",
+          "district": "Shovot",
+          "population": null
+        },
+        {
+          "code": "d-xo-08",
+          "name": "Urganch tuman axborot-kutubxona markazi",
+          "shortName": "Urganch TAKM",
+          "type": "Tuman AKM",
+          "district": "Urganch tumani",
+          "population": null
+        },
+        {
+          "code": "d-xo-09",
+          "name": "Yangiariq tuman axborot-kutubxona markazi",
+          "shortName": "Yangiariq TAKM",
+          "type": "Tuman AKM",
+          "district": "Yangiariq",
+          "population": null
+        },
+        {
+          "code": "d-xo-10",
+          "name": "Yangibozor tuman axborot-kutubxona markazi",
+          "shortName": "Yangibozor TAKM",
+          "type": "Tuman AKM",
+          "district": "Yangibozor",
+          "population": null
+        },
+        {
+          "code": "d-xo-11",
+          "name": "Tuproqqal'a tuman axborot-kutubxona markazi",
+          "shortName": "Tuproqqal'a TAKM",
+          "type": "Tuman AKM",
+          "district": "Tuproqqal'a",
+          "population": null
+        },
+        {
+          "code": "d-xo-12",
+          "name": "Urganch shahar axborot-kutubxona markazi",
+          "shortName": "Urganch SHAKM",
+          "type": "Shahar AKM",
+          "district": "Urganch shahri",
+          "population": null
+        }
+      ]
+    },
+    {
+      "code": "ts",
+      "name": "Toshkent shahri",
+      "shortName": "Toshkent sh.",
+      "population": 3100000,
+      "tile": {
+        "x": 5,
+        "y": 0
+      },
+      "organization": {
+        "code": "r-ts",
+        "name": "Toshkent shahri axborot-kutubxona markazi",
+        "shortName": "Toshkent sh. AKM",
+        "type": "Viloyat AKM",
+        "district": "Toshkent sh.",
+        "population": 3100000
+      },
+      "districts": [
+        {
+          "code": "d-ts-01",
+          "name": "Bektemir tuman axborot-kutubxona markazi",
+          "shortName": "Bektemir TAKM",
+          "type": "Tuman AKM",
+          "district": "Bektemir",
+          "population": null
+        },
+        {
+          "code": "d-ts-02",
+          "name": "Chilonzor tuman axborot-kutubxona markazi",
+          "shortName": "Chilonzor TAKM",
+          "type": "Tuman AKM",
+          "district": "Chilonzor",
+          "population": null
+        },
+        {
+          "code": "d-ts-03",
+          "name": "Mirobod tuman axborot-kutubxona markazi",
+          "shortName": "Mirobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Mirobod",
+          "population": null
+        },
+        {
+          "code": "d-ts-04",
+          "name": "Mirzo Ulug'bek tuman axborot-kutubxona markazi",
+          "shortName": "Mirzo Ulug'bek TAKM",
+          "type": "Tuman AKM",
+          "district": "Mirzo Ulug'bek",
+          "population": null
+        },
+        {
+          "code": "d-ts-05",
+          "name": "Olmazor tuman axborot-kutubxona markazi",
+          "shortName": "Olmazor TAKM",
+          "type": "Tuman AKM",
+          "district": "Olmazor",
+          "population": null
+        },
+        {
+          "code": "d-ts-06",
+          "name": "Sergeli tuman axborot-kutubxona markazi",
+          "shortName": "Sergeli TAKM",
+          "type": "Tuman AKM",
+          "district": "Sergeli",
+          "population": null
+        },
+        {
+          "code": "d-ts-07",
+          "name": "Shayxontohur tuman axborot-kutubxona markazi",
+          "shortName": "Shayxontohur TAKM",
+          "type": "Tuman AKM",
+          "district": "Shayxontohur",
+          "population": null
+        },
+        {
+          "code": "d-ts-08",
+          "name": "Uchtepa tuman axborot-kutubxona markazi",
+          "shortName": "Uchtepa TAKM",
+          "type": "Tuman AKM",
+          "district": "Uchtepa",
+          "population": null
+        },
+        {
+          "code": "d-ts-09",
+          "name": "Yakkasaroy tuman axborot-kutubxona markazi",
+          "shortName": "Yakkasaroy TAKM",
+          "type": "Tuman AKM",
+          "district": "Yakkasaroy",
+          "population": null
+        },
+        {
+          "code": "d-ts-10",
+          "name": "Yashnobod tuman axborot-kutubxona markazi",
+          "shortName": "Yashnobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Yashnobod",
+          "population": null
+        },
+        {
+          "code": "d-ts-11",
+          "name": "Yunusobod tuman axborot-kutubxona markazi",
+          "shortName": "Yunusobod TAKM",
+          "type": "Tuman AKM",
+          "district": "Yunusobod",
+          "population": null
+        }
+      ]
+    }
+  ]
+}

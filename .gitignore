@@ -1,0 +1,43 @@
+# ── maxfiy sozlamalar — hech qachon git'ga kirmaydi ─────────────────────────
+.env
+.env.*
+!.env.example
+!.env.db.example
+*.pem
+*.key
+deploy/windows/akm.env
+
+# ── Python ───────────────────────────────────────────────────────────────────
+.venv/
+.venv-*/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.hypothesis/
+.coverage
+htmlcov/
+backend/staticfiles/
+
+# ── Node / Next.js ───────────────────────────────────────────────────────────
+node_modules/
+.next/
+out/
+*.tsbuildinfo
+
+# ── yuklangan fayllar, zaxiralar, relizlar ───────────────────────────────────
+backend/media/
+backups/
+*.dump
+akm-release-*.tgz
+
+# ── loglar, OS va muharrir fayllari ──────────────────────────────────────────
+*.log
+.DS_Store
+Thumbs.db
+desktop.ini
+.idea/
+.vscode/
+*.swp

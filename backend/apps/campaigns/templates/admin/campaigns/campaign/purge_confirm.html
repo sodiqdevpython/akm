@@ -1,0 +1,19 @@
+{% extends "admin/base_site.html" %}
+{% block content %}
+<h1>E'lonlarni hisobotlari bilan butunlay o'chirish</h1>
+<p style="color:#ba2121;font-weight:bold">Diqqat: bu amalni qaytarib bo'lmaydi. Quyidagi e'lonlar va ularga bog'langan barcha hisobotlar,
+  yuborish nusxalari, izohlar, fayl yozuvlari va asoslashlar o'chiriladi. Audit jurnalida yozuv qoladi.</p>
+<ul>
+  {% for c in campaigns %}
+  <li><strong>{{ c.title }}</strong> ({{ c.period }}, {{ c.get_status_display }}) — {{ c.subs }} ta hisobot</li>
+  {% endfor %}
+</ul>
+<form method="post">
+  {% csrf_token %}
+  {% for c in campaigns %}<input type="hidden" name="_selected_action" value="{{ c.pk }}">{% endfor %}
+  <input type="hidden" name="action" value="purge_campaigns">
+  <input type="hidden" name="confirm" value="yes">
+  <input type="submit" value="Ha, butunlay o'chirish" style="background:#ba2121;color:#fff">
+  <a href="." class="button cancel-link" style="margin-left:12px">Bekor qilish</a>
+</form>
+{% endblock %}

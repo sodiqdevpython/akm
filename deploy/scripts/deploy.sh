@@ -1,0 +1,55 @@
+#!/usr/bin/env bash
+# Yangilash (va birinchi ishga tushirish): image'larni qurish → baza zaxirasi → migratsiya → static → ishga tushirish.
+# Ishlatish:  cd deploy && ./scripts/deploy.sh
+# Ma'lumot o'chirilmaydi: volume'lar external, migratsiyadan oldin avtomatik zaxira olinadi (reja 10.4–10.5).
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+say() { printf '\n\033[1;34m==> %s\033[0m\n' "$*"; }
+[ -f .env ] || { echo ".env yo'q — avval ./scripts/init.sh"; exit 1; }
+# shellcheck disable=SC1091
+set -a; . ./.env; set +a
+dc() { docker compose "$@"; }
+
+say "Image'lar qurilmoqda (backend, frontend)"
+dc build
+
+if [ -n "$(dc ps -q db 2>/dev/null)" ] && [ "$(docker inspect -f '{{.State.Running}}' "$(dc ps -q db)")" = "true" ]; then
+  say "Migratsiyadan oldin zaxira"
+  ./scripts/backup.sh
+else
+  echo "(baza hali ishlamayapti — birinchi ishga tushirish, zaxira o'tkazib yuborildi)"
+fi
+
+say "Baza"
+dc up -d db
+for _ in $(seq 1 60); do
+  [ "$(docker inspect -f '{{.State.Health.Status}}' "$(dc ps -q db)")" = "healthy" ] && break
+  sleep 2
+done
+
+say "Migratsiyalar"
+dc run --rm --no-deps backend python manage.py migrate --noinput
+
+say "Admin static fayllari"
+dc run --rm --no-deps backend python manage.py collectstatic --noinput -v 0
+
+say "Hisobot shakllari (idempotent: bor shakllarga tegilmaydi)"
+dc run --rm --no-deps backend python manage.py seed_templates
+dc run --rm --no-deps backend python manage.py seed_forms
+
+say "Xizmatlar ishga tushirilmoqda"
+dc up -d --remove-orphans
+
+say "Tekshiruv"
+for _ in $(seq 1 45); do
+  status=$(docker inspect -f '{{.State.Health.Status}}' "$(dc ps -q backend)" 2>/dev/null || echo "?")
+  [ "$status" = "healthy" ] && break
+  sleep 2
+done
+dc ps
+if dc exec -T backend python -c "import urllib.request; print(urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=5).read().decode())"; then
+  echo; echo "Tayyor: ${AKM_ORIGIN:-}"
+else
+  echo "Backend javob bermadi — loglar: docker compose logs --tail=100 backend"; exit 1
+fi

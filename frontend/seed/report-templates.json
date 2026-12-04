@@ -1,0 +1,4151 @@
+{
+  "meta": {
+    "source": "Namangan viloyati AKM va TAKM hisobotlari, 2026-yil 1-yarim yillik (Nodirabegim nomidagi viloyat AKM namunasi)",
+    "missingTemplates": [
+      "J8"
+    ],
+    "cellRefSyntax": "<TEMPLATE>:<rowCode>/<column.path>  — masalan J1:3.1.2/kitob.nusxada; '*' = barcha qator/ustun barglari",
+    "emptyValueSemantics": {
+      "null": "kiritilmagan (bo'sh)",
+      "0": "nol qiymat",
+      "NA": "tatbiq etilmaydi (—)"
+    }
+  },
+  "scoring": {
+    "base": 100,
+    "severity": {
+      "block": {
+        "penalty": 0,
+        "blocksSubmit": true,
+        "label": "Bloklovchi xato"
+      },
+      "error": {
+        "penalty": 5,
+        "label": "Xato"
+      },
+      "warning": {
+        "penalty": 2,
+        "label": "Ogohlantirish",
+        "justifiable": true
+      },
+      "info": {
+        "penalty": 0,
+        "label": "Ma'lumot"
+      }
+    },
+    "perRuleCap": 15,
+    "emptyRequiredCell": {
+      "penalty": 1,
+      "cap": 10
+    },
+    "late": {
+      "perDay": 2,
+      "cap": 20,
+      "graceDays": 0
+    },
+    "returnedForRevision": {
+      "penalty": 5
+    },
+    "justification": {
+      "restoresPenaltyWhenAccepted": true,
+      "acceptedBy": "boshqaruvchi"
+    },
+    "templateWeights": {
+      "J1": 15,
+      "J2": 15,
+      "J3": 15,
+      "J4": 10,
+      "J5": 5,
+      "J6": 10,
+      "J7": 5,
+      "J9": 10,
+      "J10": 5,
+      "IR": 15
+    },
+    "qualityIndex": {
+      "completeness": 0.3,
+      "consistency": 0.5,
+      "timeliness": 0.2
+    }
+  },
+  "orgHierarchy": {
+    "levels": [
+      "respublika",
+      "viloyat",
+      "tuman"
+    ],
+    "counts": {
+      "viloyat_akm": 14,
+      "tuman_akm": 189,
+      "total_monitoring_objects": 203
+    },
+    "regions": [
+      "Qoraqalpog'iston Respublikasi",
+      "Andijon",
+      "Buxoro",
+      "Jizzax",
+      "Qashqadaryo",
+      "Navoiy",
+      "Namangan",
+      "Samarqand",
+      "Surxondaryo",
+      "Sirdaryo",
+      "Toshkent viloyati",
+      "Farg'ona",
+      "Xorazm",
+      "Toshkent shahri"
+    ],
+    "sampleRegion": {
+      "name": "Namangan",
+      "regionalAkm": "Nodirabegim nomidagi Namangan viloyati AKM",
+      "districtAkms": [
+        "Kosonsoy",
+        "Mingbuloq",
+        "Namangan tumani",
+        "Norin",
+        "Pop",
+        "To'raqo'rg'on",
+        "Uychi",
+        "Uchqo'rg'on",
+        "Chortoq",
+        "Chust",
+        "Yangiqo'rg'on",
+        "Davlatobod"
+      ],
+      "aggregationNote": "Excel namunasida 'viloyat AKMlari jami' = 12 ta tuman AKM yig'indisi (viloyat AKMning o'zi alohida ko'rsatilgan)"
+    }
+  },
+  "templates": [
+    {
+      "code": "J1",
+      "title": "Axborot-kutubxona fondi",
+      "kind": "matrix",
+      "periodicity": "quarter",
+      "unit": "nomda / nusxada",
+      "columns": [
+        {
+          "key": "kitob",
+          "label": "Kitob",
+          "children": [
+            {
+              "key": "nomda",
+              "label": "nomda"
+            },
+            {
+              "key": "nusxada",
+              "label": "nusxada"
+            }
+          ]
+        },
+        {
+          "key": "jurnal",
+          "label": "Jurnal",
+          "children": [
+            {
+              "key": "nomda",
+              "label": "nomda"
+            },
+            {
+              "key": "nusxada",
+              "label": "nusxada"
+            }
+          ]
+        },
+        {
+          "key": "gazeta",
+          "label": "Gazeta",
+          "children": [
+            {
+              "key": "nomda",
+              "label": "nomda"
+            },
+            {
+              "key": "komplekt",
+              "label": "komplekt"
+            }
+          ]
+        },
+        {
+          "key": "elektron",
+          "label": "Elektron resurslar",
+          "children": [
+            {
+              "key": "cd",
+              "label": "CD/DVD",
+              "children": [
+                {
+                  "key": "nomda",
+                  "label": "nomda"
+                },
+                {
+                  "key": "nusxada",
+                  "label": "nusxada"
+                }
+              ]
+            },
+            {
+              "key": "fayl",
+              "label": "Elektron fayl ko'rinishi",
+              "note": "Excelda 'Jami'ning ham nomda, ham nusxada ustuniga qo'shiladi"
+            }
+          ]
+        },
+        {
+          "key": "boshqa",
+          "label": "Boshqalar",
+          "children": [
+            {
+              "key": "nomda",
+              "label": "nomda"
+            },
+            {
+              "key": "nusxada",
+              "label": "nusxada"
+            }
+          ]
+        },
+        {
+          "key": "jami",
+          "label": "Jami",
+          "children": [
+            {
+              "key": "nomda",
+              "label": "nomda",
+              "computed": "kitob.nomda + jurnal.nomda + gazeta.nomda + elektron.cd.nomda + elektron.fayl + boshqa.nomda"
+            },
+            {
+              "key": "nusxada",
+              "label": "nusxada",
+              "computed": "kitob.nusxada + jurnal.nusxada + gazeta.komplekt + elektron.cd.nusxada + elektron.fayl + boshqa.nusxada"
+            }
+          ],
+          "aggregateMode": "auto"
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Umumiy fond",
+          "children": [
+            {
+              "code": "1.s1",
+              "label": "Bolalar adabiyoti"
+            },
+            {
+              "code": "1.s2",
+              "label": "Nodir nashrlar"
+            },
+            {
+              "code": "1.s3",
+              "label": "Brayl yozuvidagi resurslar"
+            },
+            {
+              "code": "1.s4",
+              "label": "Audio resurslar"
+            },
+            {
+              "code": "1.s5",
+              "label": "Video resurslar"
+            }
+          ],
+          "childrenRelation": "subset",
+          "aggregateMode": "validate",
+          "measure": "stock"
+        },
+        {
+          "code": "2",
+          "label": "Fan sohalari bo'yicha",
+          "children": [
+            {
+              "code": "2.1",
+              "label": "Umumiy bo'lim"
+            },
+            {
+              "code": "2.2",
+              "label": "Falsafa fanlari. Psixologiya"
+            },
+            {
+              "code": "2.3",
+              "label": "Diniy. Ilohiyot"
+            },
+            {
+              "code": "2.4",
+              "label": "Ijtimoiy-siyosiy"
+            },
+            {
+              "code": "2.5",
+              "label": "Tabiiy fanlar va aniq fanlar"
+            },
+            {
+              "code": "2.6",
+              "label": "Amaliy fanlar (texnika, qishloq xo'jaligi, tibbiyot)"
+            },
+            {
+              "code": "2.7",
+              "label": "San'at va sport"
+            },
+            {
+              "code": "2.8",
+              "label": "Adabiyotshunoslik, tilshunoslik, filologiya"
+            },
+            {
+              "code": "2.9",
+              "label": "Badiiy adabiyot"
+            },
+            {
+              "code": "2.10",
+              "label": "Tarix, geografiya"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "validate",
+          "mustEqualRow": "1",
+          "measure": "stock"
+        },
+        {
+          "code": "3",
+          "label": "Tillar bo'yicha, jami",
+          "children": [
+            {
+              "code": "3.1",
+              "label": "O'zbek tili",
+              "children": [
+                {
+                  "code": "3.1.1",
+                  "label": "lotin alifbosida"
+                },
+                {
+                  "code": "3.1.2",
+                  "label": "kirill alifbosida"
+                }
+              ],
+              "childrenRelation": "sum",
+              "aggregateMode": "validate"
+            },
+            {
+              "code": "3.2",
+              "label": "Qoraqalpoq tili"
+            },
+            {
+              "code": "3.3",
+              "label": "Xorijiy tillar",
+              "children": [
+                {
+                  "code": "3.3.1",
+                  "label": "rus tili"
+                },
+                {
+                  "code": "3.3.2",
+                  "label": "ingliz tili"
+                },
+                {
+                  "code": "3.3.3",
+                  "label": "boshqa tillar",
+                  "note": "Excelda xato raqamlangan: 3.4.3"
+                }
+              ],
+              "childrenRelation": "sum",
+              "aggregateMode": "validate"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "validate",
+          "mustEqualRow": "1",
+          "measure": "stock"
+        },
+        {
+          "code": "4",
+          "label": "Yangi olingan nashrlar (davr ichida)",
+          "children": [
+            {
+              "code": "4.1",
+              "label": "Beg'araz kelib tushgan"
+            },
+            {
+              "code": "4.2",
+              "label": "Sotib olingan"
+            },
+            {
+              "code": "4.3",
+              "label": "Majburiy nusxalar"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "validate",
+          "measure": "flow"
+        }
+      ],
+      "rules": [
+        {
+          "id": "J1-R01",
+          "type": "row_equals",
+          "left": "2",
+          "right": "1",
+          "columns": "*",
+          "severity": "error",
+          "penalty": 5,
+          "message": "Fan sohalari bo'yicha jami umumiy fondga teng bo'lishi kerak"
+        },
+        {
+          "id": "J1-R02",
+          "type": "row_equals",
+          "left": "3",
+          "right": "1",
+          "columns": "*",
+          "severity": "error",
+          "penalty": 5,
+          "message": "Tillar bo'yicha jami umumiy fondga teng bo'lishi kerak"
+        },
+        {
+          "id": "J1-R03",
+          "type": "cross_table",
+          "left": "J9:org/fond.nomda",
+          "op": "==",
+          "right": "J1:1/kitob.nomda",
+          "severity": "error",
+          "penalty": 3,
+          "message": "Jadval-9 dagi kitob fondi (nomda) Jadval-1 dagi kitob fondiga mos emas"
+        },
+        {
+          "id": "J1-R04",
+          "type": "cross_table",
+          "left": "J9:org/fond.nusxada",
+          "op": "==",
+          "right": "J1:1/kitob.nusxada",
+          "severity": "error",
+          "penalty": 3,
+          "message": "Jadval-9 dagi kitob fondi (nusxada) Jadval-1 ga mos emas"
+        },
+        {
+          "id": "J1-R05",
+          "type": "period_change",
+          "cell": "J1:1/jami.nusxada",
+          "maxChange": 0.1,
+          "severity": "warning",
+          "penalty": 2,
+          "message": "Umumiy fond oldingi davrga nisbatan 10% dan ortiq o'zgargan — izoh talab qilinadi"
+        },
+        {
+          "id": "J1-R06",
+          "type": "cross_table",
+          "left": "J1:4.2/kitob.nusxada",
+          "op": "==",
+          "right": "J9:org/y2026.nusxada",
+          "severity": "warning",
+          "penalty": 2,
+          "message": "Sotib olingan kitoblar soni Jadval-9 dagi joriy yil xaridiga mos emas"
+        }
+      ],
+      "sample": {
+        "org": "nodirabegim",
+        "period": "2026-H1",
+        "values": {
+          "1": {
+            "kitob.nomda": 154375,
+            "kitob.nusxada": 459756,
+            "jurnal.nomda": 2119,
+            "jurnal.nusxada": 107621,
+            "gazeta.nomda": 204,
+            "gazeta.komplekt": 8824,
+            "elektron.cd.nomda": 939,
+            "elektron.cd.nusxada": 945,
+            "elektron.fayl": 47808,
+            "boshqa.nomda": 2228,
+            "boshqa.nusxada": 9273,
+            "jami.nomda": 207673,
+            "jami.nusxada": 634227
+          },
+          "1.s1": {
+            "kitob.nomda": 104,
+            "kitob.nusxada": 151,
+            "elektron.fayl": 24,
+            "jami.nomda": 128,
+            "jami.nusxada": 175
+          },
+          "1.s2": {
+            "kitob.nomda": 1179,
+            "kitob.nusxada": 1324,
+            "gazeta.nomda": 5,
+            "gazeta.komplekt": 221,
+            "elektron.fayl": 16,
+            "boshqa.nomda": 1271,
+            "boshqa.nusxada": 1724,
+            "jami.nomda": 2471,
+            "jami.nusxada": 3285
+          },
+          "1.s3": {
+            "kitob.nomda": 2,
+            "kitob.nusxada": 5,
+            "boshqa.nomda": 2,
+            "boshqa.nusxada": 6,
+            "jami.nomda": 4,
+            "jami.nusxada": 11
+          },
+          "1.s4": {
+            "kitob.nomda": 86,
+            "kitob.nusxada": 86,
+            "jami.nomda": 86,
+            "jami.nusxada": 86
+          },
+          "1.s5": {
+            "kitob.nomda": 0,
+            "kitob.nusxada": 0,
+            "jami.nomda": 0,
+            "jami.nusxada": 0
+          },
+          "2": {
+            "kitob.nomda": 154375,
+            "kitob.nusxada": 459756,
+            "jurnal.nomda": 2119,
+            "jurnal.nusxada": 107621,
+            "gazeta.nomda": 204,
+            "gazeta.komplekt": 8824,
+            "elektron.cd.nomda": 939,
+            "elektron.cd.nusxada": 945,
+            "elektron.fayl": 47808,
+            "boshqa.nomda": 2228,
+            "boshqa.nusxada": 9273,
+            "jami.nomda": 207673,
+            "jami.nusxada": 634227
+          },
+          "2.1": {
+            "kitob.nomda": 888,
+            "kitob.nusxada": 3950,
+            "elektron.fayl": 371,
+            "jami.nomda": 1259,
+            "jami.nusxada": 4321
+          },
+          "2.2": {
+            "kitob.nomda": 35,
+            "kitob.nusxada": 187,
+            "elektron.fayl": 135,
+            "jami.nomda": 170,
+            "jami.nusxada": 322
+          },
+          "2.3": {
+            "kitob.nomda": 556,
+            "kitob.nusxada": 656,
+            "jurnal.nomda": 1,
+            "jurnal.nusxada": 12,
+            "gazeta.nomda": 1,
+            "gazeta.komplekt": 3,
+            "elektron.fayl": 11,
+            "jami.nomda": 569,
+            "jami.nusxada": 682
+          },
+          "2.4": {
+            "kitob.nomda": 41679,
+            "kitob.nusxada": 132642,
+            "jurnal.nomda": 661,
+            "jurnal.nusxada": 33628,
+            "gazeta.nomda": 192,
+            "gazeta.komplekt": 8637,
+            "elektron.cd.nomda": 196,
+            "elektron.cd.nusxada": 196,
+            "elektron.fayl": 11039,
+            "jami.nomda": 53767,
+            "jami.nusxada": 186142
+          },
+          "2.5": {
+            "kitob.nomda": 20340,
+            "kitob.nusxada": 64936,
+            "jurnal.nomda": 311,
+            "jurnal.nusxada": 15589,
+            "gazeta.komplekt": 6,
+            "elektron.cd.nomda": 25,
+            "elektron.cd.nusxada": 25,
+            "elektron.fayl": 11432,
+            "boshqa.nomda": 1,
+            "boshqa.nusxada": 1,
+            "jami.nomda": 32109,
+            "jami.nusxada": 91989
+          },
+          "2.6": {
+            "kitob.nomda": 26070,
+            "kitob.nusxada": 77268,
+            "jurnal.nomda": 377,
+            "jurnal.nusxada": 18951,
+            "gazeta.nomda": 6,
+            "gazeta.komplekt": 60,
+            "elektron.cd.nomda": 14,
+            "elektron.cd.nusxada": 14,
+            "elektron.fayl": 3418,
+            "boshqa.nomda": 9,
+            "boshqa.nusxada": 11,
+            "jami.nomda": 29894,
+            "jami.nusxada": 99722
+          },
+          "2.7": {
+            "kitob.nomda": 1693,
+            "kitob.nusxada": 5926,
+            "jurnal.nomda": 28,
+            "jurnal.nusxada": 1456,
+            "gazeta.nomda": 1,
+            "gazeta.komplekt": 15,
+            "elektron.cd.nomda": 20,
+            "elektron.cd.nusxada": 26,
+            "elektron.fayl": 7029,
+            "boshqa.nomda": 2035,
+            "boshqa.nusxada": 8674,
+            "jami.nomda": 10806,
+            "jami.nusxada": 23126
+          },
+          "2.8": {
+            "kitob.nomda": 2425,
+            "kitob.nusxada": 8562,
+            "jurnal.nomda": 43,
+            "jurnal.nusxada": 2213,
+            "gazeta.nomda": 1,
+            "gazeta.komplekt": 7,
+            "elektron.cd.nomda": 10,
+            "elektron.cd.nusxada": 10,
+            "elektron.fayl": 2187,
+            "boshqa.nomda": 1,
+            "boshqa.nusxada": 1,
+            "jami.nomda": 4667,
+            "jami.nusxada": 12980
+          },
+          "2.9": {
+            "kitob.nomda": 60587,
+            "kitob.nusxada": 165342,
+            "jurnal.nomda": 697,
+            "jurnal.nusxada": 35744,
+            "gazeta.nomda": 3,
+            "gazeta.komplekt": 96,
+            "elektron.cd.nomda": 674,
+            "elektron.cd.nusxada": 674,
+            "elektron.fayl": 8462,
+            "jami.nomda": 70423,
+            "jami.nusxada": 210318
+          },
+          "2.10": {
+            "kitob.nomda": 102,
+            "kitob.nusxada": 287,
+            "jurnal.nomda": 1,
+            "jurnal.nusxada": 28,
+            "elektron.fayl": 3724,
+            "boshqa.nomda": 182,
+            "boshqa.nusxada": 586,
+            "jami.nomda": 4009,
+            "jami.nusxada": 4625
+          },
+          "3": {
+            "kitob.nomda": 154375,
+            "kitob.nusxada": 459756,
+            "jurnal.nomda": 2119,
+            "jurnal.nusxada": 107621,
+            "gazeta.nomda": 204,
+            "gazeta.komplekt": 8824,
+            "elektron.cd.nomda": 939,
+            "elektron.cd.nusxada": 945,
+            "elektron.fayl": 47808,
+            "boshqa.nomda": 2228,
+            "boshqa.nusxada": 9273,
+            "jami.nomda": 207673,
+            "jami.nusxada": 634227
+          },
+          "3.1": {
+            "kitob.nomda": 25624,
+            "kitob.nusxada": 76055,
+            "jurnal.nomda": 1669,
+            "jurnal.nusxada": 82963,
+            "gazeta.nomda": 145,
+            "gazeta.komplekt": 3992,
+            "elektron.cd.nomda": 792,
+            "elektron.cd.nusxada": 792,
+            "elektron.fayl": 37918,
+            "boshqa.nomda": 86,
+            "boshqa.nusxada": 158,
+            "jami.nomda": 66234,
+            "jami.nusxada": 201878
+          },
+          "3.1.1": {
+            "kitob.nomda": 1787,
+            "kitob.nusxada": 5759,
+            "jurnal.nomda": 35,
+            "jurnal.nusxada": 1042,
+            "gazeta.nomda": 5,
+            "gazeta.komplekt": 157,
+            "elektron.cd.nomda": 76,
+            "elektron.cd.nusxada": 76,
+            "elektron.fayl": 4013,
+            "boshqa.nomda": 9,
+            "boshqa.nusxada": 11,
+            "jami.nomda": 5925,
+            "jami.nusxada": 11058
+          },
+          "3.1.2": {
+            "kitob.nomda": 23837,
+            "kitob.nusxada": 70296,
+            "jurnal.nomda": 1634,
+            "jurnal.nusxada": 81921,
+            "gazeta.nomda": 140,
+            "gazeta.komplekt": 3835,
+            "elektron.cd.nomda": 716,
+            "elektron.cd.nusxada": 716,
+            "elektron.fayl": 33905,
+            "boshqa.nomda": 77,
+            "boshqa.nusxada": 147,
+            "jami.nomda": 60309,
+            "jami.nusxada": 190820
+          },
+          "3.2": {
+            "kitob.nomda": 6,
+            "kitob.nusxada": 8,
+            "boshqa.nomda": 1,
+            "boshqa.nusxada": 1,
+            "jami.nomda": 7,
+            "jami.nusxada": 9
+          },
+          "3.3": {
+            "kitob.nomda": 128745,
+            "kitob.nusxada": 383693,
+            "jurnal.nomda": 450,
+            "jurnal.nusxada": 24658,
+            "gazeta.nomda": 59,
+            "gazeta.komplekt": 4832,
+            "elektron.cd.nomda": 147,
+            "elektron.cd.nusxada": 153,
+            "elektron.fayl": 9890,
+            "boshqa.nomda": 2141,
+            "boshqa.nusxada": 9114,
+            "jami.nomda": 141432,
+            "jami.nusxada": 432340
+          },
+          "3.3.1": {
+            "kitob.nomda": 127209,
+            "kitob.nusxada": 379858,
+            "jurnal.nomda": 450,
+            "jurnal.nusxada": 24658,
+            "gazeta.nomda": 57,
+            "gazeta.komplekt": 4700,
+            "elektron.cd.nomda": 111,
+            "elektron.cd.nusxada": 111,
+            "elektron.fayl": 9414,
+            "boshqa.nomda": 2141,
+            "boshqa.nusxada": 9114,
+            "jami.nomda": 139382,
+            "jami.nusxada": 427855
+          },
+          "3.3.2": {
+            "kitob.nomda": 1509,
+            "kitob.nusxada": 3781,
+            "elektron.cd.nomda": 32,
+            "elektron.cd.nusxada": 32,
+            "elektron.fayl": 476,
+            "jami.nomda": 2017,
+            "jami.nusxada": 4289
+          },
+          "3.3.3": {
+            "kitob.nomda": 27,
+            "kitob.nusxada": 54,
+            "gazeta.nomda": 2,
+            "gazeta.komplekt": 132,
+            "elektron.cd.nomda": 4,
+            "elektron.cd.nusxada": 10,
+            "jami.nomda": 33,
+            "jami.nusxada": 196
+          },
+          "4": {
+            "kitob.nomda": 315,
+            "kitob.nusxada": 482,
+            "jurnal.nomda": 33,
+            "jurnal.nusxada": 145,
+            "gazeta.nomda": 55,
+            "gazeta.komplekt": 109,
+            "elektron.fayl": 1350,
+            "boshqa.nomda": 0,
+            "boshqa.nusxada": 0,
+            "jami.nomda": 1753,
+            "jami.nusxada": 2086
+          },
+          "4.1": {
+            "kitob.nomda": 315,
+            "kitob.nusxada": 482,
+            "elektron.fayl": 1350,
+            "jami.nomda": 1665,
+            "jami.nusxada": 1832
+          },
+          "4.2": {
+            "jurnal.nomda": 33,
+            "jurnal.nusxada": 145,
+            "gazeta.nomda": 25,
+            "gazeta.komplekt": 50,
+            "jami.nomda": 58,
+            "jami.nusxada": 195
+          },
+          "4.3": {
+            "gazeta.nomda": 30,
+            "gazeta.komplekt": 59,
+            "jami.nomda": 30,
+            "jami.nusxada": 59
+          }
+        }
+      }
+    },
+    {
+      "code": "J2",
+      "title": "Foydalanuvchilar",
+      "kind": "matrix",
+      "periodicity": "quarter",
+      "unit": "kishi",
+      "columns": [
+        {
+          "key": "yosh",
+          "label": "Yoshi bo'yicha",
+          "children": [
+            {
+              "key": "y6_15",
+              "label": "6–15"
+            },
+            {
+              "key": "y16_30",
+              "label": "16–30"
+            },
+            {
+              "key": "y31_50",
+              "label": "31–50"
+            },
+            {
+              "key": "y51_59",
+              "label": "51–59"
+            },
+            {
+              "key": "y60",
+              "label": "60+"
+            },
+            {
+              "key": "jami",
+              "label": "Jami",
+              "computed": "y6_15 + y16_30 + y31_50 + y51_59 + y60"
+            }
+          ]
+        },
+        {
+          "key": "toifa",
+          "label": "Toifasi bo'yicha",
+          "children": [
+            {
+              "key": "oquvchi",
+              "label": "O'quvchilar",
+              "children": [
+                {
+                  "key": "maktab",
+                  "label": "maktab"
+                },
+                {
+                  "key": "litsey",
+                  "label": "litsey, texnikum"
+                }
+              ]
+            },
+            {
+              "key": "talaba",
+              "label": "Talaba",
+              "children": [
+                {
+                  "key": "bakalavr",
+                  "label": "bakalavr"
+                },
+                {
+                  "key": "magistr",
+                  "label": "magistr"
+                }
+              ]
+            },
+            {
+              "key": "ilmiy",
+              "label": "Ilmiy xodimlar",
+              "children": [
+                {
+                  "key": "tadqiqotchi",
+                  "label": "tadqiqotchi"
+                },
+                {
+                  "key": "dotsent",
+                  "label": "dotsent"
+                },
+                {
+                  "key": "professor",
+                  "label": "professor"
+                },
+                {
+                  "key": "akademik",
+                  "label": "akademik"
+                }
+              ],
+              "note": "Excelda 'shundan,' deb yozilgan, lekin amalda jamiga qo'shib hisoblangan — alohida toifa sifatida modellashtirildi"
+            },
+            {
+              "key": "davlat",
+              "label": "Oliy ma'lumotli davlat xizmatchilari"
+            },
+            {
+              "key": "boshqa",
+              "label": "Boshqalar"
+            }
+          ]
+        },
+        {
+          "key": "jami",
+          "label": "Jami"
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Umumiy soni, JAMI",
+          "children": [
+            {
+              "code": "1.1",
+              "label": "Jinsi bo'yicha",
+              "children": [
+                {
+                  "code": "1.1.1",
+                  "label": "Erkak"
+                },
+                {
+                  "code": "1.1.2",
+                  "label": "Ayol"
+                }
+              ],
+              "childrenRelation": "sum",
+              "aggregateMode": "validate"
+            },
+            {
+              "code": "1.2",
+              "label": "An'anaviy usulda a'zo bo'lganlar"
+            },
+            {
+              "code": "1.3",
+              "label": "Onlayn tarzda a'zo bo'lganlar"
+            },
+            {
+              "code": "1.4",
+              "label": "Ko'chma kutubxona"
+            }
+          ],
+          "childrenRelation": "none",
+          "aggregateMode": "validate",
+          "measure": "stock",
+          "note": "1 = 1.2 + 1.3 + 1.4 va 1.1 = 1 — alohida qoidalar bilan"
+        },
+        {
+          "code": "2",
+          "label": "Yangi a'zo bo'lganlar (davr ichida)",
+          "children": [
+            {
+              "code": "2.1",
+              "label": "An'anaviy usulda"
+            },
+            {
+              "code": "2.2",
+              "label": "Onlayn tarzda"
+            },
+            {
+              "code": "2.3",
+              "label": "Ko'chma kutubxona"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "validate",
+          "measure": "flow"
+        },
+        {
+          "code": "2.4",
+          "label": "Qayta ro'yxatdan o'tganlar (kartasini yo'qotganlar ham)",
+          "measure": "flow"
+        }
+      ],
+      "rules": [
+        {
+          "id": "J2-R01",
+          "type": "row_equals",
+          "left": "1.1",
+          "right": "1",
+          "columns": "*",
+          "severity": "error",
+          "penalty": 5,
+          "message": "Erkak + ayol umumiy foydalanuvchilar soniga teng emas"
+        },
+        {
+          "id": "J2-R02",
+          "type": "row_sum",
+          "target": "1",
+          "of": [
+            "1.2",
+            "1.3",
+            "1.4"
+          ],
+          "columns": "*",
+          "severity": "error",
+          "penalty": 5,
+          "message": "A'zo bo'lish usullari yig'indisi umumiy songa teng emas"
+        },
+        {
+          "id": "J2-R03",
+          "type": "col_equals",
+          "left": "yosh.jami",
+          "right": "jami",
+          "rows": "*",
+          "severity": "error",
+          "penalty": 5,
+          "message": "Yosh bo'yicha jami umumiy jamiga teng emas"
+        },
+        {
+          "id": "J2-R04",
+          "type": "col_sum",
+          "target": "jami",
+          "of": [
+            "toifa.*"
+          ],
+          "rows": "*",
+          "severity": "error",
+          "penalty": 5,
+          "message": "Toifalar yig'indisi jamiga teng emas"
+        },
+        {
+          "id": "J2-R05",
+          "type": "row_compare",
+          "left": "2",
+          "op": "<=",
+          "right": "1",
+          "columns": "*",
+          "severity": "error",
+          "penalty": 3,
+          "message": "Yangi a'zolar umumiy foydalanuvchilardan ko'p bo'lishi mumkin emas"
+        }
+      ],
+      "sample": {
+        "org": "nodirabegim",
+        "period": "2026-H1",
+        "values": {
+          "1": {
+            "yosh.y6_15": 366,
+            "yosh.y16_30": 7760,
+            "yosh.y31_50": 2406,
+            "yosh.y51_59": 370,
+            "yosh.y60": 2051,
+            "yosh.jami": 12953,
+            "toifa.oquvchi.maktab": 3148,
+            "toifa.oquvchi.litsey": 1983,
+            "toifa.talaba.bakalavr": 4717,
+            "toifa.talaba.magistr": 92,
+            "toifa.ilmiy.tadqiqotchi": 37,
+            "toifa.ilmiy.dotsent": 2,
+            "toifa.ilmiy.professor": 3,
+            "toifa.ilmiy.akademik": 0,
+            "toifa.davlat": 735,
+            "toifa.boshqa": 2236,
+            "jami": 12953
+          },
+          "1.1": {
+            "yosh.y6_15": 366,
+            "yosh.y16_30": 7760,
+            "yosh.y31_50": 2406,
+            "yosh.y51_59": 370,
+            "yosh.y60": 2051,
+            "yosh.jami": 12953,
+            "toifa.oquvchi.maktab": 3148,
+            "toifa.oquvchi.litsey": 1983,
+            "toifa.talaba.bakalavr": 4717,
+            "toifa.talaba.magistr": 92,
+            "toifa.ilmiy.tadqiqotchi": 37,
+            "toifa.ilmiy.dotsent": 2,
+            "toifa.ilmiy.professor": 3,
+            "toifa.ilmiy.akademik": 0,
+            "toifa.davlat": 735,
+            "toifa.boshqa": 2236,
+            "jami": 12953
+          },
+          "1.1.1": {
+            "yosh.y6_15": 160,
+            "yosh.y16_30": 3663,
+            "yosh.y31_50": 1115,
+            "yosh.y51_59": 180,
+            "yosh.y60": 978,
+            "yosh.jami": 6096,
+            "toifa.oquvchi.maktab": 1529,
+            "toifa.oquvchi.litsey": 920,
+            "toifa.talaba.bakalavr": 2174,
+            "toifa.talaba.magistr": 46,
+            "toifa.ilmiy.tadqiqotchi": 20,
+            "toifa.ilmiy.dotsent": 2,
+            "toifa.ilmiy.professor": 3,
+            "toifa.ilmiy.akademik": 0,
+            "toifa.davlat": 313,
+            "toifa.boshqa": 1089,
+            "jami": 6096
+          },
+          "1.1.2": {
+            "yosh.y6_15": 206,
+            "yosh.y16_30": 4097,
+            "yosh.y31_50": 1291,
+            "yosh.y51_59": 190,
+            "yosh.y60": 1073,
+            "yosh.jami": 6857,
+            "toifa.oquvchi.maktab": 1619,
+            "toifa.oquvchi.litsey": 1063,
+            "toifa.talaba.bakalavr": 2543,
+            "toifa.talaba.magistr": 46,
+            "toifa.ilmiy.tadqiqotchi": 17,
+            "toifa.ilmiy.dotsent": 0,
+            "toifa.ilmiy.professor": 0,
+            "toifa.ilmiy.akademik": 0,
+            "toifa.davlat": 422,
+            "toifa.boshqa": 1147,
+            "jami": 6857
+          },
+          "1.2": {
+            "yosh.y6_15": 323,
+            "yosh.y16_30": 7275,
+            "yosh.y31_50": 2114,
+            "yosh.y51_59": 297,
+            "yosh.y60": 2032,
+            "yosh.jami": 12041,
+            "toifa.oquvchi.maktab": 3110,
+            "toifa.oquvchi.litsey": 1575,
+            "toifa.talaba.bakalavr": 4717,
+            "toifa.talaba.magistr": 92,
+            "toifa.ilmiy.tadqiqotchi": 37,
+            "toifa.ilmiy.dotsent": 2,
+            "toifa.ilmiy.professor": 3,
+            "toifa.ilmiy.akademik": 0,
+            "toifa.davlat": 306,
+            "toifa.boshqa": 2199,
+            "jami": 12041
+          },
+          "1.3": {
+            "yosh.jami": 0,
+            "jami": 0
+          },
+          "1.4": {
+            "yosh.y6_15": 43,
+            "yosh.y16_30": 485,
+            "yosh.y31_50": 292,
+            "yosh.y51_59": 73,
+            "yosh.y60": 19,
+            "yosh.jami": 912,
+            "toifa.oquvchi.maktab": 38,
+            "toifa.oquvchi.litsey": 408,
+            "toifa.talaba.bakalavr": 0,
+            "toifa.talaba.magistr": 0,
+            "toifa.ilmiy.tadqiqotchi": 0,
+            "toifa.ilmiy.dotsent": 0,
+            "toifa.ilmiy.professor": 0,
+            "toifa.ilmiy.akademik": 0,
+            "toifa.davlat": 429,
+            "toifa.boshqa": 37,
+            "jami": 912
+          },
+          "2": {
+            "yosh.y6_15": 406,
+            "yosh.y16_30": 756,
+            "yosh.y31_50": 99,
+            "yosh.y51_59": 22,
+            "yosh.y60": 7,
+            "yosh.jami": 1290,
+            "toifa.oquvchi.maktab": 307,
+            "toifa.oquvchi.litsey": 278,
+            "toifa.talaba.bakalavr": 472,
+            "toifa.talaba.magistr": 15,
+            "toifa.ilmiy.tadqiqotchi": 10,
+            "toifa.ilmiy.dotsent": 2,
+            "toifa.ilmiy.professor": 3,
+            "toifa.ilmiy.akademik": 0,
+            "toifa.davlat": 49,
+            "toifa.boshqa": 154,
+            "jami": 1290
+          },
+          "2.1": {
+            "yosh.y6_15": 406,
+            "yosh.y16_30": 756,
+            "yosh.y31_50": 99,
+            "yosh.y51_59": 22,
+            "yosh.y60": 7,
+            "yosh.jami": 1290,
+            "toifa.oquvchi.maktab": 307,
+            "toifa.oquvchi.litsey": 278,
+            "toifa.talaba.bakalavr": 472,
+            "toifa.talaba.magistr": 15,
+            "toifa.ilmiy.tadqiqotchi": 10,
+            "toifa.ilmiy.dotsent": 2,
+            "toifa.ilmiy.professor": 3,
+            "toifa.ilmiy.akademik": 0,
+            "toifa.davlat": 49,
+            "toifa.boshqa": 154,
+            "jami": 1290
+          },
+          "2.3": {
+            "yosh.jami": 0,
+            "jami": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "J3",
+      "title": "Axborot-kutubxona xizmati ko'rsatish",
+      "kind": "matrix",
+      "periodicity": "quarter",
+      "unit": "soni",
+      "columns": [
+        {
+          "key": "anana",
+          "label": "An'anaviy tarzda"
+        },
+        {
+          "key": "kochma",
+          "label": "Ko'chma kutubxonalar orqali"
+        },
+        {
+          "key": "masofa",
+          "label": "Masofadan"
+        },
+        {
+          "key": "jami",
+          "label": "Jami",
+          "computed": "anana + kochma + masofa"
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Foydalanuvchilar tashrifi",
+          "measure": "flow"
+        },
+        {
+          "code": "2",
+          "label": "Foydalanuvchilarga berilgan resurslar",
+          "children": [
+            {
+              "code": "2.1",
+              "label": "kitoblar"
+            },
+            {
+              "code": "2.2",
+              "label": "jurnallar"
+            },
+            {
+              "code": "2.3",
+              "label": "gazetalar"
+            },
+            {
+              "code": "2.4",
+              "label": "boshqa resurslar"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "validate",
+          "measure": "flow"
+        },
+        {
+          "code": "3",
+          "label": "Ma'lumot-axborot xizmati",
+          "children": [
+            {
+              "code": "3.1",
+              "label": "yozma ma'lumot berish"
+            },
+            {
+              "code": "3.2",
+              "label": "og'zaki ma'lumot berish"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "validate",
+          "measure": "flow"
+        },
+        {
+          "code": "4",
+          "label": "Ekskursiyalar (soni)",
+          "children": [
+            {
+              "code": "4.1",
+              "label": "foydalanuvchilar soni",
+              "unit": "kishi"
+            }
+          ],
+          "childrenRelation": "none",
+          "aggregateMode": "validate",
+          "measure": "flow"
+        },
+        {
+          "code": "5",
+          "label": "Ko'rgazmalar",
+          "measure": "flow"
+        },
+        {
+          "code": "6",
+          "label": "Ma'naviy-ma'rifiy va ommaviy tadbirlar",
+          "children": [
+            {
+              "code": "6.1",
+              "label": "kitob taqdimoti"
+            },
+            {
+              "code": "6.2",
+              "label": "davra suhbati"
+            },
+            {
+              "code": "6.3",
+              "label": "viktorina, tanlovlar"
+            },
+            {
+              "code": "6.4",
+              "label": "ijodiy uchrashuvlar"
+            },
+            {
+              "code": "6.5",
+              "label": "badiiy-musiqali kecha"
+            },
+            {
+              "code": "6.6",
+              "label": "mahorat darslari"
+            },
+            {
+              "code": "6.7",
+              "label": "sayyor tadbirlar"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "validate",
+          "measure": "flow"
+        },
+        {
+          "code": "7",
+          "label": "Kutubxonalararo abonement (buyurtmalar soni)",
+          "measure": "flow"
+        },
+        {
+          "code": "8",
+          "label": "Boshqa tashkilotlar bilan hamkorlik",
+          "measure": "flow"
+        },
+        {
+          "code": "9",
+          "label": "Bibliografik faoliyat",
+          "children": [
+            {
+              "code": "9.1",
+              "label": "O'lkashunoslik bibliografiyasi",
+              "children": [
+                {
+                  "code": "9.1.1",
+                  "label": "Shaxs bibliografiyasi qo'llanmasi",
+                  "valueType": "pair",
+                  "pairLabels": [
+                    "nomda",
+                    "adabiyotlar soni"
+                  ]
+                },
+                {
+                  "code": "9.1.2",
+                  "label": "Mavzuli bibliografiya qo'llanmasi",
+                  "valueType": "pair",
+                  "pairLabels": [
+                    "nomda",
+                    "adabiyotlar soni"
+                  ]
+                },
+                {
+                  "code": "9.1.3",
+                  "label": "O'lka mashhur shaxslariga bag'ishlangan qo'llanma"
+                },
+                {
+                  "code": "9.1.4",
+                  "label": "Bibliografik obzor"
+                },
+                {
+                  "code": "9.1.5",
+                  "label": "Esdalik / yo'l ko'rsatkich",
+                  "valueType": "pair",
+                  "pairLabels": [
+                    "nomda",
+                    "adabiyotlar soni"
+                  ]
+                }
+              ],
+              "childrenRelation": "none",
+              "aggregateMode": "validate"
+            },
+            {
+              "code": "9.2",
+              "label": "Milliy bibliografiya",
+              "children": [
+                {
+                  "code": "9.2.1",
+                  "label": "An'anaviy kartotekani yuritish (o'lkashunoslik)"
+                },
+                {
+                  "code": "9.2.2",
+                  "label": "MDH davlatlari nashrlarini jamlash"
+                }
+              ],
+              "childrenRelation": "none",
+              "aggregateMode": "validate"
+            },
+            {
+              "code": "9.3",
+              "label": "Davlat bibliografiyasi",
+              "children": [
+                {
+                  "code": "9.3.1",
+                  "label": "\"O'zbekiston matbuoti solnomasi\"ga ma'lumot"
+                },
+                {
+                  "code": "9.3.2",
+                  "label": "\"Viloyat matbuoti solnomasi\"ni tuzish"
+                }
+              ],
+              "childrenRelation": "none",
+              "aggregateMode": "validate"
+            }
+          ],
+          "childrenRelation": "none",
+          "aggregateMode": "validate",
+          "measure": "flow"
+        },
+        {
+          "code": "10",
+          "label": "Hududdagi AKMlarga metodik yordam",
+          "children": [
+            {
+              "code": "10.1",
+              "label": "Ishlab chiqilgan metodik qo'llanmalar"
+            },
+            {
+              "code": "10.2",
+              "label": "Talab va me'yorlarni joriy etish bo'yicha ishlar"
+            }
+          ],
+          "childrenRelation": "subset",
+          "aggregateMode": "validate",
+          "measure": "flow"
+        }
+      ],
+      "rules": [
+        {
+          "id": "J3-R01",
+          "type": "row_compare",
+          "left": "4.1",
+          "op": ">=",
+          "right": "4",
+          "columns": "*",
+          "severity": "warning",
+          "penalty": 2,
+          "message": "Ekskursiya qatnashchilari soni ekskursiyalar sonidan kam — tekshiring"
+        },
+        {
+          "id": "J3-R02",
+          "type": "pair_compare",
+          "rows": [
+            "9.1.1",
+            "9.1.2",
+            "9.1.5"
+          ],
+          "op": "a<=b",
+          "severity": "warning",
+          "penalty": 1,
+          "message": "Qo'llanmalar soni (nomda) adabiyotlar sonidan katta bo'lishi mumkin emas"
+        },
+        {
+          "id": "J3-R03",
+          "type": "period_cumulative",
+          "description": "Yarim yillik qiymat 2-chorak qiymatidan kichik bo'lmasligi kerak (flow ko'rsatkichlar)",
+          "severity": "error",
+          "penalty": 5,
+          "message": "Yig'ma davr qiymati chorak qiymatidan kichik"
+        },
+        {
+          "id": "J3-R04",
+          "type": "cross_table",
+          "left": "J3:1/jami",
+          "op": ">=",
+          "right": "J2:2/jami",
+          "severity": "warning",
+          "penalty": 2,
+          "message": "Tashriflar soni yangi a'zolar sonidan kam — mantiqan shubhali"
+        }
+      ],
+      "sample": {
+        "org": "nodirabegim",
+        "period": "2026-H1",
+        "values": {
+          "1": {
+            "anana": 67868,
+            "kochma": 112,
+            "masofa": 2880,
+            "jami": 70860
+          },
+          "2": {
+            "anana": 260610,
+            "kochma": 157,
+            "masofa": 6070,
+            "jami": 266837
+          },
+          "2.1": {
+            "anana": 191651,
+            "kochma": 157,
+            "masofa": 1701,
+            "jami": 193509
+          },
+          "2.2": {
+            "anana": 38022,
+            "masofa": 741,
+            "jami": 38763
+          },
+          "2.3": {
+            "anana": 30937,
+            "masofa": 830,
+            "jami": 31767
+          },
+          "2.4": {
+            "masofa": 2798,
+            "jami": 2798
+          },
+          "3": {
+            "anana": 38,
+            "kochma": 0,
+            "masofa": 0,
+            "jami": 38
+          },
+          "3.1": {
+            "anana": 19,
+            "jami": 19
+          },
+          "3.2": {
+            "anana": 19,
+            "jami": 19
+          },
+          "4": {
+            "anana": 68,
+            "jami": 68
+          },
+          "4.1": {
+            "anana": 1903,
+            "masofa": "NA",
+            "jami": 1903
+          },
+          "5": {
+            "anana": 62,
+            "jami": 62
+          },
+          "6": {
+            "anana": 101,
+            "kochma": 2,
+            "masofa": 0,
+            "jami": 103
+          },
+          "6.1": {
+            "anana": 6,
+            "jami": 6
+          },
+          "6.2": {
+            "anana": 43,
+            "jami": 43
+          },
+          "6.3": {
+            "anana": 11,
+            "jami": 11
+          },
+          "6.4": {
+            "anana": 10,
+            "jami": 10
+          },
+          "6.5": {
+            "anana": 16,
+            "kochma": 2,
+            "jami": 18
+          },
+          "6.6": {
+            "anana": 6,
+            "jami": 6
+          },
+          "6.7": {
+            "anana": 9,
+            "jami": 9
+          },
+          "7": {
+            "jami": 0
+          },
+          "8": {
+            "anana": 28,
+            "jami": 28
+          },
+          "9.1.1": {
+            "anana": {
+              "a": 7,
+              "b": 64
+            },
+            "jami": {
+              "a": 7,
+              "b": 64
+            }
+          },
+          "9.1.2": {
+            "anana": {
+              "a": 9,
+              "b": 160
+            },
+            "jami": {
+              "a": 9,
+              "b": 160
+            }
+          },
+          "9.1.3": {
+            "anana": 2,
+            "jami": 2
+          },
+          "9.1.4": {
+            "anana": 62,
+            "masofa": 1,
+            "jami": 63
+          },
+          "9.1.5": {
+            "anana": {
+              "a": 1,
+              "b": 1
+            },
+            "jami": {
+              "a": 1,
+              "b": 1
+            }
+          },
+          "9.3.1": {
+            "anana": 3,
+            "jami": 3
+          },
+          "9.3.2": {
+            "anana": 1,
+            "jami": 1
+          },
+          "10": {
+            "anana": 175,
+            "kochma": 10,
+            "masofa": 42,
+            "jami": 227
+          },
+          "10.1": {
+            "anana": 2,
+            "jami": 2
+          },
+          "10.2": {
+            "anana": 3,
+            "jami": 3
+          }
+        }
+      },
+      "sampleQuarter": {
+        "org": "nodirabegim",
+        "period": "2026-Q2",
+        "values": {
+          "1": {
+            "anana": 39761,
+            "masofa": 1778,
+            "jami": 41539
+          },
+          "2": {
+            "anana": 143014,
+            "kochma": 0,
+            "masofa": 2142,
+            "jami": 145156
+          },
+          "2.1": {
+            "anana": 95671,
+            "masofa": 598,
+            "jami": 96269
+          },
+          "2.2": {
+            "anana": 25671,
+            "masofa": 283,
+            "jami": 25954
+          },
+          "2.3": {
+            "anana": 21672,
+            "masofa": 297,
+            "jami": 21969
+          },
+          "2.4": {
+            "masofa": 964,
+            "jami": 964
+          },
+          "3": {
+            "anana": 18,
+            "kochma": 0,
+            "masofa": 0,
+            "jami": 18
+          },
+          "3.1": {
+            "anana": 2,
+            "jami": 2
+          },
+          "3.2": {
+            "anana": 16,
+            "jami": 16
+          },
+          "4": {
+            "anana": 20,
+            "jami": 20
+          },
+          "4.1": {
+            "anana": 655,
+            "masofa": "NA",
+            "jami": 655
+          },
+          "5": {
+            "anana": 25,
+            "jami": 25
+          },
+          "6": {
+            "anana": 56,
+            "kochma": 0,
+            "masofa": 0,
+            "jami": 56
+          },
+          "6.1": {
+            "anana": 4,
+            "jami": 4
+          },
+          "6.2": {
+            "anana": 20,
+            "jami": 20
+          },
+          "6.3": {
+            "anana": 5,
+            "jami": 5
+          },
+          "6.4": {
+            "anana": 9,
+            "jami": 9
+          },
+          "6.5": {
+            "anana": 9,
+            "jami": 9
+          },
+          "6.6": {
+            "anana": 2,
+            "jami": 2
+          },
+          "6.7": {
+            "anana": 7,
+            "jami": 7
+          },
+          "7": {
+            "jami": 0
+          },
+          "8": {
+            "anana": 13,
+            "jami": 13
+          },
+          "9.1.1": {
+            "anana": {
+              "a": 3,
+              "b": 19
+            },
+            "jami": {
+              "a": 3,
+              "b": 39
+            }
+          },
+          "9.1.2": {
+            "anana": {
+              "a": 5,
+              "b": 70
+            },
+            "jami": {
+              "a": 5,
+              "b": 70
+            }
+          },
+          "9.1.3": {
+            "anana": 1,
+            "jami": 1
+          },
+          "9.1.4": {
+            "anana": 25,
+            "masofa": 2,
+            "jami": 27
+          },
+          "9.1.5": {
+            "jami": {
+              "a": 1,
+              "b": 1
+            }
+          },
+          "9.2.1": {
+            "jami": 0
+          },
+          "9.2.2": {
+            "jami": 0
+          },
+          "9.3.1": {
+            "anana": 1,
+            "jami": 1
+          },
+          "9.3.2": {
+            "jami": 0
+          },
+          "10": {
+            "anana": 88,
+            "kochma": 8,
+            "masofa": 14,
+            "jami": 110
+          },
+          "10.1": {
+            "anana": 1,
+            "jami": 1
+          },
+          "10.2": {
+            "jami": 0
+          }
+        }
+      }
+    },
+    {
+      "code": "J4",
+      "title": "Resurslarni raqamlashtirish",
+      "kind": "matrix",
+      "periodicity": "quarter",
+      "unit": "soni",
+      "columns": [
+        {
+          "key": "kitob",
+          "label": "Kitob"
+        },
+        {
+          "key": "gazeta",
+          "label": "Gazeta"
+        },
+        {
+          "key": "jurnal",
+          "label": "Jurnal"
+        },
+        {
+          "key": "boshqa",
+          "label": "Boshqalar (avtoreferat, xarita va b.)"
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Elektron versiyaga aylantirish",
+          "children": [
+            {
+              "code": "1.1",
+              "label": "son",
+              "unit": "dona"
+            },
+            {
+              "code": "1.2",
+              "label": "sahifa",
+              "unit": "sahifa"
+            }
+          ],
+          "childrenRelation": "none",
+          "aggregateMode": "validate"
+        },
+        {
+          "code": "2",
+          "label": "Audio versiya"
+        },
+        {
+          "code": "3",
+          "label": "Video versiya"
+        },
+        {
+          "code": "4",
+          "label": "QR-kodlar",
+          "children": [
+            {
+              "code": "4.1",
+              "label": "tablolarga joylashtirish"
+            }
+          ],
+          "childrenRelation": "subset",
+          "aggregateMode": "validate"
+        },
+        {
+          "code": "5",
+          "label": "Kutubxona dasturiy ta'minotida olib borilgan ishlar",
+          "children": [
+            {
+              "code": "5.1",
+              "label": "Bibliografik yozuv yaratish",
+              "children": [
+                {
+                  "code": "5.1.1",
+                  "label": "UZNEL"
+                },
+                {
+                  "code": "5.1.2",
+                  "label": "UNICAT",
+                  "children": [
+                    {
+                      "code": "5.1.2.1",
+                      "label": "asosiy baza"
+                    },
+                    {
+                      "code": "5.1.2.2",
+                      "label": "vaqtinchalik baza"
+                    },
+                    {
+                      "code": "5.1.2.3",
+                      "label": "nusxa qo'shish"
+                    }
+                  ],
+                  "childrenRelation": "sum",
+                  "aggregateMode": "auto"
+                }
+              ],
+              "childrenRelation": "sum",
+              "aggregateMode": "auto"
+            },
+            {
+              "code": "5.2",
+              "label": "Bibliografik yozuvlarni tahrirlash"
+            },
+            {
+              "code": "5.3",
+              "label": "Resurslarni tasniflash"
+            },
+            {
+              "code": "5.4",
+              "label": "Resurslarga texnik ishlov berish"
+            },
+            {
+              "code": "5.5",
+              "label": "To'liq matn ulash"
+            },
+            {
+              "code": "5.6",
+              "label": "Davriy nashrlardagi maqolalarni tavsiflash"
+            }
+          ],
+          "childrenRelation": "none",
+          "aggregateMode": "validate"
+        }
+      ],
+      "rules": [
+        {
+          "id": "J4-R01",
+          "type": "row_compare",
+          "left": "1.2",
+          "op": ">=",
+          "right": "1.1",
+          "columns": "*",
+          "severity": "error",
+          "penalty": 3,
+          "message": "Raqamlashtirilgan sahifalar soni nashrlar sonidan kam bo'lishi mumkin emas"
+        },
+        {
+          "id": "J4-R02",
+          "type": "cross_table",
+          "left": "J4:1.1/kitob",
+          "op": "<=",
+          "right": "J1:1/kitob.nusxada",
+          "severity": "warning",
+          "penalty": 2,
+          "message": "Raqamlashtirilgan kitoblar fonddagi kitoblardan ko'p"
+        }
+      ],
+      "sample": {
+        "org": "nodirabegim",
+        "period": "2026-H1",
+        "values": {
+          "1.1": {
+            "kitob": 1350,
+            "gazeta": 197,
+            "jurnal": 27
+          },
+          "1.2": {
+            "kitob": 428034,
+            "gazeta": 1281,
+            "jurnal": 798
+          },
+          "2": {
+            "kitob": 7
+          },
+          "3": {
+            "kitob": 55
+          },
+          "4": {
+            "kitob": 78
+          },
+          "4.1": {
+            "kitob": 23
+          },
+          "5.1.1": {
+            "kitob": 5168
+          },
+          "5.2": {
+            "kitob": 3471
+          },
+          "5.3": {
+            "kitob": 482
+          },
+          "5.4": {
+            "kitob": 482
+          },
+          "5.5": {
+            "kitob": 1350
+          },
+          "5.6": {
+            "kitob": 3442
+          }
+        }
+      }
+    },
+    {
+      "code": "J5",
+      "title": "Ijtimoiy tarmoqlardagi faollik",
+      "kind": "matrix",
+      "periodicity": "quarter",
+      "unit": "soni",
+      "columns": [
+        {
+          "key": "link",
+          "label": "Havola (rasmiy)",
+          "valueType": "url"
+        },
+        {
+          "key": "posts",
+          "label": "Sohaga oid postlar soni",
+          "measure": "flow"
+        },
+        {
+          "key": "subs",
+          "label": "Obunachilar soni",
+          "measure": "stock"
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Veb sahifa"
+        },
+        {
+          "code": "2",
+          "label": "Ijtimoiy tarmoqlar",
+          "children": [
+            {
+              "code": "2.1",
+              "label": "Facebook"
+            },
+            {
+              "code": "2.2",
+              "label": "Instagram"
+            },
+            {
+              "code": "2.3",
+              "label": "X (Twitter)"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "auto"
+        },
+        {
+          "code": "3",
+          "label": "Messenjerlar",
+          "children": [
+            {
+              "code": "3.1.1",
+              "label": "Telegram kanal"
+            },
+            {
+              "code": "3.1.2",
+              "label": "Telegram guruh"
+            },
+            {
+              "code": "3.2",
+              "label": "WhatsApp"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "auto"
+        },
+        {
+          "code": "4",
+          "label": "YouTube"
+        },
+        {
+          "code": "5",
+          "label": "Boshqalar",
+          "allowDynamicRows": true
+        }
+      ],
+      "rules": [
+        {
+          "id": "J5-R01",
+          "type": "format",
+          "columns": [
+            "link"
+          ],
+          "format": "url",
+          "severity": "warning",
+          "penalty": 1,
+          "message": "Havola noto'g'ri formatda (https://... bo'lishi kerak)"
+        },
+        {
+          "id": "J5-R02",
+          "type": "conditional_required",
+          "if": "posts > 0 || subs > 0",
+          "then": "link",
+          "severity": "error",
+          "penalty": 2,
+          "message": "Post/obunachi ko'rsatilgan, lekin havola kiritilmagan"
+        },
+        {
+          "id": "J5-R03",
+          "type": "period_change",
+          "cell": "J5:*/subs",
+          "maxChange": 0.5,
+          "severity": "warning",
+          "penalty": 1,
+          "message": "Obunachilar soni oldingi davrga nisbatan 50% dan ortiq o'zgargan"
+        },
+        {
+          "id": "J5-R04",
+          "type": "period_unchanged",
+          "cell": "J5:*/subs",
+          "severity": "info",
+          "penalty": 0,
+          "message": "Obunachilar soni oldingi davr bilan aynan bir xil — yangilanmagan bo'lishi mumkin"
+        }
+      ],
+      "sample": {
+        "org": "nodirabegim",
+        "period": "2026-H1",
+        "values": {
+          "1": {
+            "link": "Namangan.natlib.uz",
+            "posts": 270,
+            "subs": 2875
+          },
+          "2.1": {
+            "link": "Facebook.com/namangan.vakm",
+            "posts": 226,
+            "subs": 3295
+          },
+          "2.2": {
+            "link": "Instagram.com/nodirabegim_akm",
+            "posts": 226,
+            "subs": 1135
+          },
+          "3.1.1": {
+            "link": "t.me/namanganakm",
+            "posts": 545,
+            "subs": 7550
+          },
+          "4": {
+            "link": "https://www.youtube.com/@Nod1rabegimAKM",
+            "posts": 40,
+            "subs": 45
+          }
+        }
+      }
+    },
+    {
+      "code": "J6",
+      "title": "Kadrlar",
+      "kind": "matrix",
+      "periodicity": "half_year",
+      "unit": "kishi / stavka",
+      "columns": [
+        {
+          "key": "shtat",
+          "label": "Tasdiqlangan shtat birligi",
+          "unit": "stavka",
+          "decimals": 2
+        },
+        {
+          "key": "amaldagi",
+          "label": "Amaldagi xodimlar",
+          "children": [
+            {
+              "key": "kishi",
+              "label": "kishi",
+              "unit": "kishi"
+            },
+            {
+              "key": "stavka",
+              "label": "stavka",
+              "unit": "stavka",
+              "decimals": 2
+            }
+          ],
+          "note": "TAKLIF: Excelda bitta ustun bo'lib, kishi va stavka aralashib ketgan — ikkiga ajratildi"
+        },
+        {
+          "key": "vakant",
+          "label": "Vakant (shtat birligida)",
+          "unit": "stavka",
+          "decimals": 2
+        },
+        {
+          "key": "jins",
+          "label": "Jinsi",
+          "children": [
+            {
+              "key": "erkak",
+              "label": "Erkak"
+            },
+            {
+              "key": "ayol",
+              "label": "Ayol"
+            },
+            {
+              "key": "jami",
+              "label": "Jami",
+              "computed": "erkak + ayol"
+            }
+          ]
+        },
+        {
+          "key": "malumot",
+          "label": "Mutaxassisligi va ma'lumoti",
+          "children": [
+            {
+              "key": "ak",
+              "label": "Axborot-kutubxona",
+              "children": [
+                {
+                  "key": "oliy",
+                  "label": "Oliy"
+                },
+                {
+                  "key": "ortamaxsus",
+                  "label": "O'rta-maxsus"
+                }
+              ]
+            },
+            {
+              "key": "boshqa",
+              "label": "Boshqa soha",
+              "children": [
+                {
+                  "key": "oliy",
+                  "label": "Oliy"
+                },
+                {
+                  "key": "ortamaxsus",
+                  "label": "O'rta-maxsus"
+                },
+                {
+                  "key": "orta",
+                  "label": "O'rta"
+                }
+              ]
+            },
+            {
+              "key": "jami",
+              "label": "Jami",
+              "computed": "ak.oliy + ak.ortamaxsus + boshqa.oliy + boshqa.ortamaxsus + boshqa.orta"
+            }
+          ]
+        },
+        {
+          "key": "yosh",
+          "label": "Yoshi",
+          "children": [
+            {
+              "key": "y18_30",
+              "label": "18–30"
+            },
+            {
+              "key": "y31_50",
+              "label": "31–50"
+            },
+            {
+              "key": "y51_59",
+              "label": "51–59"
+            },
+            {
+              "key": "y60",
+              "label": "60+"
+            },
+            {
+              "key": "jami",
+              "label": "Jami",
+              "computed": "y18_30 + y31_50 + y51_59 + y60"
+            }
+          ]
+        },
+        {
+          "key": "malaka",
+          "label": "Malaka oshirish",
+          "children": [
+            {
+              "key": "professional",
+              "label": "Professional malaka oshirgan"
+            },
+            {
+              "key": "seminar",
+              "label": "Ilmiy seminar/konferensiyada qatnashgan"
+            },
+            {
+              "key": "jami",
+              "label": "Jami",
+              "computed": "professional + seminar"
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Boshqaruv xodimlari",
+          "children": [
+            {
+              "code": "1.1",
+              "label": "Direktor"
+            },
+            {
+              "code": "1.2",
+              "label": "Direktor o'rinbosari"
+            },
+            {
+              "code": "1.3",
+              "label": "Bosh hisobchi"
+            },
+            {
+              "code": "1.4",
+              "label": "Yuriskonsult"
+            },
+            {
+              "code": "1.5",
+              "label": "Komplayens"
+            },
+            {
+              "code": "1.6",
+              "label": "Kadrlar bo'yicha inspektor"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "validate"
+        },
+        {
+          "code": "2",
+          "label": "Asosiy (ishlab chiqarish) xodimlari",
+          "children": [
+            {
+              "code": "2.1",
+              "label": "Xizmat rahbari"
+            },
+            {
+              "code": "2.2",
+              "label": "Sektor mudiri"
+            },
+            {
+              "code": "2.3",
+              "label": "Bosh mutaxassis"
+            },
+            {
+              "code": "2.4",
+              "label": "Yetakchi mutaxassis"
+            },
+            {
+              "code": "2.5",
+              "label": "Mutaxassis"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "validate"
+        },
+        {
+          "code": "3",
+          "label": "Texnik va xizmat ko'rsatish xodimlari"
+        },
+        {
+          "code": "T",
+          "label": "Jami",
+          "computed": "1 + 2 + 3"
+        }
+      ],
+      "rules": [
+        {
+          "id": "J6-R01",
+          "type": "col_equals",
+          "left": "jins.jami",
+          "right": "amaldagi.kishi",
+          "rows": "*",
+          "severity": "error",
+          "penalty": 5,
+          "message": "Jinsi bo'yicha jami amaldagi xodimlar soniga (kishi) teng emas"
+        },
+        {
+          "id": "J6-R02",
+          "type": "col_equals",
+          "left": "malumot.jami",
+          "right": "amaldagi.kishi",
+          "rows": "*",
+          "severity": "error",
+          "penalty": 5,
+          "message": "Ma'lumoti bo'yicha jami amaldagi xodimlar soniga teng emas"
+        },
+        {
+          "id": "J6-R03",
+          "type": "col_equals",
+          "left": "yosh.jami",
+          "right": "amaldagi.kishi",
+          "rows": "*",
+          "severity": "error",
+          "penalty": 5,
+          "message": "Yoshi bo'yicha jami amaldagi xodimlar soniga teng emas"
+        },
+        {
+          "id": "J6-R04",
+          "type": "col_sum",
+          "target": "shtat",
+          "of": [
+            "amaldagi.stavka",
+            "vakant"
+          ],
+          "rows": "*",
+          "severity": "error",
+          "penalty": 3,
+          "message": "Shtat birligi ≠ band stavkalar + vakant"
+        },
+        {
+          "id": "J6-R05",
+          "type": "col_compare",
+          "left": "malaka.jami",
+          "op": "<=",
+          "right": "amaldagi.kishi",
+          "rows": "*",
+          "severity": "warning",
+          "penalty": 1,
+          "message": "Malaka oshirganlar soni xodimlar sonidan ko'p"
+        },
+        {
+          "id": "J6-R06",
+          "type": "value_type",
+          "columns": [
+            "jins.*",
+            "malumot.*",
+            "yosh.*",
+            "malaka.*",
+            "amaldagi.kishi"
+          ],
+          "integer": true,
+          "severity": "error",
+          "penalty": 2,
+          "message": "Kishilar soni butun son bo'lishi kerak (0,5 kishi bo'lmaydi — stavkani alohida ustunga yozing)"
+        }
+      ],
+      "sample": {
+        "org": "nodirabegim",
+        "period": "2026-H1",
+        "values": {
+          "1": {
+            "shtat": 6,
+            "amaldagi.kishi": 6,
+            "vakant": 0.5,
+            "jins.erkak": 0.5,
+            "jins.ayol": 5,
+            "jins.jami": 5.5,
+            "malumot.ak.oliy": 1,
+            "malumot.ak.ortamaxsus": 0,
+            "malumot.boshqa.oliy": 3.5,
+            "malumot.boshqa.ortamaxsus": 1,
+            "malumot.boshqa.orta": 0,
+            "malumot.jami": 5.5,
+            "yosh.y18_30": 0,
+            "yosh.y31_50": 1.5,
+            "yosh.y51_59": 3,
+            "yosh.y60": 1,
+            "yosh.jami": 5.5,
+            "malaka.professional": 0,
+            "malaka.seminar": 0
+          },
+          "1.1": {
+            "shtat": 1,
+            "amaldagi.kishi": 1,
+            "jins.ayol": 1,
+            "jins.jami": 1,
+            "malumot.boshqa.oliy": 1,
+            "malumot.jami": 1,
+            "yosh.y51_59": 1,
+            "yosh.jami": 1
+          },
+          "1.2": {
+            "shtat": 2,
+            "amaldagi.kishi": 2,
+            "jins.ayol": 2,
+            "jins.jami": 2,
+            "malumot.ak.oliy": 1,
+            "malumot.boshqa.oliy": 1,
+            "malumot.jami": 2,
+            "yosh.y31_50": 1,
+            "yosh.y60": 1,
+            "yosh.jami": 2
+          },
+          "1.3": {
+            "shtat": 1,
+            "amaldagi.kishi": 1,
+            "jins.ayol": 1,
+            "jins.jami": 1,
+            "malumot.boshqa.oliy": 1,
+            "malumot.jami": 1,
+            "yosh.y51_59": 1,
+            "yosh.jami": 1
+          },
+          "1.4": {
+            "shtat": 1,
+            "amaldagi.kishi": 1,
+            "vakant": 0.5,
+            "jins.erkak": 0.5,
+            "jins.jami": 0.5,
+            "malumot.boshqa.oliy": 0.5,
+            "malumot.jami": 0.5,
+            "yosh.y31_50": 0.5,
+            "yosh.jami": 0.5
+          },
+          "1.5": {
+            "jins.jami": 0
+          },
+          "1.6": {
+            "shtat": 1,
+            "amaldagi.kishi": 1,
+            "jins.ayol": 1,
+            "jins.jami": 1,
+            "malumot.boshqa.ortamaxsus": 1,
+            "malumot.jami": 1,
+            "yosh.y51_59": 1,
+            "yosh.jami": 1
+          },
+          "2": {
+            "shtat": 40,
+            "amaldagi.kishi": 38,
+            "vakant": 2,
+            "jins.erkak": 5,
+            "jins.ayol": 33,
+            "jins.jami": 38,
+            "malumot.ak.oliy": 8,
+            "malumot.ak.ortamaxsus": 21,
+            "malumot.boshqa.oliy": 6,
+            "malumot.boshqa.ortamaxsus": 3,
+            "malumot.boshqa.orta": 0,
+            "malumot.jami": 38,
+            "yosh.y18_30": 7,
+            "yosh.y31_50": 21,
+            "yosh.y51_59": 6,
+            "yosh.y60": 4,
+            "yosh.jami": 38,
+            "malaka.professional": 0,
+            "malaka.seminar": 0
+          },
+          "2.1": {
+            "shtat": 7,
+            "amaldagi.kishi": 7,
+            "jins.erkak": 2,
+            "jins.ayol": 5,
+            "jins.jami": 7,
+            "malumot.ak.oliy": 2,
+            "malumot.ak.ortamaxsus": 2,
+            "malumot.boshqa.oliy": 2,
+            "malumot.boshqa.ortamaxsus": 1,
+            "malumot.jami": 7,
+            "yosh.y18_30": 2,
+            "yosh.y31_50": 4,
+            "yosh.y60": 1,
+            "yosh.jami": 7
+          },
+          "2.2": {
+            "shtat": 7,
+            "amaldagi.kishi": 7,
+            "jins.ayol": 7,
+            "jins.jami": 7,
+            "malumot.ak.oliy": 1,
+            "malumot.ak.ortamaxsus": 5,
+            "malumot.boshqa.oliy": 1,
+            "malumot.jami": 7,
+            "yosh.y18_30": 1,
+            "yosh.y31_50": 5,
+            "yosh.y51_59": 1,
+            "yosh.jami": 7
+          },
+          "2.3": {
+            "shtat": 7,
+            "amaldagi.kishi": 7,
+            "jins.erkak": 1,
+            "jins.ayol": 6,
+            "jins.jami": 7,
+            "malumot.ak.oliy": 1,
+            "malumot.ak.ortamaxsus": 4,
+            "malumot.boshqa.oliy": 1,
+            "malumot.boshqa.ortamaxsus": 1,
+            "malumot.jami": 7,
+            "yosh.y31_50": 2,
+            "yosh.y51_59": 2,
+            "yosh.y60": 3,
+            "yosh.jami": 7
+          },
+          "2.4": {
+            "shtat": 4,
+            "amaldagi.kishi": 4,
+            "jins.erkak": 1,
+            "jins.ayol": 3,
+            "jins.jami": 4,
+            "malumot.ak.ortamaxsus": 2,
+            "malumot.boshqa.oliy": 2,
+            "malumot.jami": 4,
+            "yosh.y18_30": 1,
+            "yosh.y31_50": 2,
+            "yosh.y51_59": 1,
+            "yosh.jami": 4
+          },
+          "2.5": {
+            "shtat": 15,
+            "amaldagi.kishi": 13,
+            "vakant": 2,
+            "jins.erkak": 1,
+            "jins.ayol": 12,
+            "jins.jami": 13,
+            "malumot.ak.oliy": 4,
+            "malumot.ak.ortamaxsus": 8,
+            "malumot.boshqa.ortamaxsus": 1,
+            "malumot.jami": 13,
+            "yosh.y18_30": 3,
+            "yosh.y31_50": 8,
+            "yosh.y51_59": 2,
+            "yosh.jami": 13
+          },
+          "3": {
+            "shtat": 17,
+            "amaldagi.kishi": 16,
+            "vakant": 1,
+            "jins.erkak": 9,
+            "jins.ayol": 7,
+            "jins.jami": 16,
+            "malumot.ak.oliy": 0,
+            "malumot.ak.ortamaxsus": 0,
+            "malumot.boshqa.oliy": 1,
+            "malumot.boshqa.ortamaxsus": 7,
+            "malumot.boshqa.orta": 8,
+            "malumot.jami": 16,
+            "yosh.y18_30": 1,
+            "yosh.y31_50": 4,
+            "yosh.y51_59": 4,
+            "yosh.y60": 7,
+            "yosh.jami": 16
+          },
+          "T": {
+            "shtat": 63,
+            "amaldagi.kishi": 60,
+            "vakant": 3.5,
+            "jins.erkak": 14.5,
+            "jins.ayol": 45,
+            "jins.jami": 59.5,
+            "malumot.ak.oliy": 9,
+            "malumot.ak.ortamaxsus": 21,
+            "malumot.boshqa.oliy": 10.5,
+            "malumot.boshqa.ortamaxsus": 11,
+            "malumot.boshqa.orta": 8,
+            "malumot.jami": 59.5,
+            "yosh.y18_30": 8,
+            "yosh.y31_50": 26.5,
+            "yosh.y51_59": 13,
+            "yosh.y60": 12,
+            "yosh.jami": 59.5,
+            "malaka.professional": 0,
+            "malaka.seminar": 0
+          }
+        },
+        "sampleNote": "Excelda 'amaldagi' ustuniga kishi soni, jins/ma'lumot/yosh ustunlariga stavka yozilgan (5,5 kishi) — J6-R01 va J6-R06 aynan shuni ushlaydi"
+      }
+    },
+    {
+      "code": "J7",
+      "title": "Moddiy-texnik baza",
+      "kind": "matrix",
+      "periodicity": "quarter",
+      "unit": "dona",
+      "columns": [
+        {
+          "key": "texnika",
+          "label": "Texnik uskunalar",
+          "children": [
+            {
+              "key": "kompyuter",
+              "label": "Kompyuter (laptop va monobloklar ham kiradi)",
+              "measure": "stock"
+            },
+            {
+              "key": "printer",
+              "label": "Printer",
+              "measure": "stock"
+            },
+            {
+              "key": "skaner",
+              "label": "Skaner",
+              "measure": "stock"
+            },
+            {
+              "key": "maxsus",
+              "label": "Imkoniyati cheklanganlar uchun maxsus texnikalar",
+              "measure": "stock"
+            },
+            {
+              "key": "boshqa",
+              "label": "Boshqalar (fotoaparat, kamera va b.)",
+              "measure": "stock"
+            }
+          ]
+        },
+        {
+          "key": "mebel",
+          "label": "Mebel jihozlari",
+          "children": [
+            {
+              "key": "stol",
+              "label": "Stol",
+              "measure": "stock"
+            },
+            {
+              "key": "stul",
+              "label": "Stul",
+              "measure": "stock"
+            },
+            {
+              "key": "shkaf",
+              "label": "Shkaf",
+              "measure": "stock"
+            },
+            {
+              "key": "stelaj",
+              "label": "Stelaj",
+              "measure": "stock"
+            },
+            {
+              "key": "boshqa",
+              "label": "Boshqalar",
+              "measure": "stock"
+            }
+          ]
+        },
+        {
+          "key": "internet",
+          "label": "Internet tarmog'i",
+          "note": "Faqat «1.1 Axborot-kutubxona markazi» qatorida: tegishli ustunga «+» belgisi qo'yiladi",
+          "children": [
+            {
+              "key": "mavjud",
+              "label": "mavjud",
+              "valueType": "enum",
+              "options": [
+                "+"
+              ]
+            },
+            {
+              "key": "mavjud_emas",
+              "label": "mavjud emas",
+              "valueType": "enum",
+              "options": [
+                "+"
+              ]
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "code": "1",
+          "label": "Balansda saqlovchi (jami)",
+          "children": [
+            {
+              "code": "1.1",
+              "label": "Axborot-kutubxona markazi"
+            },
+            {
+              "code": "1.2",
+              "label": "Boshqa tashkilotlar"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "auto"
+        },
+        {
+          "code": "2",
+          "label": "Xodimlar uchun"
+        },
+        {
+          "code": "3",
+          "label": "Foydalanuvchilar uchun"
+        },
+        {
+          "code": "4",
+          "label": "Holati",
+          "note": "Moddiy-texnik bazaning qanchasi yaroqli / yaroqsiz bo'lsa, o'sha soni ko'rsatiladi",
+          "children": [
+            {
+              "code": "4.1",
+              "label": "yaroqli"
+            },
+            {
+              "code": "4.2",
+              "label": "yaroqsiz"
+            }
+          ],
+          "childrenRelation": "sum",
+          "aggregateMode": "auto",
+          "mustEqualRow": "1"
+        }
+      ],
+      "disabledCells": [
+        "1.2/internet.mavjud",
+        "1.2/internet.mavjud_emas",
+        "2/internet.mavjud",
+        "2/internet.mavjud_emas",
+        "3/internet.mavjud",
+        "3/internet.mavjud_emas",
+        "4.1/internet.mavjud",
+        "4.1/internet.mavjud_emas",
+        "4.2/internet.mavjud",
+        "4.2/internet.mavjud_emas"
+      ],
+      "rules": [
+        {
+          "id": "J7-R01",
+          "type": "row_sum",
+          "target": "1",
+          "of": [
+            "2",
+            "3"
+          ],
+          "columns": [
+            "texnika.*",
+            "mebel.*"
+          ],
+          "severity": "warning",
+          "penalty": 2,
+          "message": "Xodimlar va foydalanuvchilar uchun jihozlar yig'indisi balansdagi jamiga teng emas"
+        },
+        {
+          "id": "J7-R02",
+          "type": "value_type",
+          "columns": [
+            "texnika.*",
+            "mebel.*"
+          ],
+          "integer": true,
+          "severity": "error",
+          "penalty": 2,
+          "message": "Jihozlar soni butun son bo'lishi kerak"
+        }
+      ],
+      "sample": {
+        "org": "nodirabegim",
+        "period": "2026-H1",
+        "sampleNote": "Namangan namunasida 7-jadval yo'q. Tuzilma Buxoro viloyati AKMlar 2025 yil 9-oylik hisobotidagi 7-ilovadan olingan"
+      }
+    },
+    {
+      "code": "J9",
+      "title": "Kitob fondi va kitob xaridi mablag'lari",
+      "kind": "single_row",
+      "periodicity": "quarter",
+      "columns": [
+        {
+          "key": "fond",
+          "label": "Kitob fondi",
+          "children": [
+            {
+              "key": "nomda",
+              "label": "nomda"
+            },
+            {
+              "key": "nusxada",
+              "label": "nusxada"
+            },
+            {
+              "key": "kiril",
+              "label": "shundan: o'zbek kirill (nusxa)"
+            },
+            {
+              "key": "lotin",
+              "label": "shundan: o'zbek lotin (nusxa)"
+            }
+          ]
+        },
+        {
+          "key": "y2023",
+          "label": "2023-yil",
+          "children": [
+            {
+              "key": "mablag",
+              "label": "Ajratilgan mablag' (mln so'm)",
+              "unit": "mln so'm",
+              "decimals": 2
+            },
+            {
+              "key": "nomda",
+              "label": "Sotib olingan (nomda)"
+            },
+            {
+              "key": "nusxada",
+              "label": "Sotib olingan (nusxada)"
+            }
+          ],
+          "historical": true,
+          "note": "Oldingi davr hisobotlaridan avtomatik to'ldiriladi (faqat o'qish)"
+        },
+        {
+          "key": "y2024",
+          "label": "2024-yil",
+          "children": [
+            {
+              "key": "mablag",
+              "label": "Ajratilgan mablag' (mln so'm)",
+              "unit": "mln so'm",
+              "decimals": 2
+            },
+            {
+              "key": "nomda",
+              "label": "Sotib olingan (nomda)"
+            },
+            {
+              "key": "nusxada",
+              "label": "Sotib olingan (nusxada)"
+            }
+          ],
+          "historical": true,
+          "note": "Oldingi davr hisobotlaridan avtomatik to'ldiriladi (faqat o'qish)"
+        },
+        {
+          "key": "y2025",
+          "label": "2025-yil",
+          "children": [
+            {
+              "key": "mablag",
+              "label": "Ajratilgan mablag' (mln so'm)",
+              "unit": "mln so'm",
+              "decimals": 2
+            },
+            {
+              "key": "nomda",
+              "label": "Sotib olingan (nomda)"
+            },
+            {
+              "key": "nusxada",
+              "label": "Sotib olingan (nusxada)"
+            }
+          ],
+          "historical": true,
+          "note": "Oldingi davr hisobotlaridan avtomatik to'ldiriladi (faqat o'qish)"
+        },
+        {
+          "key": "y2026",
+          "label": "2026-yil (davr holatiga)",
+          "children": [
+            {
+              "key": "mablag",
+              "label": "Ajratilgan mablag' (mln so'm)",
+              "unit": "mln so'm",
+              "decimals": 2
+            },
+            {
+              "key": "nomda",
+              "label": "Sotib olingan (nomda)"
+            },
+            {
+              "key": "nusxada",
+              "label": "Sotib olingan (nusxada)"
+            }
+          ]
+        },
+        {
+          "key": "prognoz",
+          "label": "Prognoz (keyingi chorak)",
+          "children": [
+            {
+              "key": "nomda",
+              "label": "nomda"
+            },
+            {
+              "key": "nusxada",
+              "label": "nusxada"
+            },
+            {
+              "key": "mablag",
+              "label": "mablag' (mln so'm)",
+              "decimals": 2
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "code": "org",
+          "label": "Joriy tashkilot (hisobot beruvchi AKM)"
+        }
+      ],
+      "rules": [
+        {
+          "id": "J9-R01",
+          "type": "cross_table",
+          "left": "J9:org/fond.kiril",
+          "op": "==",
+          "right": "J1:3.1.2/kitob.nusxada",
+          "severity": "warning",
+          "penalty": 2,
+          "message": "Kirill yozuvidagi kitoblar Jadval-1 (3.1.2) ga mos emas"
+        },
+        {
+          "id": "J9-R02",
+          "type": "cross_table",
+          "left": "J9:org/fond.lotin",
+          "op": "==",
+          "right": "J1:3.1.1/kitob.nusxada",
+          "severity": "warning",
+          "penalty": 2,
+          "message": "Lotin yozuvidagi kitoblar Jadval-1 (3.1.1) ga mos emas"
+        },
+        {
+          "id": "J9-R03",
+          "type": "col_compare",
+          "left": "y2026.nusxada",
+          "op": ">=",
+          "right": "y2026.nomda",
+          "rows": "*",
+          "severity": "error",
+          "penalty": 2,
+          "message": "Nusxalar soni nomlar sonidan kam bo'lishi mumkin emas"
+        },
+        {
+          "id": "J9-R04",
+          "type": "conditional_required",
+          "if": "y2026.mablag > 0",
+          "then": "y2026.nomda",
+          "severity": "warning",
+          "penalty": 1,
+          "message": "Mablag' ajratilgan, lekin sotib olingan kitob ko'rsatilmagan"
+        }
+      ],
+      "sample": {
+        "org": "nodirabegim",
+        "period": "2026-H1",
+        "values": {
+          "org": {
+            "fond.nomda": 154375,
+            "fond.nusxada": 459756,
+            "fond.kiril": 70296,
+            "fond.lotin": 5759,
+            "y2023.mablag": 7.4,
+            "y2023.nomda": 96,
+            "y2023.nusxada": 269,
+            "y2024.mablag": 26.9,
+            "y2024.nomda": 153,
+            "y2024.nusxada": 622,
+            "y2025.mablag": 23.9,
+            "y2025.nomda": 98,
+            "y2025.nusxada": 422,
+            "y2026.mablag": 0,
+            "y2026.nomda": 0,
+            "y2026.nusxada": 0,
+            "prognoz.nomda": 0,
+            "prognoz.nusxada": 0,
+            "prognoz.mablag": 81.1
+          }
+        }
+      }
+    },
+    {
+      "code": "J10",
+      "title": "Davriy nashrlarga obuna",
+      "kind": "single_row",
+      "periodicity": "half_year",
+      "columns": [
+        {
+          "key": "y2023",
+          "label": "2023-yil",
+          "children": [
+            {
+              "key": "mahalliy",
+              "label": "Mahalliy",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "mdh",
+              "label": "MDH",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "xorijiy",
+              "label": "Xorijiy",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "mablag",
+              "label": "Ajratilgan mablag' (mln so'm)",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta",
+                  "decimals": 2
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal",
+                  "decimals": 2
+                },
+                {
+                  "key": "jami",
+                  "label": "jami",
+                  "decimals": 2,
+                  "computed": "gazeta + jurnal"
+                }
+              ]
+            }
+          ],
+          "historical": true
+        },
+        {
+          "key": "y2024",
+          "label": "2024-yil",
+          "children": [
+            {
+              "key": "mahalliy",
+              "label": "Mahalliy",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "mdh",
+              "label": "MDH",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "xorijiy",
+              "label": "Xorijiy",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "mablag",
+              "label": "Ajratilgan mablag' (mln so'm)",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta",
+                  "decimals": 2
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal",
+                  "decimals": 2
+                },
+                {
+                  "key": "jami",
+                  "label": "jami",
+                  "decimals": 2,
+                  "computed": "gazeta + jurnal"
+                }
+              ]
+            }
+          ],
+          "historical": true
+        },
+        {
+          "key": "y2025",
+          "label": "2025-yil",
+          "children": [
+            {
+              "key": "mahalliy",
+              "label": "Mahalliy",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "mdh",
+              "label": "MDH",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "xorijiy",
+              "label": "Xorijiy",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "mablag",
+              "label": "Ajratilgan mablag' (mln so'm)",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta",
+                  "decimals": 2
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal",
+                  "decimals": 2
+                },
+                {
+                  "key": "jami",
+                  "label": "jami",
+                  "decimals": 2,
+                  "computed": "gazeta + jurnal"
+                }
+              ]
+            }
+          ],
+          "historical": true
+        },
+        {
+          "key": "y2026",
+          "label": "2026-yil (davr holatiga)",
+          "children": [
+            {
+              "key": "mahalliy",
+              "label": "Mahalliy",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "mdh",
+              "label": "MDH",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "xorijiy",
+              "label": "Xorijiy",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "mablag",
+              "label": "Ajratilgan mablag' (mln so'm)",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta",
+                  "decimals": 2
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal",
+                  "decimals": 2
+                },
+                {
+                  "key": "jami",
+                  "label": "jami",
+                  "decimals": 2,
+                  "computed": "gazeta + jurnal"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "yP",
+          "label": "Prognoz (keyingi chorak)",
+          "children": [
+            {
+              "key": "mahalliy",
+              "label": "Mahalliy",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "mdh",
+              "label": "MDH",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "xorijiy",
+              "label": "Xorijiy",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta"
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal"
+                }
+              ]
+            },
+            {
+              "key": "mablag",
+              "label": "Ajratilgan mablag' (mln so'm)",
+              "children": [
+                {
+                  "key": "gazeta",
+                  "label": "gazeta",
+                  "decimals": 2
+                },
+                {
+                  "key": "jurnal",
+                  "label": "jurnal",
+                  "decimals": 2
+                },
+                {
+                  "key": "jami",
+                  "label": "jami",
+                  "decimals": 2,
+                  "computed": "gazeta + jurnal"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "rows": [
+        {
+          "code": "org",
+          "label": "Joriy tashkilot"
+        }
+      ],
+      "rules": [
+        {
+          "id": "J10-R01",
+          "type": "conditional_required",
+          "if": "y2026.mablag.jami > 0",
+          "then": "y2026.mahalliy.gazeta|y2026.mahalliy.jurnal",
+          "severity": "warning",
+          "penalty": 1,
+          "message": "Obuna uchun mablag' ko'rsatilgan, lekin obuna soni yo'q"
+        },
+        {
+          "id": "J10-R02",
+          "type": "format",
+          "columns": [
+            "*"
+          ],
+          "format": "no_composite",
+          "severity": "block",
+          "penalty": 0,
+          "message": "Bitta katakka '28/17' ko'rinishida ikki qiymat yozib bo'lmaydi — gazeta va jurnal alohida"
+        }
+      ],
+      "sample": {
+        "org": "nodirabegim",
+        "period": "2026-H1",
+        "values": {
+          "org": {
+            "y2023.mahalliy.gazeta": 28,
+            "y2023.mahalliy.jurnal": 17,
+            "y2023.mdh.gazeta": 1,
+            "y2023.mablag.jami": 22.5,
+            "y2024.mahalliy.gazeta": 33,
+            "y2024.mahalliy.jurnal": 18,
+            "y2024.mdh.gazeta": 1,
+            "y2024.mablag.jami": 32.3,
+            "y2025.mahalliy.gazeta": 40,
+            "y2025.mahalliy.jurnal": 38,
+            "y2025.mdh.gazeta": 2,
+            "y2025.mdh.jurnal": 0,
+            "y2025.mablag.jami": 67.4,
+            "y2026.mahalliy.gazeta": 23,
+            "y2026.mahalliy.jurnal": 18,
+            "y2026.mdh.gazeta": 2,
+            "y2026.mablag.gazeta": 28.7,
+            "y2026.mablag.jurnal": 9.8
+          }
+        },
+        "sampleNote": "2023–2025 yillar Excelda '28/17' (gazeta/jurnal) ko'rinishida bitta katakda edi — ajratib olindi"
+      }
+    },
+    {
+      "code": "IR",
+      "title": "Ish reja ijrosi (reja–fakt)",
+      "kind": "plan_fact",
+      "periodicity": "half_year",
+      "columns": [
+        {
+          "key": "name",
+          "label": "Tadbir nomi",
+          "valueType": "text"
+        },
+        {
+          "key": "unit",
+          "label": "O'lchov birligi",
+          "valueType": "enum",
+          "options": [
+            "Tadbir",
+            "Dona",
+            "Nusxa",
+            "Kishi",
+            "Foiz"
+          ]
+        },
+        {
+          "key": "plan",
+          "label": "Reja (yillik)"
+        },
+        {
+          "key": "fact",
+          "label": "Fakt (davr holatiga)"
+        },
+        {
+          "key": "pct",
+          "label": "Bajarilish, %",
+          "computed": "fact / plan * 100"
+        },
+        {
+          "key": "deadline",
+          "label": "Bajarilish muddati",
+          "valueType": "text"
+        },
+        {
+          "key": "mechanism",
+          "label": "Amalga oshirish mexanizmi",
+          "valueType": "longtext"
+        },
+        {
+          "key": "evidence",
+          "label": "Dalil (fayl/havola)",
+          "valueType": "file"
+        }
+      ],
+      "note": "Qatorlarni boshqaruvchi emas, har bir AKM yil boshida o'zi kiritadi (allowDynamicRows). Bo'limlar (I–VIII) shablonda qat'iy.",
+      "sections": [
+        "I. O‘ZBEKISTON RESPUBLIKASI QONUNLARI, OLIY MAJLIS SENATI QARORLARI, PREZIDENT FARMON, QAROR VA FARMOYISHLARI, HUKUMAT QARORLARI",
+        "II. O‘ZBEKISTON MILLIY KUTUBXONASINING BUYRUQ VA TOPSHIRIQLARI IJROSI",
+        "III. ILMIY-metodiK FAOLIYaT",
+        "IV. ASOSIY ISHLAB CHIQARISH FAOLIYATI",
+        "V. AXBOROT-KUTUBXONA SOHASINING XALQARO VA RESPUBLIKA TADBIRLARI",
+        "VI. Kadrlar faoliyati va ularning malakasini oshirish",
+        "VII. XALQARO FAOLIYAT",
+        "VIII. OAV bilan ishlash"
+      ],
+      "rules": [
+        {
+          "id": "IR-R01",
+          "type": "conditional_required",
+          "if": "fact > 0",
+          "then": "mechanism",
+          "severity": "error",
+          "penalty": 1,
+          "message": "Bajarilgan tadbir uchun amalga oshirish mexanizmi yozilmagan"
+        },
+        {
+          "id": "IR-R02",
+          "type": "conditional_required",
+          "if": "fact > 0",
+          "then": "evidence",
+          "severity": "warning",
+          "penalty": 1,
+          "message": "Ijro dalili (fayl yoki havola) biriktirilmagan"
+        },
+        {
+          "id": "IR-R03",
+          "type": "col_compare",
+          "left": "fact",
+          "op": "<=",
+          "right": "plan * 3",
+          "rows": "*",
+          "severity": "warning",
+          "penalty": 1,
+          "message": "Fakt rejadan 3 barobardan ortiq — reja yoki fakt noto'g'ri bo'lishi mumkin"
+        }
+      ],
+      "sample": {
+        "org": "nodirabegim",
+        "period": "2026-H1",
+        "sections": [
+          {
+            "title": "I. O‘ZBEKISTON RESPUBLIKASI QONUNLARI, OLIY MAJLIS SENATI QARORLARI, PREZIDENT FARMON, QAROR VA FARMOYISHLARI, HUKUMAT QARORLARI",
+            "items": [
+              {
+                "no": "1",
+                "name": "O‘RQ-280-son 13.04.2011y. “Axborot-kutubxona faoliyati to‘g‘risida”gi Qonun ijrosi",
+                "unit": "Tadbir",
+                "plan": 3,
+                "fact": 2,
+                "deadline": "2-chorak",
+                "mechanism": "Tegishli hududda axborot-kutubxona muassasalari faoliyatini muvofiqlashtiradi va ularni tashkiliy-uslubiy jihatdan ta’minlashni amalga oshirilmoqda. Namangan viloyatidagi oliy ta’limga qarashli ARMlar va boshqa tashkilot kutubxonalariga uslubiy-amaliy yordam berididi. Jumladan: 2026 yil 7 may kuni O"
+              },
+              {
+                "no": "2.",
+                "name": "O‘zbekison Respublikasi Prezidentining 11.09.2023-yildagi PF-158-son “O‘ZBEKISTON-2030” STRATEGIYASIning ijrosi",
+                "unit": "Tadbir",
+                "plan": 4400,
+                "fact": 3462,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Axborot-kutubxona markazlarida mavjud nashrlarni raqamlashtirish hamda 2030-yilda respublikada raqamlashtirilgan kitob fondini 40 millionga etkazish. Namangan viloyat xududiy AKMlarda raqamlashtirilgan kitoblar: Nodirabegim AKM – 1350 Tuman AKMlari - 2112"
+              },
+              {
+                "no": "3",
+                "name": "O‘zbekiston Respublikasi Prezidentining 2023-yil 21-dekabrda “Oilalarni mustahkamlash va xotin-qizlarning faolligini oshirish boʻyicha qoʻshimcha chora-tadbirlar toʻgʻrisida”gi PQ-401 Qarori ijrosi",
+                "unit": "Tadbir",
+                "plan": 12,
+                "fact": 4,
+                "deadline": "2026-yil davomida",
+                "mechanism": "3-ilova 36-band ijrosi bo‘yicha 2026 yil 2-mart 01-21/17-son, 30 mart 01-21/37-son, 01-12/80-son xatlar bilan ma’lumot har oy Milliy kutubxonaga taqdim etib boriladi. https://t.me/namanganakm/11204 https://t.me/namanganakm/11467"
+              },
+              {
+                "no": "4",
+                "name": "O‘zbekiston Respublikasi Vazirlar Mahkamasining 2022-yil 30-sentabrdagi “Axborot-kutubxona muassasalarida axborot-kutubxona resurslarini hisobga olish, fondlarni saqlash va hisobdan chiqarish sohasidagi ayrim normativ hu",
+                "unit": "Tadbir",
+                "plan": 4,
+                "fact": 2,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Hududlardagi Axborot-kutubxona muassasalarida axborot-kutubxona fondlarini konservasiyalash, fondlar holati va ularning saqlanish sharoitlari monitoringi tizimini yaratish, saqlashning me’yoriy tartiblarini ta’minlash chorasini ko‘rish."
+              },
+              {
+                "no": "4.1",
+                "name": "Axborot-kutubxona muassasalarida axborot-kutubxona resurslarini hisobga olish va axborot-kutubxona fondini tekshirish tartibi to‘g‘risidagi nizom (1-ilova);",
+                "unit": "Tadbir",
+                "plan": 2,
+                "fact": 3,
+                "deadline": "2026-yil davomida",
+                "mechanism": "“Tafakkur” zali, O‘lkashunoslik sektori, “Jaxon adabiyotlari” zali fondlari xatlovdan o‘tkazildi."
+              },
+              {
+                "no": "4.2.",
+                "name": "Axborot-kutubxona muassasalarining axborot-kutubxona fondlarini saqlash tartibi to‘g‘risidagi nizom (2-ilova);",
+                "unit": "Tadbir",
+                "plan": 1,
+                "fact": 1,
+                "deadline": "2026-yil 1 chorak",
+                "mechanism": "Nodirabegim nomidagi Namangan viloyat axborot-kutubxona markazining foydalanishi cheklangan fondi to‘g‘risida nizom"
+              },
+              {
+                "no": "4.3.",
+                "name": "Axborot-kutubxona resurslarini axborot-kutubxona muassasalarining fondlari hisobidan chiqarish tartibi to‘g‘risidagi nizom (3-ilova);",
+                "unit": "Tadbir",
+                "plan": 1,
+                "fact": 1,
+                "deadline": "2026-yil 1 chorak",
+                "mechanism": "Madaniy-ma’rifiy va yoshlar bilan ishlash sektori fondidan 500 nusxa yaroqsiz kitoblar chiqazilgan. Dalolatnoma, ekspert komissiyasining xulosasi, ro’yhat tuzilib, 2026 yil 01-21/18-sonli rasmiy xat bilan Milliy kutubxonaga yuborildi. 500 ta kitob nusxasi rasmlari 15 iyun kuni Milliy kutubxona tegis"
+              }
+            ]
+          },
+          {
+            "title": "II. O‘ZBEKISTON MILLIY KUTUBXONASINING BUYRUQ VA TOPSHIRIQLARI IJROSI",
+            "items": [
+              {
+                "no": "5.",
+                "name": "O‘zbekiston Respublikasi Vazirlar Mahkamasining 2025-yil 4-noyabrda “2025-2026-yillarda mamlakatimizda qatag‘on qurbonlari hayoti va faoliyatiini targ‘ib etish ishlarini yanada jadallashtirish bo‘yicha chora-tadbirlar da",
+                "unit": "Tadbir",
+                "plan": 4,
+                "fact": 2,
+                "deadline": "2026-yil har chorak",
+                "mechanism": "O‘zbekiston Milliy kutubxonasining 2025-yil 10-noyabrdagi 76-sonli buyrug‘i ijrosi bo‘yicha 2026 yil 2-aprel 01-21/43-son xat bilan 1-chorak, 2026 yil 25-iyun 01-21/104-son xat bilan 2-chorak holatiga Milliy kutbxonaga yuborildi"
+              },
+              {
+                "no": "6.",
+                "name": "O‘zbekiston Respublikasi Prezidentining 2026-yil 15-yanvarda “Kitobxonlik madaniyatini rivojlantirish va aholi o‘rtasida kitob o‘qishga qiziqishni oshirish chora-tadbirlari to‘g‘risida”gi PQ-9-son Qarorini ijro uchun qab",
+                "unit": "Tadbir",
+                "plan": 4,
+                "fact": 2,
+                "deadline": "2026-yil har chorak",
+                "mechanism": "2026 yil 16-fevral 01-21/13-son xat bilan O‘zbekiston Respublikasi Prezidenti Sh.Mirziyoevning 2024 yil 28-dekabr kuni Yangi Toshkent hududidagi ob’ekt qurilishi bilan tanishish jarayonida berilgan topshiriqlar bo‘yicha 7-sonli 5.1-5.5-bandlari ijrosini ta’minlash maqsadida, Nodirabegim nomidagi vil"
+              },
+              {
+                "no": "7.",
+                "name": "Yil davomida Milliy kutubxonadan yuborilgan buyruqlar, bayonlar va topshiriq xatlarning ijrosini ta’minlash",
+                "unit": "Tadbir",
+                "plan": 180,
+                "fact": 69,
+                "deadline": "2026-yil davomida",
+                "mechanism": "- Milliy kutubxona buyrug‘i, bayonlar va topshiriq xatlarini hududdagi tizim markazlarida ijroga qaratish; - ijrosi yuzasidan AKM tomonidan Milliy kutubxonaga ma’lumotlar taqdim etib borildi. Buyruqlar - 16 Xatlar – 49 Bayonlar -4"
+              }
+            ]
+          },
+          {
+            "title": "III. ILMIY-metodiK FAOLIYaT",
+            "items": [
+              {
+                "no": "8.",
+                "name": "Me’yoriy-uslubiy hujjatlar, metodik qo‘llanmalar, metodik-bibliografik qo‘llanmalarni ishlab chiqish, nashr etish, veb-saytga joylashtirish",
+                "unit": "Dona",
+                "plan": 3,
+                "fact": 2,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Davlatobod tuman AKM “Yoshlar –ziyo maskani “ning \"Yo'l ko'rsatkichi\". https://t.me/namanganakm/11588 2026-yil “Mahallani rivojlantirish va jamiyatni yuksaltirish yili”ga Mahalla rivojlansa, butun mamlakatimiz rivojlanadi\" uslubiy qo‘llanma. https://t.me/namanganakm/12376"
+              },
+              {
+                "no": "9.",
+                "name": "Hududlardagi idoraviy va boshqa kutubxonalar faoliyatini o‘rganish, dislokatsiyasini tayyorlash (shaxsiy kutubxonalar ham kiradi)",
+                "unit": "Ma’lumot",
+                "plan": 2,
+                "fact": 2,
+                "deadline": "2026-yil davomida 1-chorak",
+                "mechanism": "Namangan viloyat axborot-kutubxona markazi hududida mavjud axborot-kutubxona muassasalarining jadval asosida dislokatsiyasi tayyorlandi hamda ma’lumotlarni olish uchun tashkilotlarga murojaat xati bilan chiqildi Jumladan: Milliy kutubxonaning 2026- yil 27-martdagi 01-16/273-sonli xatiga muvofiq Nama"
+              },
+              {
+                "no": "10.",
+                "name": "Hududiy axborot-kutubxona markazi faoliyati va kutubxona mutaxassislarining bosma davriy nashrlar va internet manbalarida chop etilgan maqolalarini jamlash",
+                "unit": "Dona",
+                "plan": 8,
+                "fact": 2,
+                "deadline": "1-2chorak",
+                "mechanism": "Nodirabegim nomidagi AKM yigʻma elektron sektori mutaxassisi Tursunova Mashhura tomonidan yozilgan \"Ko‘chma kutubxonalar va yoshlar ma’naviyati\" nomli maqola «Nauchnыy Fokus» (2026, №33) xalqaro jurnalida nashr etildi. https://t.me/namanganakm/11294 Nodirabegim nomidagi viloyat AKM O'lkashunoslik se"
+              },
+              {
+                "no": "11.",
+                "name": "Tuman (shahar) axborot-kutubxona markazlariga uslubiy va amaliy yordam berish",
+                "unit": "Tadbir",
+                "plan": 415,
+                "fact": 232,
+                "deadline": "2026-yil davomida 1-2chorak",
+                "mechanism": "Ko‘chma-10 An'anaviy tarzda -175 Masofadan-42; Ishlab chiqilgan metodik qo‘llanmalar-2 Metodik kengash,seminarlar tashkil etish-3 Kutubxona hujjatlarini tayyorlashda; Katalog va kartotekalarni yuritishda; - Kutubxona fondini to‘ldirish va hisobga olish hujjatlarini to‘g‘ri yuritish va boshq"
+              },
+              {
+                "no": "12.",
+                "name": "Tuman (shahar) axborot-kutubxona markazlari hisobotlarini jamlash va tahlil qilish",
+                "unit": "Tadbir",
+                "plan": 48,
+                "fact": 24,
+                "deadline": "2026-yil davomida 1-2chorak",
+                "mechanism": "Milliy kutubxonaning 2025-yil 1-apreldagi 30-sonli buyrug‘iga asosan Nodirabegim nomidagi AKM va tuman AKMlarning 2026 yil 1-chorak hisobotlari 2026 yil 3-aprel 01-21/46-son, 10-aprel 01-21/61-sonli xatlar taqdim etildi."
+              },
+              {
+                "no": "13.",
+                "name": "Foydalanuvchilar o‘rtasida so‘rovnomalar o‘tkazish va tahlil qilish",
+                "unit": "Tadbir",
+                "plan": 4,
+                "fact": 2,
+                "deadline": "2026-yil davomida 1-2chorak",
+                "mechanism": "So‘rovnoma savolnomasini tuzib, xizmatlar bilan birgalikda so‘rovnoma o‘tkazildi. Nodirabegim nomidagi Namangan viloyat axborot-kutubxonasida so‘rovnoma tashkil etildi. Soʻrovnoma ikki shaklda 120 nafardan ortiq kitobxon onlayn, yana 80 nafardan ortiq ishtirokchi esa oflayn tarzda oʻz fikr-mulohazal"
+              }
+            ]
+          },
+          {
+            "title": "IV. ASOSIY ISHLAB CHIQARISH FAOLIYATI",
+            "items": [
+              {
+                "no": "14.",
+                "name": "Axborot-kutubxona fondlarini to‘ldirish.",
+                "unit": "Nusxa",
+                "plan": 4393,
+                "fact": 2086,
+                "deadline": "2026-yil davomida",
+                "mechanism": ""
+              },
+              {
+                "no": "14.1.",
+                "name": "Majburiy nusxa",
+                "unit": "Nusxa",
+                "plan": 193,
+                "fact": 59,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Hududda chop etilgan 30 nomda 59 jild gazeta qabul qilingan"
+              },
+              {
+                "no": "14.1.",
+                "name": "Majburiy nusxa",
+                "unit": "Nusxa",
+                "plan": 193,
+                "fact": 59,
+                "deadline": "2026-yil davomida",
+                "mechanism": "2026 yil uchun 25 nomda gazeta va 18 nomda jurnalga obuna bo‘lingan. Ajratilgan mablag‘ 38,5 mln."
+              },
+              {
+                "no": "14.2.",
+                "name": "Xarid qilish orqali",
+                "unit": "Nusxa",
+                "plan": 1000,
+                "fact": 195,
+                "deadline": "2026-yil davomida",
+                "mechanism": "2026 yil uchun 25 nomda gazeta va 18 nomda jurnalga obuna bo‘lingan. Ajratilgan mablag‘ 38,5 mln."
+              },
+              {
+                "no": "14.2.",
+                "name": "Xarid qilish orqali",
+                "unit": "Nusxa",
+                "plan": 1000,
+                "fact": 195,
+                "deadline": "2026-yil davomida",
+                "mechanism": ""
+              },
+              {
+                "no": "14.3.",
+                "name": "Kitob almashinuvi asosida",
+                "unit": "Nusxa",
+                "plan": null,
+                "fact": null,
+                "deadline": "2026-yil davomida",
+                "mechanism": ""
+              },
+              {
+                "no": "14.4.",
+                "name": "Sovg‘a tariqasida beg‘araz",
+                "unit": "Nusxa",
+                "plan": 3200,
+                "fact": 1832,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Professor M.Xo‘jaev, andijonlik yozuvchi F.Usmon va boshqalar tomonidan sovg‘a qilingan kitoblar qabul qilindi va dalolatnomalar tuzildi"
+              },
+              {
+                "no": "15.",
+                "name": "Axborot-kutubxona resurslarini tasniflash",
+                "unit": "Nomda",
+                "plan": 5570,
+                "fact": 482,
+                "deadline": "2026-yil davomida",
+                "mechanism": "- Axborot-kutubxona resurslarini qabul qilish va hisobga olish; - kitobxonlar so‘rovi asosida zamonaviy adabiyotlar bilan boyitish; - hududda chop etilgan nashrlar asosida; Shartnoma asosida; Hamkorlik shartnomasi asosida."
+              },
+              {
+                "no": "16.",
+                "name": "Axborot-kutubxona resurslariga bibliografik yozuv yaratish: Yangi olingan: Retro fond:",
+                "unit": "Nomda",
+                "plan": "9000\n1000\n8000",
+                "fact": "5483\n\n315\n5168",
+                "deadline": "2026-yil davomida",
+                "mechanism": "Yangi olingan va retro fonddagi resurslarga korporativ tarmoq (UzNel)da bibliografik yozuv yaratish"
+              },
+              {
+                "no": "17.",
+                "name": "To‘liq matnli resurslarni bibliografik yozuv (AAK tizimi)ga ulash",
+                "unit": "Dona",
+                "plan": 4520,
+                "fact": 1350,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Bibliografik yozuvga 1350 makroobyektlar ulandi"
+              },
+              {
+                "no": "18.",
+                "name": "Namangan viloyat Axborot-kutubxona markazining “UZNEL” tizimidan “Yigʻma elektron katalog” tizimiga Yig‘ma elektron katalog tizimi sektori xodimlari tomonidan kunlik yuklagan bibliografik yozuvlarini kodlangan maydonlar ",
+                "unit": "Biblio-grafik yozuv",
+                "plan": "3630\n\n12230\n\n15550\n\n15550",
+                "fact": "1375\n\n2544\n\n\n2571\n\n\n1139",
+                "deadline": "2026-yilning har oyida",
+                "mechanism": "Asosiy yozuvlar bazasida: 1. Dublet yozuvlarni o‘chirish 2. Bibliografik yozuvlar tahrirlash 3. Nusxalarni tahrirlash Vaqtinchalik yozuvlar bazasida: Bibliografik yozuvlar tahrirlash"
+              },
+              {
+                "no": "19.",
+                "name": "Hududiy tuman (shahar) Axborot-kutubxona markazlarida Yig‘ma elektron katalog tizimida bibliografik yozuvlar bilan ishlash.",
+                "unit": "Biblio-grafik yozuv",
+                "plan": "3795\n\n\n42740",
+                "fact": "2471\n\n\n\n18665",
+                "deadline": "2026-yilning har oyida",
+                "mechanism": "Vaqtinchalik yozuvlar bazasida: Bibliografik yozuv yaratish. Asosiy yozuvlar bazasida: Nusxa qo‘shish"
+              },
+              {
+                "no": "20.",
+                "name": "Foydalanuvchilarni ro‘yxatga olish: Jami foydalanuvchilar (oxirgi uch yillik)",
+                "unit": "Nafar",
+                "plan": 39915,
+                "fact": 12953,
+                "deadline": "2026-yil davomida",
+                "mechanism": "1. Korporativ tarmoq (UzNel)da foydalanuvchilarni ro‘yhatga olish. 2. Foydalanuvchilar hisobini yuritish va har chorakda Milliy kutubxonaga taqdim etish."
+              },
+              {
+                "no": "20.1.",
+                "name": "Yangi a’zolari (yillik)",
+                "unit": "Nafar",
+                "plan": 3750,
+                "fact": 1290,
+                "deadline": "2026-yil davomida",
+                "mechanism": "1. Korporativ tarmoq (UzNel)da foydalanuvchilarni ro‘yhatga olish. 2. Foydalanuvchilar hisobini yuritish va har chorakda Milliy kutubxonaga taqdim etish."
+              },
+              {
+                "no": "20.2.",
+                "name": "Qayta a’zolari (yillik)",
+                "unit": "Nafar",
+                "plan": 2600,
+                "fact": 11663,
+                "deadline": "2026-yil davomida",
+                "mechanism": "1. Korporativ tarmoq (UzNel)da foydalanuvchilarni ro‘yhatga olish. 2. Foydalanuvchilar hisobini yuritish va har chorakda Milliy kutubxonaga taqdim etish."
+              },
+              {
+                "no": "21.",
+                "name": "Kitobxonlar qatnovining hisobini olib borish",
+                "unit": "Nafar",
+                "plan": 125855,
+                "fact": 70860,
+                "deadline": "2026-yil davomida",
+                "mechanism": "- Abonementlar sektori; - Umumiy o‘quv zallari sektori; - Ma’naviy-ma’rifiy va yoshlar bilan ishlash sektori; - Elektron resurslar va ulardan foydalanish zallari sektori; - Huquqiy axborotlar sektori - O‘lkashunoslik axborotlari sektori; - Boshqa xizmat va sektorlardan kundalik qatnovlar yig‘indisi "
+              },
+              {
+                "no": "22.",
+                "name": "Foydalanuvchilarga kitob berilishi hisobini olib borish",
+                "unit": "Nusxa",
+                "plan": 433436,
+                "fact": 266837,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Foydalanuvchilarga berilgan kitoblar hisobini olib borish"
+              },
+              {
+                "no": "23.",
+                "name": "Tadbirlar va ko‘rgazmalarni tashkil qilish",
+                "unit": "Tadbir",
+                "plan": 341,
+                "fact": 165,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Ma’naviy-ma’rifiy reja asosida"
+              },
+              {
+                "no": "24.",
+                "name": "Nostatsionar xizmat koʻrsatishni tashkil qilish (koʻchma kutubxona, koʻchma oʻquv zali, kutubxona punktlari, jamoaviy abonement)",
+                "unit": "Tadbir",
+                "plan": 15,
+                "fact": null,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Shartnomalar bekor qilingan"
+              },
+              {
+                "no": "25.",
+                "name": "“Kitobxonlar klubi” a’zolari bilan tadbirlar o‘tkazish",
+                "unit": "Tadbir",
+                "plan": 30,
+                "fact": 13,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Ma’naviy-ma’rifiy va “Kitobxonlar klubi” rejalari asosida tadbirlar o‘tkazilib boriladi: 1.Shaxrizoda qizlar klubida 25ta a’zo bo‘lib yarim yilikda 3 ta tadbir o‘tkazildi, 68 ta ishtirokchi qatnashdi. Jumladan: “Ayoli xayoli yurt - yengilmas bo`lur” https://t.me/namanganakm/11095 “ Libos hayo belgis"
+              },
+              {
+                "no": "26.",
+                "name": "Masofadan xizmat ko‘rsatish (kutubxona fondida mavjud adabiyotlarni elektron ko‘rinishda yetkazib berish):",
+                "unit": "Nusxa",
+                "plan": 6617,
+                "fact": 6070,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Mahalliy, chet el foydalanuvchilariga hamda Axborot-kutubxona muassasalariga “Elektron buyurtmalarni muvofiqlashtirish va resurslarni masofadan yetkazish bo‘yicha yagona Yo‘riqnoma” asosida adabiyotlarni taqdim etish (tasdiqlangan preyskurant asosida)"
+              },
+              {
+                "no": "27.",
+                "name": "Axborot-kutubxona muassasalari Davlat bibliografik hisobini yuritishda “O‘zbekiston matbuoti solnomasi”ni tayyorlashda qatnashish. “Viloyat matbuoti solnomasi”ni tayyorlash",
+                "unit": "Biblio-grafik yozuvlar",
+                "plan": 3110,
+                "fact": 1850,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Mahalliy, chet el foydalanuvchilariga hamda Axborot-kutubxona muassasalariga “Elektron buyurtmalarni muvofiqlashtirish va resurslarni masofadan yetkazish bo‘yicha yagona Yo‘riqnoma” asosida adabiyotlarni taqdim etish (tasdiqlangan preyskurant asosida)"
+              },
+              {
+                "no": "28.",
+                "name": "Ma’lumotlar bazasini Respublika hamda chet ellarda chop etilgan O‘zbekistonga oid milliy hujjatlar asosida shakllantirish",
+                "unit": "Biblio-grafik yozuvlar (dona)",
+                "plan": 5600,
+                "fact": 3442,
+                "deadline": "2026-yil har chorakd",
+                "mechanism": "Kitob, jurnal, gazeta maqolalari va boshqa resurslarga analitik tavsiflangan bibliografik yozuvlar ro‘yxatini tayyorlash; Ma’lumotlarni Milliy kutubxonaga taqdim etish."
+              },
+              {
+                "no": "29.",
+                "name": "Viloyat, tuman (shahar)larga bag‘ishlangan hamda o‘lkaning mashhur shaxslari haqida o‘lkashunoslik mazmunidagi materiallar asosida bibliografik qo‘llanmalar tayyorlash",
+                "unit": "Dona",
+                "plan": 5,
+                "fact": 2,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Vaqtli matbuot nashrlarining bibliografik yozuvlarini yaratish: - dasturda va kartochkada"
+              },
+              {
+                "no": "30.",
+                "name": "Axborot-kutubxona markazi tomonidan avvalgi yillarda chop etilgan bosma nashrdagi bibliografik qo‘llanmalarni veb-saytlarda targ‘ib etish",
+                "unit": "Nomda",
+                "plan": 2,
+                "fact": null,
+                "deadline": "2026-yil davomida",
+                "mechanism": "1.Retro nashrlarni yig‘ish. 2.Yig‘ilgan nashrlarni raqamlashtirish, PDF formatini tayyorlash va veb-saytlarga joylashtirish."
+              },
+              {
+                "no": "31.",
+                "name": "Axborot-kutubxona resurslarini (matnli, foto, audio-videomateriallar) — rasmiy veb-saytlari va ijtimoiy tarmoqlariga joylashtirish",
+                "unit": "Ma’lumot",
+                "plan": "341\n\n\n\n207\n\n\n20",
+                "fact": "144\n\n\n\n337\n\n\n\n109",
+                "deadline": "2026-yil davomida",
+                "mechanism": "1.Axborot-kutubxona — markazlari faoliyatiga oid hamda oʻtkazilgan manaviy va ma'rifiy tadbirlarni tashkil etish. 2. Fondlarda saqlanib kelinayotgan O`zbekiston fani, ta'limi, madaniyati, san'ati, sporti va boshqa sohalarga oid eng muhim bo`lgan ensiklopedik atamalaridan sara namunalarini yoritib bo"
+              },
+              {
+                "no": "32.",
+                "name": "Axborot-kutubxona markazi fondida saqlanib kelinayotgan bosma nashrlarni raqamlashtirish",
+                "unit": "Sahifa",
+                "plan": 983100,
+                "fact": 428034,
+                "deadline": "2026-yil davomida",
+                "mechanism": "1.“AKM fondida saqlanib kelinayotgan bosma nashrlarni raqamlashtirish” rejasini tuzish va tasdiqlash; 2.Reja boʻyicha hisobotni tayyorlash va Milliy kutubxonaga taqdim etish."
+              },
+              {
+                "no": "33.",
+                "name": "To‘liq ma’lumotlar bazasini shakllantirish",
+                "unit": "Resurs",
+                "plan": 3390,
+                "fact": 1350,
+                "deadline": "2026-yil har haftada",
+                "mechanism": "Komyuterlar zalida skanerlangan adabiyotlarning dizaynini yaratish, serverga joylashtirish va disklarga ko‘chirish."
+              },
+              {
+                "no": "34.",
+                "name": "Axborot-kutubxona markazi axborot tarmog‘ida axborot xavfsizligini ta’minlash va har chorakda Milliy kutubxonaga ma’lumot berib borish",
+                "unit": "Tadbir",
+                "plan": 4,
+                "fact": 2,
+                "deadline": "2026-yil har chorakda",
+                "mechanism": "1. Axborot xavfsizligini ta’minlash bo‘yicha chora-tadbir rejasi va yo‘riqnomasini ishlab chiqish; 2. Xodimlarni chora-tadbir rejasi va yo‘riqnomasi bilan tanishtirish; 3. O‘rnatilgan tartibda Milliy kutubxonaga ma’lumot berib borish."
+              }
+            ]
+          },
+          {
+            "title": "V. AXBOROT-KUTUBXONA SOHASINING XALQARO VA RESPUBLIKA TADBIRLARI",
+            "items": [
+              {
+                "no": "35",
+                "name": "“Kitobxonlik haftaligi”ni tashkil qilish va o‘tkazish",
+                "unit": "hujjat",
+                "plan": 2,
+                "fact": 2,
+                "deadline": "2026-yil II– chorak",
+                "mechanism": "“Kitobxonlik haftaligi”ni tashkil qilish bo‘yicha AKM va tuman AKMlarning ish rejalari ishlab chiqildi. Rejaga muvofiq xaftalik 13-17- aprel kunlari bo‘lib o‘tdi.https://t.me/namanganakm/11738 https://t.me/namanganakm/11748 Milliy kutubxonaing 2026 yil 8 -apreldagi 01-12/300-son xat ijrosini ta’minl"
+              },
+              {
+                "no": "36.",
+                "name": "“Ilmiy ma’lumotlardan foydalanish va nashr ettirish faolligi” X ilmiy-ta’limiy forumida hududiy axborot-kutubxona markazlari rahbar-mutaxassislari ishtirokini ta’minlash",
+                "unit": "Ro‘yxat",
+                "plan": 1,
+                "fact": null,
+                "deadline": "2026-yil II–III chorak",
+                "mechanism": "1. Axborot-kutubxona markazlaridan ishtirok etuvchi rahbar-mutaxassislar ro‘yxatini shakllantirish. 2. Hududiy axborot-kutubxona markazlarining mutaxasisslari ishtirokini Dastur asosida ta`minlash."
+              },
+              {
+                "no": "37.",
+                "name": "“Central Asia – 2026: fan, ta’lim, madaniyat va biznesda internet va axborot-kutubxona resurslari” XIX Xalqaro konferensiyasida qatnashish va tashkillashtirishda ishtirok etish",
+                "unit": "Tadbir",
+                "plan": 1,
+                "fact": null,
+                "deadline": "2026-yil II-chorak",
+                "mechanism": "1. Axborot-kutubxona markazlaridan ishtirok etuvchi rahbar-mutaxassislar ro‘yxati shakllantirish. 2. Milliy kutubxonaga taqdim etish. 3. Dastur asosida ishtirokini ta’minlash."
+              },
+              {
+                "no": "38.",
+                "name": "Yosh kutubxonachilar Forumida ishtirok etish",
+                "unit": "Tadbir",
+                "plan": 1,
+                "fact": null,
+                "deadline": "2026-yil IV chorak",
+                "mechanism": "1. Axborot-kutubxona markazlaridan ishtirok etuvchi rahbar-mutaxassislar ro‘yxati shakllantirish. 2. Milliy kutubxonaga taqdim etish. 3. Dastur asosida ishtirokini ta’minlash."
+              },
+              {
+                "no": "39.",
+                "name": "Hududiy axborot-kutubxona markazlarida “INFOLIB UZBEKISTAN – 2026” XV Milliy axborot-kutubxona haftaligini hududlar miqyosida viloyat axborot-kutubxona markazlarida o‘tkazish chora-tadbirlarini ishlab chiqish",
+                "unit": "Tadbir",
+                "plan": 150,
+                "fact": null,
+                "deadline": "2026-yil IV chorak",
+                "mechanism": "1. Axborot-kutubxona markazlarida o‘tkazish bo‘yicha muvofiqlashtiruvchi ishlarni tashkil qilish. 2. Hududlarda o‘tkazilgan tadbirlar haqida ma’lumotlani tayyorlash. 3. Milliy kutubxonaga taqdim etish."
+              }
+            ]
+          },
+          {
+            "title": "VI. Kadrlar faoliyati va ularning malakasini oshirish",
+            "items": [
+              {
+                "no": "40.",
+                "name": "Davlat fuqarolik xizmatchilari tomonidan odob-axloq qoidalariga rioya etilishini ta’minlash bo‘yicha qo‘shimcha chora-tadbirlar to‘g‘risida Vazirlar Mahkamasining 14.10.2022-yildagi 595-son qarorini o‘rnatilgan tartibda ",
+                "unit": "Tadbir",
+                "plan": 5,
+                "fact": null,
+                "deadline": "2026-yil davomida",
+                "mechanism": "- kasbiy madaniyati, xizmat faoliyati davomida hamda xizmatdan tashqari vaqtda odob-axloqi, tashqi ko‘rinishi va kiyinish uslubiga qat’iy rioya etish; - davlat xizmatida yuksak kasbiy madaniyatni shakllantirish, kitobxonlar ongida kutubxonachi kasbiga bo‘lgan hurmat va ishonchni oshirish hamda axloq"
+              },
+              {
+                "no": "41.",
+                "name": "Axborot-kutubxona faoliyati bo‘yicha viloyat axborot-kutubxona markazi va Tuman (shahar) axborot-kutubxona markazlari soha mutaxassislari malakasini oshirish",
+                "unit": "Tadbir",
+                "plan": 6,
+                "fact": null,
+                "deadline": "2026-yil davomida Har bir AKM muddatini o‘zi belgilaydi",
+                "mechanism": "Hududlardagi Adliya Vazirligi qoshidagi Yuristlar malakasini oshirish markazida xodim-mutaxassislarning huquqiy bilimlarini mustahkamlash maqsadida malakasini oshirish bo’yicha takliflar tayyorlab, Milliy kutubxonaga taqdim etish."
+              },
+              {
+                "no": "42.",
+                "name": "Axborot-kutubxona faoliyati bo‘yicha viloyat axborot-kutubxona markazi va tuman (shahar) axborot-kutubxona markazlari mutaxassislari “Mualliflik huquqi va turdosh huquqlar” bo’yicha malakasini oshirish",
+                "unit": "Tadbir",
+                "plan": 1,
+                "fact": null,
+                "deadline": "2026-yil I chorak",
+                "mechanism": "“Manfaatlar to‘qnashuviga oid” test savollarini test.adliya.uz (https://test.adliya.uz/) sayti orqali amalga oshirish va test natijalarini O’zbekiston Milliy kutubxonasi kompleyans xizmatiiga topshirish."
+              },
+              {
+                "no": "43.",
+                "name": "O‘zbekiston Respublikasi Prezidentining 2024-yil 5-iyunda “O‘zbekiston Respublikasining “Manfaatlar to‘qnashuvi to‘g‘risida”gi Qonuni ijrosini samarali tashkil etish chora-tadbirlari to‘g‘risida”gi PQ-210-sonli qarorinin",
+                "unit": "Tadbir",
+                "plan": 2,
+                "fact": 1,
+                "deadline": "2026-yil davomida Har chorak",
+                "mechanism": "O‘zbekiston Respublikasi Raqamli texnologiyalar vazirligi tomonidan “Hayot davomida ta’lim olish” tamoyili asosida o‘qitishning maxsus axborot platformasi (itstudy.uz) seminarda xodim mutaxassislarni malakasini oshirish"
+              },
+              {
+                "no": "44.",
+                "name": "O‘zbekiston Respublikasi Prezidentining 2023-yil 24-maydagi PQ-162-son Qarorining 9-bandida Raqamli texnologiyalar sohasida yuqori malakali mutaxassis va kadrlar tayyorlash tizimini takomillashtirish maqsadida 2024-yil 1",
+                "unit": "Tadbir",
+                "plan": 2,
+                "fact": null,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Malaka oshirish tadbirlarida ishtirok etgan mutaxassislar o‘quv materiallaridan foydalangan holda, mutaxassislar uchun reja-jadval asosida: - o‘qishlar -seminar-trening/maslahat - uslubiy yordam va metodik to‘garaklar tashkil etadi."
+              },
+              {
+                "no": "45.",
+                "name": "Tuman (shahar) axborot-kutubxona markazlari mutaxassislari va boshqa kutubxonachilar uchun: - metodik to‘garaklar; - ma’naviyat soatlari - AKT bo‘yicha o‘qishlar - seminar-treninglar - stajirovkalar va boshqalarni tashki",
+                "unit": "Tadbir",
+                "plan": 26,
+                "fact": "25\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n\n11",
+                "deadline": "2026-yil har chorakda",
+                "mechanism": "Metodik kengash: 2026 yil 5-mart kuni Nodirabegim nomidagi viloyat AKM huzuridagi metodik kengash yig‘ilishi bo‘lib o‘tdi. https://t.me/namanganakm/11389 Namangan viloyati axborot-kutubxona markaziga yangi rahbar tayinlanishi munosabati bilan yig‘ilish tashkil etildi. Unda O‘zbekiston Milliy kutubxo"
+              },
+              {
+                "no": "46.",
+                "name": "Tuman (shahar) axborot-kutubxona markazlari kadrlar faoliyati monitoringini yuritish",
+                "unit": "Tadbir",
+                "plan": 2,
+                "fact": 3,
+                "deadline": "2026-yilda ikki marotaba",
+                "mechanism": "Nodirabegim nomidagi viloyat AKM direktori etib Xakimova Dilfuza Botiralievna tayinlanganligi haqida 2026 yil 8-aprel 01-21/48-son xat bilan O‘zbekiston Milliy kutubxonasiga yuborildi. Milliy kutubxonaing 2026 yil 6 apreldagi 02-24/291-son xat ijrosini ta’minlash maqsadida Nodirabegim nomidagi viloy"
+              }
+            ]
+          },
+          {
+            "title": "VII. XALQARO FAOLIYAT",
+            "items": [
+              {
+                "no": "47.",
+                "name": "Milliy kutubxona bilan kelishuv asosida Xorijiy kutubxonalar bilan hamkorlikni amalga oshirish: axborot-kutubxona resurslari almashinuvi, hamkorlik memorandumi, kelishuv shartnomalari va boshqalar",
+                "unit": "Dona",
+                "plan": 1,
+                "fact": null,
+                "deadline": "2026-yil davomida",
+                "mechanism": "- Xorijiy kutubxonalar bilan hamkorlik yuzasidan; - xorijiy kutubxonalar bilan axborot-kutubxona resurslari almashinuvi bo‘yicha Milliy kutubxonaga ma’lumot kiritish va kelishish; - kelishilgan hamkorlik shartnoma asosida amalga oshirilgan ishlar yuzasidan Milliy kutubxonaga ma’lumot taqdim etish."
+              },
+              {
+                "no": "48.",
+                "name": "Axborot-kutubxona markazlarga tashrif buyuruvchi xorijiy delegatsiyalar va kitobxonlar bilan ishlash",
+                "unit": "Nafar",
+                "plan": 3,
+                "fact": null,
+                "deadline": "2026-yil davomida",
+                "mechanism": "- Kutubxonaga tashrif buyurgan xorijlik mehmonlar haqida Milliy kutubxonaga ma’lumot kiritish; - Xorijlik mehmonlarning ro‘yxatini yuritish; - Tashrif buyuruvchi xorijiy shaxslarga xizmat ko‘rsatish"
+              }
+            ]
+          },
+          {
+            "title": "VIII. OAV bilan ishlash",
+            "items": [
+              {
+                "no": "49.",
+                "name": "Axborot-kutubxona markazi faoliyatini doimiy yoritib borish (OAV, televideniye, radio, matbuot)",
+                "unit": "Marotaba",
+                "plan": 30,
+                "fact": 20,
+                "deadline": "2026-yil davomida",
+                "mechanism": "Ommaviy axborot vositalarida axborot-kutubxona markazi faoliyatini yoritish"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
