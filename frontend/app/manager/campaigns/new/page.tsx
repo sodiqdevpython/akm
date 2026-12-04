@@ -149,7 +149,8 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
   const [orgQuery, setOrgQuery] = useState('');
 
   const now = new Date();
-  const [opensAt, setOpensAt] = useState(editing ? source!.opensAt.slice(0, 16) : toLocal(new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 9)));
+  // hisobot yuborilgan (e'lon qilingan) paytdan darhol ochiq — alohida ochilish sanasi yo'q (2026-12-04)
+  const opensAt = toLocal(now);
   const [deadline, setDeadline] = useState(editing ? source!.deadline.slice(0, 16) : toLocal(new Date(addDays(now, 11).setHours(18, 0, 0, 0))));
   const [reminders, setReminders] = useState<number[]>(source?.reminders ?? [3, 1]);
   const [late, setLate] = useState({ ...(source?.latePolicy ?? settings.late) });
@@ -186,7 +187,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
         : audCount === 0
           ? "Qamrovda tashkilot yo'q"
           : null,
-    deadline <= opensAt ? "Muddat ochilish sanasidan keyin bo'lishi kerak" : null,
+    deadline <= opensAt ? "Muddat hozirgi vaqtdan keyin bo'lishi kerak" : null,
     null,
   ];
   const stepError = stepErrors[step];
@@ -499,10 +500,6 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
                 <div className="space-y-6">
                   <div className="grid gap-5 md:grid-cols-2">
                     <div className="space-y-2">
-                      <Label>Ochilish sanasi</Label>
-                      <Input type="datetime-local" value={opensAt} onChange={(e) => setOpensAt(e.target.value)} />
-                    </div>
-                    <div className="space-y-2">
                       <Label>Topshirish muddati</Label>
                       <Input type="datetime-local" value={deadline} onChange={(e) => setDeadline(e.target.value)} aria-invalid={deadline <= opensAt || undefined} />
                     </div>
@@ -550,14 +547,13 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
                     <Row k="Davr" v={periodTitle(period)} onEdit={() => setStep(0)} />
                     <Row k="Shakllar" v={pickedTemplates.map((t) => `${t.code} (v${t.version})`).join(', ')} onEdit={() => setStep(1)} />
                     <Row k="Qamrov" v={`${audCount} ta tashkilot`} onEdit={() => setStep(2)} />
-                    <Row k="Ochiladi" v={showLocal(opensAt)} onEdit={() => setStep(3)} />
                     <Row k="Muddat" v={showLocal(deadline)} onEdit={() => setStep(3)} />
                     <Row k="Eslatmalar" v={reminders.map((r) => `${r} kun oldin`).join(', ') || '—'} onEdit={() => setStep(3)} />
                     <Row k="Kechikish" v={`kuniga −${late.perDay}, maks −${late.cap}, imtiyoz ${late.graceDays} kun`} onEdit={() => setStep(3)} />
                   </dl>
                   <Callout tone="info" title="Yuborilganda nima bo'ladi?">
                     {plan.orgs} ta AKM uchun jami {plan.reports.length} ta hisobot yaratiladi va AKMlarga bildirishnoma yuboriladi. Ball sozlamalari shu paytdagi holatda qotiriladi.
-                    {opensAt > toLocal(now) && ` Ochilish sanasigacha (${showLocal(opensAt)}) hisobot yuborish «rejalashtirilgan» bo'ladi — AKMlar yubora olmaydi.`}
+                    {' '}AKMlar shu zahotiyoq to&apos;ldirib yuborishni boshlashi mumkin.
                   </Callout>
                 </div>
               )}
@@ -627,7 +623,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
               </SummaryItem>
               <SummaryItem icon={<CalendarClock />} label="Muddat" done={step > 3}>
                 <div className="text-[13px] tabular">
-                  {showLocal(opensAt)} → <b className="font-semibold">{showLocal(deadline)}</b>
+                  <b className="font-semibold">{showLocal(deadline)}</b> gacha
                 </div>
                 <div className="text-[13px] text-muted-foreground">Eslatma: {reminders.length ? reminders.map((r) => `${r} kun`).join(', ') : "yo'q"}</div>
               </SummaryItem>

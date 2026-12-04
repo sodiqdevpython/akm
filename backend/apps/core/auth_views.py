@@ -98,7 +98,7 @@ class LoginView(NoStoreMixin, APIView):
         # shunda eski cookie nusxasi qayta kirish bilan uzaymaydi.
         request.session.flush()
         auth_login(request._request, user)
-        sessions.start(request._request, user)
+        sessions.start(request._request, user, remember=bool(ser.validated_data.get("remember")))
         now = timezone.now()
         # queryset orqali: kirish — profil o'zgarishi emas (versiya oshmaydi)
         get_user_model().objects.filter(pk=user.pk).update(last_login=now)

@@ -38,6 +38,8 @@ say "Hisobot formalari (idempotent: bor formalarga tegilmaydi)"
 dc run --rm --no-deps backend python manage.py seed_forms
 # J1–J10, IR jadval shakllari tizimda yo'q (2026-12-04 qarori) — qolgan bo'lsa o'chiriladi (e'longa bog'langani qoladi)
 dc run --rm --no-deps backend python manage.py remove_legacy_templates --yes
+# hisobot yuborilgan paytdan ochiq (2026-12-04 qarori) — oldin rejalashtirilganlari darhol ochiladi
+dc run --rm --no-deps backend python manage.py open_published_campaigns --yes
 
 say "Xizmatlar ishga tushirilmoqda"
 dc up -d --remove-orphans

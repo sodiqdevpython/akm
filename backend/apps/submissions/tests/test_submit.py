@@ -62,6 +62,7 @@ from .utils import (
     post_comment,
     post_submit,
     save,
+    schedule_open,
     stored,
     sub_id,
     submission_audit,
@@ -340,6 +341,7 @@ def test_yopilgan_elonda_yuborib_bolmaydi(manager: APIClient, district_akm: APIC
 def test_hali_ochilmagan_elonda_yuborib_bolmaydi(manager: APIClient, district_akm: APIClient, world: World) -> None:
     """6-invariant: `opensAt` gacha saqlash mumkin, yuborish — yo'q; xabarda ochilish vaqti (Toshkent)."""
     campaign = open_campaign(manager, [world.j1], opensAt="2031-10-01T09:00:00+05:00", deadline="2031-10-18T18:00:00+05:00")
+    schedule_open(campaign, "2031-10-01T09:00:00+05:00")  # eski (rejalashtirilgan) e'lon — API endi darhol ochadi
     own = sub_id(campaign, world.tree.kosonsoy, world.j1)
     save(district_akm, own, clean_values())
     before = database_state()
@@ -351,6 +353,16 @@ def test_hali_ochilmagan_elonda_yuborib_bolmaydi(manager: APIClient, district_ak
         "message": "J1: e'lon hali ochilmagan — 01.10.2031 09:00 dan boshlab yuborish mumkin",
     }
     assert database_state() == before
+
+
+def test_elon_qilingan_zahoti_yuborish_mumkin(manager: APIClient, district_akm: APIClient, world: World) -> None:
+    """Loyiha egasi qarori (2026-12-04): kelajakdagi `opensAt` bilan e'lon qilinsa ham e'lon darhol ochiq."""
+    before_publish = timezone.now()
+    campaign = open_campaign(manager, [world.j1], opensAt="2031-10-01T09:00:00+05:00", deadline="2031-10-18T18:00:00+05:00")
+    assert parse_time(campaign["opensAt"]) <= timezone.now()
+    assert parse_time(campaign["opensAt"]) >= before_publish.replace(microsecond=0)
+    own = sub_id(campaign, world.tree.kosonsoy, world.j1)
+    assert fill_and_submit(district_akm, own)["status"] == "submitted"
 
 
 def test_ochilish_vaqti_kelgach_yuborish_mumkin(manager: APIClient, district_akm: APIClient, world: World) -> None:
@@ -508,6 +520,7 @@ def test_block_jiddiyligida_bayroq_false_bolsa_toxtatmaydi(manager: APIClient, d
 def test_tekshiruv_tartibi_birinchi_uchragan_muammo(manager: APIClient, district_akm: APIClient, world: World) -> None:
     """Holat → e'lon yopilgan → hali ochilmagan → bo'sh → bloklovchi."""
     campaign = open_campaign(manager, [world.j1], opensAt="2031-10-01T09:00:00+05:00", deadline="2031-10-18T18:00:00+05:00")
+    schedule_open(campaign, "2031-10-01T09:00:00+05:00")  # eski (rejalashtirilgan) e'lon
     own = sub_id(campaign, world.tree.kosonsoy, world.j1)
 
     assert refused(post_submit(district_akm, [own]))[0]["code"] == "campaign_not_open"  # bo'sh ham, lekin avval e'lon

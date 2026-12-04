@@ -8,6 +8,7 @@ urlpatterns = [
     path("submissions/submit", views.SubmissionSubmitView.as_view(), name="submission-submit"),
     path("submissions/org-result", views.OrgResultView.as_view(), name="submission-org-result"),
     path("submissions/<int:pk>", views.SubmissionDetailView.as_view(), name="submission-detail"),
+    path("submissions/<int:pk>/prefill-source", views.PrefillSourceView.as_view(), name="submission-prefill-source"),
     path("submissions/<int:pk>/values", views.SubmissionValuesView.as_view(), name="submission-values"),
     path("submissions/<int:pk>/validate", views.SubmissionValidateView.as_view(), name="submission-validate"),
     path("submissions/<int:pk>/comments", views.CommentListView.as_view(), name="submission-comments"),

@@ -1,10 +1,10 @@
 'use client';
 
 // A4. Yuborish oynasi: shakllar bo'yicha xulosa, bloklovchi xatolar, asoslanmagan ogohlantirishlar,
-// yakuniy ball, tasdiq belgisi va E-IMZO bilan imzolash (mock).
+// yakuniy ball va tasdiq belgisi. Imzolash bosqichi yo'q — tasdiqlangach darhol yuboriladi.
 
 import { useMemo, useState } from 'react';
-import { AlertOctagon, AlertTriangle, Check, CheckCircle2, KeyRound, Loader2, ShieldCheck } from 'lucide-react';
+import { AlertOctagon, AlertTriangle, Loader2, Send } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Finding, ScoringSettings } from '@/types';
 import { Button } from '@/components/ui/button';
@@ -37,7 +37,7 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
   const [picked, setPicked] = useState<Set<string>>(new Set([currentId]));
   const [agreeWarnings, setAgreeWarnings] = useState(false);
   const [confirm, setConfirm] = useState(false);
-  const [step, setStep] = useState<'review' | 'sign' | 'signing'>('review');
+  const [sending, setSending] = useState(false);
 
   const rows = useMemo(() => {
     return subs.map((s) => {
@@ -106,42 +106,32 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
             : null;
 
   const doSubmit = async () => {
-    setStep('signing');
+    setSending(true);
     try {
       await beforeSubmit();
-      await new Promise((r) => setTimeout(r, 900));
       await reportsApi.submit(selected.map((r) => r.s.id));
       const resent = selected.every((r) => r.s.status === 'returned');
-      toast.success(resent ? `${selected.length} ta shakl tuzatilib qayta yuborildi` : `${selected.length} ta shakl yuborildi va E-IMZO bilan imzolandi`, {
+      toast.success(resent ? `${selected.length} ta shakl tuzatilib qayta yuborildi` : `${selected.length} ta shakl yuborildi`, {
         description: "Boshqaruvchiga bildirishnoma ketdi — qaror chiqqach sizga xabar keladi",
       });
       onOpenChange(false);
-      setStep('review');
     } catch (e) {
       toast.error((e as Error).message);
-      setStep('review');
+    } finally {
+      setSending(false);
     }
   };
 
   return (
-    <Dialog open={open} onOpenChange={(o) => step !== 'signing' && onOpenChange(o)}>
+    <Dialog open={open} onOpenChange={(o) => !sending && onOpenChange(o)}>
       <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         <DialogHeader className="px-6 pt-6 pb-5">
           <DialogTitle>Hisobotni yuborish</DialogTitle>
-          <DialogDescription>
-            {step === 'review'
-              ? `${campaign?.title ?? ''} — yuboriladigan shakllarni tanlang. Yakuniy ball yuborilgan paytda qotiriladi.`
-              : `${campaign?.title ?? ''} — ${selected.length} ta shakl E-IMZO bilan imzolanib yuboriladi.`}
-          </DialogDescription>
+          <DialogDescription>{campaign?.title ?? ''} — yuboriladigan shakllarni tanlang. Yakuniy ball yuborilgan paytda qotiriladi.</DialogDescription>
         </DialogHeader>
 
-        <div className="overflow-x-auto border-y bg-secondary px-6 py-3.5">
-          <Stepper current={step === 'review' ? 0 : step === 'sign' ? 1 : 2} />
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 py-5">
-          {step === 'review' && (
-            <div className="space-y-4">
+        <div className="min-h-0 flex-1 overflow-y-auto border-t px-6 py-5">
+          <div className="space-y-4">
               <div className="overflow-x-auto rounded-xl border">
                 <table className="w-full text-[13px]">
                   <thead className="bg-secondary text-[12.5px] text-muted-foreground">
@@ -284,55 +274,21 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
                 <Checkbox checked={confirm} onCheckedChange={(v) => setConfirm(Boolean(v))} className="mt-0.5 bg-card" />
                 Ma&apos;lumotlar to&apos;g&apos;riligini tasdiqlayman. Yuborilgandan so&apos;ng qiymatlarni faqat boshqaruvchi qaytargan taqdirda o&apos;zgartirish mumkin.
               </label>
-            </div>
-          )}
-
-          {step !== 'review' && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-3 rounded-2xl border bg-[var(--color-subtle)] p-4">
-                <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)]">
-                  <KeyRound className="size-5" />
-                </span>
-                <div className="min-w-0 flex-1 text-sm">
-                  <div className="font-medium">E-IMZO kaliti: DS UZ — tashkilot rahbari</div>
-                  <div className="text-[12.5px] text-muted-foreground">Amal qilish muddati: 2027-03-14 · mock</div>
-                </div>
-                {step === 'signing' ? <Loader2 className="size-5 animate-spin text-[var(--color-primary-hex)]" /> : <CheckCircle2 className="size-5 text-[var(--tone-green-fg)]" />}
-              </div>
-              <div className="text-[13px] text-muted-foreground">
-                {step === 'signing' ? 'Imzolanmoqda va yuborilmoqda…' : `Kalitni tanlang va imzolang — ${selected.length} ta shakl yuboriladi.`}
-              </div>
-            </div>
-          )}
-
+          </div>
         </div>
 
         <DialogFooter className="mx-0 mb-0">
-          {step === 'review' && (
-            <>
-              {blockedReason && (
+          {blockedReason && (
                 <span className="flex items-center gap-1.5 text-[12.5px] text-muted-foreground sm:mr-auto" aria-live="polite">
                   <AlertTriangle className="size-3.5 shrink-0 text-[var(--color-text-faint)]" /> {blockedReason}
                 </span>
               )}
-              <Button variant="outline" onClick={() => onOpenChange(false)}>
+              <Button variant="outline" disabled={sending} onClick={() => onOpenChange(false)}>
                 Bekor qilish
               </Button>
-              <Button disabled={!ready} onClick={() => setStep('sign')}>
-                <ShieldCheck /> Davom etish — E-IMZO
+              <Button disabled={!ready || sending} onClick={doSubmit}>
+                {sending ? <Loader2 className="animate-spin" /> : <Send />} {sending ? 'Yuborilmoqda…' : `Yuborish (${selected.length})`}
               </Button>
-            </>
-          )}
-          {step === 'sign' && (
-            <>
-              <Button variant="outline" onClick={() => setStep('review')}>
-                Orqaga
-              </Button>
-              <Button onClick={doSubmit}>
-                <KeyRound /> Imzolash va yuborish ({selected.length})
-              </Button>
-            </>
-          )}
         </DialogFooter>
       </DialogContent>
     </Dialog>
@@ -347,36 +303,6 @@ function ImpactNote({ impact, fallback }: { impact?: { penalty: number; capped: 
       (−{pen}
       {impact?.capped ? `, qoida bo'yicha maks −${impact.cap}` : ''})
     </span>
-  );
-}
-
-const STEPS = ['Tekshiruv', 'E-IMZO', 'Yuborish'];
-
-/** Yuborish bosqichlari (Trendora stepper): raqamli doiralar, shtrixli bog'lovchi chiziqlar */
-function Stepper({ current }: { current: number }) {
-  return (
-    <ol className="flex w-max items-center gap-3" aria-label="Yuborish bosqichlari">
-      {STEPS.map((label, i) => {
-        const done = i < current;
-        const active = i === current;
-        return (
-          <li key={label} className="flex shrink-0 items-center gap-3" aria-current={active ? 'step' : undefined}>
-            <span className="flex items-center gap-2">
-              <span
-                className={cn(
-                  'flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold tabular transition-colors',
-                  done || active ? 'bg-primary text-white' : 'bg-[var(--chart-grid)] text-muted-foreground',
-                )}
-              >
-                {done ? <Check className="size-3.5" strokeWidth={3} /> : i + 1}
-              </span>
-              <span className={cn('text-[14px] whitespace-nowrap', active || done ? 'font-medium text-foreground' : 'text-muted-foreground')}>{label}</span>
-            </span>
-            {i < STEPS.length - 1 && <span className={cn('w-8 border-t-2 border-dashed sm:w-14', done ? 'border-[var(--color-primary-ghost)]' : 'border-[var(--chart-grid)]')} aria-hidden />}
-          </li>
-        );
-      })}
-    </ol>
   );
 }
 

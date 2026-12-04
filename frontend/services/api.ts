@@ -698,7 +698,7 @@ const campaignsCore = {
     // bitta paket: hisobotlar + belgilar + bildirishnomalar — har hisobot uchun alohida setState (va saqlash) emas
     batch(() => {
       db.setState((s) => ({
-        campaigns: { ...s.campaigns, [id]: { ...c, status: 'published', publishedAt: nowIso(), scoringSnapshot } },
+        campaigns: { ...s.campaigns, [id]: { ...c, status: 'published', publishedAt: nowIso(), opensAt: new Date(c.opensAt) > new Date() ? nowIso() : c.opensAt, scoringSnapshot } },
         submissions: { ...s.submissions, ...subs },
       }));
       markDirtyMany('submissions', Object.keys(subs));

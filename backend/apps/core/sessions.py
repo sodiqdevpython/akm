@@ -5,6 +5,8 @@ Sessiya — Django'ning bazadagi sessiyasi (PostgreSQL). Qoidalar (reja 4.0, 9-b
   • faoliyatsizlik 30 daqiqa (`AKM_SESSION_IDLE_SECONDS`) — har faol so'rov hisoblagichni yangilaydi (bazaga ko'pi
     bilan `AKM_SESSION_TOUCH_SECONDS` da bir marta yoziladi); `X-AKM-Background: 1` sarlavhali fon so'rovi (polling)
     yangilamaydi — aks holda ochiq qolgan oyna sessiyani abadiy tirik saqlardi;
+  • «Meni eslab qol» (`remember`) bilan kirilsa — mutlaq muddat ham, faoliyatsizlik chegarasi ham
+    `AKM_SESSION_REMEMBER_SECONDS` (standart 7 kun): brauzer yopilib, keyin qaytilsa ham qayta kirish shart emas;
   • vaqt — faqat server soati.
 Bir nechta roli bor foydalanuvchi rolni tanlaydi; tanlov sessiyada turadi va har so'rovda foydalanuvchining joriy
 rollari bilan qayta tekshiriladi.
@@ -25,6 +27,7 @@ from django.utils import timezone
 STARTED_KEY = "akm_started"  # kirish vaqti (epoch soniya)
 SEEN_KEY = "akm_seen"  # oxirgi faol so'rov vaqti
 ROLE_KEY = "akm_role"  # tanlangan rol
+REMEMBER_KEY = "akm_remember"  # «Meni eslab qol» bilan kirilgan
 BACKGROUND_HEADER = "X-AKM-Background"
 
 
@@ -54,18 +57,30 @@ def current_role(request: Any) -> str | None:
     return role_of(getattr(request, "user", None), getattr(request, "session", None))
 
 
-def start(request: HttpRequest, user: Any) -> None:
+def _limits(session: Any) -> tuple[int, int]:
+    """(mutlaq muddat, faoliyatsizlik chegarasi) soniyalarda — «Meni eslab qol» bo'lsa uzoq."""
+    if session.get(REMEMBER_KEY) is True:
+        remember = int(settings.AKM_SESSION_REMEMBER_SECONDS)
+        return remember, remember
+    return int(settings.SESSION_COOKIE_AGE), int(settings.AKM_SESSION_IDLE_SECONDS)
+
+
+def start(request: HttpRequest, user: Any, *, remember: bool = False) -> None:
     """Muvaffaqiyatli kirishdan keyin (`django.contrib.auth.login` dan so'ng): muddatlar va standart rol."""
     now = timezone.now()
     session = request.session
     session[STARTED_KEY] = session[SEEN_KEY] = int(now.timestamp())
+    if remember:
+        session[REMEMBER_KEY] = True
+    else:
+        session.pop(REMEMBER_KEY, None)
     role = default_role(user)
     if role:
         session[ROLE_KEY] = role
     else:
         session.pop(ROLE_KEY, None)
     # mutlaq muddat: bazadagi yozuv va cookie aynan shu vaqtda tugaydi (keyingi saqlashlar uni surmaydi)
-    session.set_expiry(now + timedelta(seconds=settings.SESSION_COOKIE_AGE))
+    session.set_expiry(now + timedelta(seconds=_limits(session)[0]))
 
 
 def select_role(request: Any, role: str) -> None:
@@ -75,8 +90,9 @@ def select_role(request: Any, role: str) -> None:
 def expiry(session: Any) -> tuple[datetime, datetime]:
     """(mutlaq muddat, faoliyatsizlik bo'yicha muddat) — ikkinchisi birinchisidan oshmaydi."""
     tz = timezone.get_current_timezone()
-    absolute = int(session[STARTED_KEY]) + settings.SESSION_COOKIE_AGE
-    idle = min(int(session[SEEN_KEY]) + settings.AKM_SESSION_IDLE_SECONDS, absolute)
+    absolute_limit, idle_limit = _limits(session)
+    absolute = int(session[STARTED_KEY]) + absolute_limit
+    idle = min(int(session[SEEN_KEY]) + idle_limit, absolute)
     return datetime.fromtimestamp(absolute, tz), datetime.fromtimestamp(idle, tz)
 
 
@@ -84,7 +100,8 @@ def _alive(session: Any, now: int) -> bool:
     started, seen = session.get(STARTED_KEY), session.get(SEEN_KEY)
     if not isinstance(started, int) or not isinstance(seen, int):
         return False
-    return now - started < settings.SESSION_COOKIE_AGE and now - seen <= settings.AKM_SESSION_IDLE_SECONDS
+    absolute_limit, idle_limit = _limits(session)
+    return now - started < absolute_limit and now - seen <= idle_limit
 
 
 class SessionLifetimeMiddleware:

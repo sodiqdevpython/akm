@@ -13,6 +13,7 @@ import { exportReport, parseReportFile, type ImportResult } from '@/lib/excel/re
 import type { SubmissionRecord } from '@/services/mock/world';
 import { cn } from '@/lib/utils';
 import { downloadFile } from '@/services/fileStore';
+import { ACCEPT, checkFile } from '@/lib/fileCheck';
 
 export function TextDialog({
   open,
@@ -164,21 +165,30 @@ export function AttachmentsDialog({
   const [busy, setBusy] = useState(false);
   const [drag, setDrag] = useState(false);
   const list = rowCode ? attachments.filter((a) => a.rowCode === rowCode) : attachments;
-  const upload = async (f: File | undefined) => {
-    if (!f) return;
-    if (f.size > 10 * 1024 * 1024) {
-      toast.error('Fayl hajmi 10 MB dan oshmasligi kerak');
-      return;
-    }
+  // bir nechta fayl: har biri alohida tekshiriladi (tur + mazmun imzosi, bajariladigan fayl — yo'q) va ketma-ket yuklanadi
+  const upload = async (picked: FileList | File[] | null | undefined) => {
+    const files = Array.from(picked ?? []);
+    if (!files.length) return;
     setBusy(true);
+    let ok = 0;
     try {
-      await onUpload(f, rowCode ?? undefined);
-      toast.success('Fayl biriktirildi');
-    } catch (err) {
-      toast.error((err as Error).message);
+      for (const f of files) {
+        const problem = await checkFile(f);
+        if (problem) {
+          toast.error(problem);
+          continue;
+        }
+        try {
+          await onUpload(f, rowCode ?? undefined);
+          ok++;
+        } catch (err) {
+          toast.error(`«${f.name}»: ${(err as Error).message}`);
+        }
+      }
     } finally {
       setBusy(false);
     }
+    if (ok) toast.success(ok === 1 ? 'Fayl biriktirildi' : `${ok} ta fayl biriktirildi`);
   };
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -192,10 +202,13 @@ export function AttachmentsDialog({
             <input
               ref={input}
               type="file"
+              multiple
+              accept={ACCEPT}
               className="hidden"
               onChange={async (e) => {
-                await upload(e.target.files?.[0]);
+                const picked = Array.from(e.target.files ?? []);
                 e.target.value = '';
+                await upload(picked);
               }}
             />
             <button
@@ -210,7 +223,7 @@ export function AttachmentsDialog({
               onDrop={(e) => {
                 e.preventDefault();
                 setDrag(false);
-                void upload(e.dataTransfer.files?.[0]);
+                void upload(e.dataTransfer.files);
               }}
               className={cn(
                 'flex flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed px-4 py-7 text-center transition-colors disabled:opacity-60',
@@ -221,9 +234,9 @@ export function AttachmentsDialog({
                 {busy ? <Loader2 className="size-5 animate-spin" /> : <UploadCloud className="size-5" />}
               </span>
               <span className="text-[14px] text-muted-foreground">
-                Faylni shu yerga tashlang yoki <span className="font-semibold text-[var(--color-primary-hex)]">tanlang</span>
+                Fayllarni shu yerga tashlang yoki <span className="font-semibold text-[var(--color-primary-hex)]">tanlang</span> (bir nechtasini birdan ham)
               </span>
-              <span className="text-[12px] text-[var(--color-text-faint)]">10 MB gacha</span>
+              <span className="text-[12px] text-[var(--color-text-faint)]">PDF, JPG, PNG, DOC(X), XLS(X) · har biri 10 MB gacha</span>
             </button>
           </>
         )}
@@ -466,5 +479,62 @@ function Stat({ label, value, ok }: { label: string; value: string; ok?: boolean
       <div className="text-[11.5px] text-muted-foreground">{label}</div>
       <div className={cn('text-[15px] font-semibold tabular', ok ? 'text-[var(--tone-green-fg)]' : 'text-[var(--tone-amber-fg)]')}>{value}</div>
     </div>
+  );
+}
+
+/** «Oldingi hisobotdan to'ldirish» tasdig'i: qaysi hisobotdan, nechta katak, mavjud qiymatlar ustidan yoziladi */
+export function PrefillDialog({
+  open,
+  onOpenChange,
+  source,
+  cells,
+  overwrite,
+  onConfirm,
+}: {
+  open: boolean;
+  onOpenChange: (o: boolean) => void;
+  source: { campaignTitle: string; submittedAt: string } | null;
+  cells: number;
+  overwrite: number;
+  onConfirm: () => void;
+}) {
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="sm:max-w-md">
+        <DialogHeader>
+          <DialogTitle>Oldingi hisobotdan to&apos;ldirish</DialogTitle>
+          <DialogDescription>
+            {source ? (
+              <>
+                «{source.campaignTitle}» ({fmtDateTime(source.submittedAt)} da yuborilgan) hisobotidagi qiymatlar shu shaklga
+                ko&apos;chiriladi: <b className="text-foreground">{cells}</b> ta katak.
+              </>
+            ) : null}
+          </DialogDescription>
+        </DialogHeader>
+        <div className="space-y-2 text-[13.5px] text-muted-foreground">
+          {overwrite > 0 && (
+            <p className="rounded-lg border border-[var(--tone-amber-fg)]/30 bg-[var(--tone-amber-bg)] px-3 py-2 text-[var(--tone-amber-fg)]">
+              Hozir kiritilgan {overwrite} ta qiymat almashtiriladi.
+            </p>
+          )}
+          <p>To&apos;ldirilgach, har bir savolni tekshirib chiqing va o&apos;zgarganlarini tuzating. Kerak bo&apos;lsa, darhol chiqadigan «Bekor qilish» tugmasi bilan qaytarasiz.</p>
+        </div>
+        <DialogFooter>
+          <Button variant="outline" onClick={() => onOpenChange(false)}>
+            Bekor qilish
+          </Button>
+          <Button
+            onClick={() => {
+              onConfirm();
+              onOpenChange(false);
+            }}
+            disabled={cells === 0}
+          >
+            To&apos;ldirish
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
   );
 }

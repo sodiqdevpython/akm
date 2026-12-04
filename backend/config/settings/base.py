@@ -111,6 +111,9 @@ SESSION_COOKIE_SAMESITE = "Lax"
 SESSION_SAVE_EVERY_REQUEST = False
 AKM_SESSION_IDLE_SECONDS = 30 * 60
 AKM_SESSION_TOUCH_SECONDS = 60
+# «Meni eslab qol» belgilangan kirish: mutlaq muddat va faoliyatsizlik chegarasi shu (standart 7 kun) — brauzer yopilib,
+# ertasi kuni qaytilsa ham sessiya tirik. Belgilanmagan kirish — yuqoridagi 8 soat / 30 daqiqa qoidasi.
+AKM_SESSION_REMEMBER_SECONDS = int(env("AKM_SESSION_REMEMBER_SECONDS") or 7 * 24 * 60 * 60)
 
 # CSRF: o'zgartiruvchi so'rovlarda `X-CSRFToken` sarlavhasi = `akm_csrftoken` cookie qiymati (GET /api/auth/me beradi).
 CSRF_COOKIE_NAME = "akm_csrftoken"

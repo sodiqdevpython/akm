@@ -316,6 +316,20 @@ def open_campaign(manager: APIClient, templates: Iterable[Template | int], **ove
     return create_published(manager, templates, **{**open_dates(), **over})
 
 
+def schedule_open(campaign: Any, opens_at: str) -> None:
+    """E'lon qilingan e'lonning ochilish vaqtini kelajakka qo'yadi (bazada, API'siz).
+
+    2026-12-04 dan beri `publish` e'lonni darhol ochadi (kelajakdagi `opensAt` e'lon qilish paytiga tushiriladi), shuning
+    uchun «hali ochilmagan» holat API orqali hosil bo'lmaydi — faqat eski (oldin rejalashtirilgan) yozuvlarda qoladi.
+    Yuborish himoyasi (6-invariant) shu holat uchun saqlangan va shu yordamchi bilan tekshiriladi."""
+    from apps.campaigns.models import Campaign
+    from apps.core.admin_base import raw_save
+
+    obj = Campaign.objects.get(pk=pk_of(campaign))
+    obj.opens_at = parse_time(opens_at)
+    raw_save(obj)
+
+
 def only(*orgs: Organization) -> dict[str, Any]:
     """`audience` — faqat berilgan tashkilotlar."""
     return {"levels": [], "orgIds": [org.pk for org in orgs]}

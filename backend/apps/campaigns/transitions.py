@@ -78,11 +78,14 @@ def publish(request: Request, pk: int, data: Any = None) -> Campaign:
 
     campaign.status = CampaignStatus.PUBLISHED
     campaign.published_at = timezone.now()
+    # loyiha egasi qarori (2026-12-04): hisobot yuborilgan paytdan darhol ochiq — kelajakdagi ochilish sanasi bo'lmaydi
+    if campaign.opens_at > campaign.published_at:
+        campaign.opens_at = campaign.published_at
     campaign.published_by = request.user
     campaign.scoring_snapshot = scoring_settings.current()
     try:
         with transaction.atomic():
-            campaign.save(update_fields=["status", "published_at", "published_by", "scoring_snapshot"])
+            campaign.save(update_fields=["status", "published_at", "published_by", "scoring_snapshot", "opens_at"])
     except IntegrityError as e:  # qisman unikal indeks: shu davr bir vaqtda boshqa e'lon bilan band qilingan
         raise StateConflict(f"{campaign.period}: bu davr uchun e'lon allaqachon mavjud") from e
 

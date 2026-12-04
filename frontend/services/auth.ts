@@ -6,7 +6,7 @@ import { useSession } from './session';
 import { afterAuth, flushQueue, isDrfMode, isServerMode, resetToBase, type MeResponse } from './sync';
 import * as drf from './drf';
 
-/** Demo kirish yo'llari (foydalanuvchi almashtirgich, OneID/E-IMZO demo): NEXT_PUBLIC_DEMO=0 bo'lsa o'chiq */
+/** Demo kirish yo'llari (foydalanuvchi almashtirgich): NEXT_PUBLIC_DEMO=0 bo'lsa o'chiq */
 export const DEMO_LOGIN_ENABLED = process.env.NEXT_PUBLIC_DEMO !== '0';
 
 export class AuthError extends Error {
@@ -39,11 +39,19 @@ function localLogin(userId: string, roles: Role[], role?: Role | null): { role: 
   return { role: r };
 }
 
-/** Login + parol + 2FA kodi. Qaytaradi: tanlangan rol (ko'p rolli foydalanuvchida null — /role sahifasi). */
-export async function loginWithPassword(user: { id: string; login: string; roles: Role[] }, password: string, code: string): Promise<Role | null> {
+/** Eski Next demo serveri (`/api/auth/login`) hali 2FA kodini kutadi — SMS bosqichi UI'dan olib tashlangan */
+const LEGACY_DEMO_CODE = '123456';
+
+/** Login + parol. `remember` — «Meni eslab qol» (DRF: sessiya 7 kun). Qaytaradi: tanlangan rol (ko'p rolli
+ *  foydalanuvchida null — /role sahifasi). */
+export async function loginWithPassword(
+  user: { id: string; login: string; roles: Role[] },
+  password: string,
+  opts: { remember?: boolean } = {},
+): Promise<Role | null> {
   if (isDrfMode()) {
-    // haqiqiy backend: login + parol (SMS / E-IMZO hozircha yo'q)
-    const me = await drf.login(user.login, password).catch((e: Error & { code?: string }) => {
+    // haqiqiy backend: login + parol
+    const me = await drf.login(user.login, password, Boolean(opts.remember)).catch((e: Error & { code?: string }) => {
       throw new AuthError(e.message, e.code ?? 'error');
     });
     await afterAuth(me);
@@ -51,17 +59,17 @@ export async function loginWithPassword(user: { id: string; login: string; roles
   }
   if (!isServerMode()) return localLogin(user.id, user.roles).role;
   await flushQueue();
-  const me = await post('/api/auth/login', { username: user.login, password, code });
+  const me = await post('/api/auth/login', { username: user.login, password, code: LEGACY_DEMO_CODE });
   await afterAuth(me);
   return me.role;
 }
 
-/** Demo kirish (OneID / E-IMZO tugmalari, foydalanuvchi almashtirgich) */
-export async function loginDemo(user: { id: string; roles: Role[] }, opts: { role?: Role; provider?: 'oneid' | 'eimzo' | 'demo' } = {}): Promise<Role | null> {
+/** Demo kirish (foydalanuvchi almashtirgich) */
+export async function loginDemo(user: { id: string; roles: Role[] }, opts: { role?: Role } = {}): Promise<Role | null> {
   if (isDrfMode()) throw new AuthError('Demo kirish haqiqiy backend rejimida mavjud emas — login va parol bilan kiring', 'demo_disabled');
   if (!isServerMode()) return localLogin(user.id, user.roles, opts.role).role;
   await flushQueue();
-  const me = await post('/api/auth/login', { provider: opts.provider ?? 'demo', userId: user.id, role: opts.role });
+  const me = await post('/api/auth/login', { provider: 'demo', userId: user.id, role: opts.role });
   await afterAuth(me);
   return me.role;
 }

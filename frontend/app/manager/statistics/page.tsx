@@ -52,7 +52,7 @@ export default function StatisticsPage() {
   const [compareSel, setCompare] = useState<PeriodKey[]>([]);
   const compare = useMemo(() => compareSel.filter((x) => comparable.includes(x)), [compareSel, comparable]);
   const codes = useMemo(() => codesFor(src, p), [src, p]);
-  const [codeSel, setCode] = useState('J1');
+  const [codeSel, setCode] = useState('');
   const code = codes.includes(codeSel) ? codeSel : codes[0];
   const [cell, setCell] = useState<{ row: string; col: string } | null>(null);
   const [scope, setScope] = useState<Scope>({ level: 'republic' });
@@ -116,7 +116,7 @@ export default function StatisticsPage() {
         return { name: c, ws: buildSheet(t, values, { title: `${c}. ${t.title}`, orgName: `${scopeName} bo'yicha jami`, period: periodTitle(p), subtitle: `Ma'lumotlar: ${dataFilterLabel(acceptedOnly)} · Qamrov: ${sd.coverage.included}/${sd.coverage.expected} hisobot · ${pState?.final ? "Yakuniy ma'lumot" : "Dastlabki ma'lumot — hisobot yuborish yopilmagan"}` }).ws };
       })
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
-    downloadWorkbook(sheets, `${scopeName.replace(/\s+/g, '_')}_${p}_J1-J10`);
+    downloadWorkbook(sheets, `${scopeName.replace(/\s+/g, '_')}_${p}_shakllar`);
   };
 
   const chartData = (breakdown.value?.rows ?? []).map((r) => ({ name: r.name, value: r.values[last] ?? 0 })).sort((a, b) => b.value - a.value);
@@ -173,7 +173,7 @@ export default function StatisticsPage() {
         <div className="ml-auto flex flex-wrap items-center gap-2.5">
           <DataFilter acceptedOnly={acceptedOnly} onAcceptedOnly={setAcceptedOnly} />
           <Button onClick={exportOfficial}>
-            <Download /> Eksport <span className="hidden sm:inline">(J1–J10)</span>
+            <Download /> Eksport <span className="hidden sm:inline">(barcha shakllar)</span>
           </Button>
         </div>
       </div>

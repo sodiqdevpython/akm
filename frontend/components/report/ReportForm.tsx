@@ -370,7 +370,7 @@ export function Field(p: FieldProps) {
           ? `${p.attachments} ta fayl`
           : ro
             ? "fayl yo'q"
-            : "Rasm / fayl biriktirish"}
+            : "Rasm / fayllar biriktirish"}
       </Button>
     );
   } else if (vt === "enum") {

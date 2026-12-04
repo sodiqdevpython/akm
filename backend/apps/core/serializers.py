@@ -97,6 +97,9 @@ class NumberField(serializers.Field):
 class LoginSerializer(UzSerializer):
     login = serializers.CharField(max_length=150, help_text="Login (katta-kichik harf farqlanmaydi)")
     password = serializers.CharField(max_length=256, trim_whitespace=False, write_only=True, style={"input_type": "password"})
+    remember = serializers.BooleanField(
+        required=False, default=False, help_text="«Meni eslab qol»: sessiya 8 soat / 30 daqiqa o'rniga uzoq (standart 7 kun)"
+    )
 
 
 class RoleSerializer(UzSerializer):

@@ -40,7 +40,9 @@ const REMAINING: SubmissionStatus[] = ['not_started', 'draft', 'returned'];
  * "Demo javoblar" (70% ni ko'rib chiqishsiz qabul qiladi) — faqat demo rejimida: NEXT_PUBLIC_DEMO=1,
  * yoki o'rnatilmagan bo'lsa — development'da ko'rinadi, production build'da yashirin.
  */
-const DEMO_TOOLS = process.env.NEXT_PUBLIC_DEMO ? process.env.NEXT_PUBLIC_DEMO === '1' : process.env.NODE_ENV !== 'production';
+// «Demo javoblar» (javob imitatsiyasi) — faqat backendsiz lokal demo rejimida; haqiqiy serverda yo'q
+const DEMO_TOOLS =
+  process.env.NEXT_PUBLIC_AKM_DRF !== '1' && (process.env.NEXT_PUBLIC_DEMO ? process.env.NEXT_PUBLIC_DEMO === '1' : process.env.NODE_ENV !== 'production');
 
 /** Matritsa katagi rangi — holat bo'yicha (Tailwind uchun statik) */
 const CELL: Record<SubmissionStatus, string> = {
@@ -530,11 +532,9 @@ export default function CampaignMonitorPage() {
           toast.success("Yuborildi");
         }}
       >
-        {new Date(campaign.opensAt) > now && (
-          <p className="rounded-xl border bg-[var(--color-subtle)] px-4 py-3 text-[13px] text-muted-foreground">
-            Ochilish sanasi {fmtDateTime(campaign.opensAt)} — shu paytgacha hisobot yuborish «rejalashtirilgan» bo&apos;ladi, AKMlar yubora olmaydi.
-          </p>
-        )}
+        <p className="rounded-xl border bg-[var(--color-subtle)] px-4 py-3 text-[13px] text-muted-foreground">
+          Yuborilgan zahoti AKMlar to&apos;ldirib yuborishni boshlashi mumkin.
+        </p>
       </ConfirmDialog>
       <ConfirmDialog
         open={confirm === 'delete'}

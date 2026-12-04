@@ -7,7 +7,6 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from '@/lib/zod';
 import { toast } from 'sonner';
 import {
-  ArrowLeft,
   BarChart3,
   Bell,
   Building2,
@@ -16,7 +15,6 @@ import {
   Eye,
   EyeOff,
   FileText,
-  KeyRound,
   LayoutDashboard,
   LibraryBig,
   Loader2,
@@ -26,17 +24,15 @@ import {
   MessageSquareText,
   Search,
   Settings,
-  ShieldCheck,
   UserRound,
 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
-import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { useDb } from '@/services/store';
 import { useSession } from '@/services/session';
-import { DEMO_LOGIN_ENABLED, loginDemo, loginWithPassword } from '@/services/auth';
+import { DEMO_LOGIN_ENABLED, loginWithPassword } from '@/services/auth';
 import { DRF_ENABLED } from '@/services/drf';
 import { useHydrated } from '@/services/hooks';
 import { OrgAvatar } from '@/components/common/visual';
@@ -44,16 +40,13 @@ import { IconHalo } from '@/components/common/states';
 import { TONE } from '@/components/common/badges';
 import { cn } from '@/lib/utils';
 import { destinationFor, readNextParam } from '@/components/shell/nextPath';
-import type { Role, User } from '@/types';
+import type { Role } from '@/types';
 
 const schema = z.object({
   login: z.string().min(2, 'Loginni kiriting'),
   password: z.string().min(4, "Parol kamida 4 belgi bo'lishi kerak"),
 });
 type Form = z.infer<typeof schema>;
-
-const DEMO_CODE = '123456';
-const RESEND_SECONDS = 60;
 
 const ROLE_CHIP: Record<Role, { label: string; cls: string }> = {
   akm: { label: 'AKM', cls: TONE.green },
@@ -63,7 +56,7 @@ const ROLE_CHIP: Record<Role, { label: string; cls: string }> = {
 
 const SLIDES = [
   { title: 'Hududiy AKMlar monitoringi bitta panelda', desc: "Hisobotlar, tekshiruv natijalari va hududlar reytingi — barchasi bir joyda, kuzatish uchun qulay ko'rinishda." },
-  { title: 'Hisobotlar avtomatik tekshiriladi', desc: "J1–J10 shakllari onlayn to'ldiriladi, xatolar darhol ko'rsatiladi va sifat ballga aylanadi." },
+  { title: 'Hisobotlar avtomatik tekshiriladi', desc: "Hisobot shakllari onlayn to'ldiriladi, xatolar darhol ko'rsatiladi va sifat ballga aylanadi." },
   { title: 'Respublika tahlili bir qarashda', desc: "Hududlar reytingi, dinamika va anomaliyalar — qaror qabul qilish uchun tayyor ko'rsatkichlar." },
 ];
 
@@ -353,28 +346,15 @@ export default function LoginPage() {
   const hydrated = useHydrated();
   const users = useDb((s) => s.users);
   const session = useSession();
-  const [pending, setPending] = useState<User | null>(null);
-  // 2FA bosqichida server kirishi uchun (faqat xotirada, saqlanmaydi)
-  const [password, setPassword] = useState('');
-  const [code, setCode] = useState('');
-  const [codeError, setCodeError] = useState(false);
   const [busy, setBusy] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
-  const [remember, setRemember] = useState(true);
-  const [seconds, setSeconds] = useState(RESEND_SECONDS);
-  const [provider, setProvider] = useState<null | 'oneid' | 'eimzo'>(null);
+  // «Meni eslab qol»: belgilansa server sessiyani 7 kun saqlaydi (aks holda 8 soat, 30 daqiqa harakatsizlikda yopiladi)
+  const [remember, setRemember] = useState(false);
   const { register, handleSubmit, formState, setError, setValue, clearErrors } = useForm<Form>({ resolver: zodResolver(schema), defaultValues: { login: '', password: '' } });
 
   useEffect(() => {
     if (hydrated && session.userId && session.role) router.replace(destinationFor(session.role, readNextParam()));
   }, [hydrated, session.userId, session.role, router]);
-
-  // SMS kodni qayta yuborish taymeri
-  useEffect(() => {
-    if (!pending || seconds <= 0) return;
-    const t = setTimeout(() => setSeconds((s) => s - 1), 1000);
-    return () => clearTimeout(t);
-  }, [pending, seconds]);
 
   const go = (role: Role | null) => {
     const next = readNextParam();
@@ -382,71 +362,22 @@ export default function LoginPage() {
     else router.push(next ? `/role?next=${encodeURIComponent(next)}` : '/role');
   };
 
-  // OneID / E-IMZO (demo): foydalanuvchi tanlanadi — server rejimida sessiya serverda ochiladi
-  const finishDemo = async (u: User, via: 'oneid' | 'eimzo') => {
+  const onSubmit = async (f: Form) => {
+    let user: { id: string; login: string; roles: Role[] } = { id: '', login: f.login.trim(), roles: [] };
+    if (!DRF_ENABLED) {
+      // lokal (demo) rejim: foydalanuvchi brauzerdagi ro'yxatdan
+      const u = users.find((x) => x.login.toLowerCase() === f.login.trim().toLowerCase());
+      if (!u) {
+        setError('login', { message: 'Bunday foydalanuvchi topilmadi' });
+        return;
+      }
+      user = u;
+    }
     setBusy(true);
     try {
-      go(await loginDemo(u, { provider: via }));
+      go(await loginWithPassword(user, f.password, { remember }));
     } catch (e) {
       toast.error((e as Error).message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
-  const sendCode = () => {
-    setSeconds(RESEND_SECONDS);
-    toast.info(`SMS kod yuborildi (demo): ${DEMO_CODE}`, { id: 'sms-code', duration: 8000 });
-  };
-
-  const onSubmit = async (f: Form) => {
-    setBusy(true);
-    await new Promise((r) => setTimeout(r, 400));
-    setBusy(false);
-    if (DRF_ENABLED) {
-      // haqiqiy backend: foydalanuvchilar ro'yxati brauzerda yo'q, SMS bosqichi ham — to'g'ridan-to'g'ri login + parol
-      setBusy(true);
-      try {
-        go(await loginWithPassword({ id: '', login: f.login.trim(), roles: [] }, f.password, ''));
-      } catch (e) {
-        toast.error((e as Error).message);
-      } finally {
-        setBusy(false);
-      }
-      return;
-    }
-    const u = users.find((x) => x.login.toLowerCase() === f.login.trim().toLowerCase());
-    if (!u) {
-      setError('login', { message: 'Bunday foydalanuvchi topilmadi' });
-      return;
-    }
-    setCode('');
-    setCodeError(false);
-    setPassword(f.password);
-    setPending(u);
-    sendCode();
-  };
-
-  const verify = async () => {
-    setBusy(true);
-    await new Promise((r) => setTimeout(r, 350));
-    setBusy(false);
-    if (code !== DEMO_CODE) {
-      setCodeError(true);
-      toast.error("Kod noto'g'ri");
-      return;
-    }
-    setBusy(true);
-    try {
-      const role = await loginWithPassword(pending!, password, code);
-      setPassword('');
-      // SMS kod xabari panelga o'tib ketmasin
-      toast.dismiss('sms-code');
-      go(role);
-    } catch (e) {
-      const err = e as Error & { code?: string };
-      if (err.code === 'bad_code') setCodeError(true);
-      toast.error(err.message);
     } finally {
       setBusy(false);
     }
@@ -465,8 +396,7 @@ export default function LoginPage() {
 
         <main className="flex flex-1 items-center justify-center py-8">
           <div className="w-full max-w-[440px]">
-            {!pending ? (
-              <div className="fade-in-up">
+            <div className="fade-in-up">
                 <div className="flex flex-col items-center text-center">
                   <IconHalo size="lg">
                     <UserRound />
@@ -534,7 +464,7 @@ export default function LoginPage() {
                     </label>
                     <button
                       type="button"
-                      onClick={() => toast.info("Parolni tiklash uchun tizim administratoriga murojaat qiling. Demo rejimda istalgan parol qabul qilinadi.")}
+                      onClick={() => toast.info('Parolni tiklash uchun tizim administratoriga murojaat qiling.')}
                       className="text-[14px] font-medium text-[var(--color-primary-hex)] hover:underline"
                     >
                       Parolni unutdingizmi?
@@ -546,27 +476,11 @@ export default function LoginPage() {
                   </Button>
                 </form>
 
-                {DEMO_LOGIN_ENABLED && (
-                  <>
-                    <div className="my-6 flex items-center gap-3 text-[12px] text-[var(--color-text-faint)]">
-                      <div className="h-px flex-1 bg-border" /> yoki <div className="h-px flex-1 bg-border" />
-                    </div>
-                    <div className="grid grid-cols-2 gap-3">
-                      <Button variant="outline" className="h-11 rounded-[12px]" onClick={() => setProvider('oneid')}>
-                        <ShieldCheck className="text-[var(--tone-sky-fg)]" /> OneID
-                      </Button>
-                      <Button variant="outline" className="h-11 rounded-[12px]" onClick={() => setProvider('eimzo')}>
-                        <KeyRound className="text-[var(--tone-green-fg)]" /> E-IMZO
-                      </Button>
-                    </div>
-                  </>
-                )}
-
-                {/* demo foydalanuvchilar */}
+                {/* demo foydalanuvchilar — faqat lokal (backendsiz) demo rejimida; haqiqiy serverda ko'rsatilmaydi */}
+                {DEMO_LOGIN_ENABLED && !DRF_ENABLED && users.length > 0 && (
                 <div className="mt-6 rounded-2xl border bg-secondary p-1">
                   <div className="flex items-center justify-between px-3 pt-2 pb-2">
                     <span className="mono-label">Demo foydalanuvchilar</span>
-                    <span className="text-[12px] text-[var(--color-text-faint)]">parol — istalgan</span>
                   </div>
                   <div className="divide-y overflow-hidden rounded-[12px] border bg-card">
                     {users.map((u) => (
@@ -596,92 +510,13 @@ export default function LoginPage() {
                     ))}
                   </div>
                 </div>
-                <p className="mt-4 text-center text-[12.5px] text-[var(--color-text-faint)]">OneID va E-IMZO · ikki bosqichli SMS tasdiqlash · sessiya 30 daqiqada yopiladi</p>
-              </div>
-            ) : (
-              <div className="fade-in-up">
-                <div className="flex flex-col items-center text-center">
-                  <IconHalo size="lg">
-                    <MessageSquareText />
-                  </IconHalo>
-                  <h1 className="mt-5 text-[26px] leading-tight font-semibold tracking-[-0.02em]">Ikki bosqichli tasdiqlash</h1>
-                  <p className="mt-2 text-[15px] text-muted-foreground">
-                    6 xonali tasdiqlash kodi quyidagi raqamga yuborildi
-                    <span className="mt-0.5 block font-medium text-foreground">{pending.phone ?? '+998 ** *** ** **'}</span>
-                  </p>
-                  <span className="mt-3 inline-flex h-[24px] items-center gap-1.5 rounded-full bg-[var(--color-primary-soft)] px-2.5 text-[12.5px] font-medium text-[var(--color-primary-hex)]">
-                    Demo kod: <span className="font-semibold tabular">{DEMO_CODE}</span>
-                  </span>
-                </div>
-
-                {/* 6 ta katak: ko'rinadigan qutilar + shaffof input */}
-                <label className="relative mt-8 grid grid-cols-6 gap-2 sm:gap-3">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <span
-                      key={i}
-                      className={cn(
-                        'flex h-14 items-center justify-center rounded-[12px] border bg-card text-[22px] font-semibold tabular shadow-[var(--shadow-xs)] transition',
-                        codeError
-                          ? 'border-destructive text-destructive'
-                          : i === code.length
-                            ? 'border-[var(--brand)] ring-3 ring-[var(--brand)]/15'
-                            : i < code.length
-                              ? 'border-foreground/30'
-                              : 'border-input',
-                      )}
-                    >
-                      {code[i] ?? (i === code.length && !codeError ? <span className="h-6 w-px animate-pulse bg-[var(--brand)]" /> : '')}
-                    </span>
-                  ))}
-                  <input
-                    aria-label="SMS kod"
-                    aria-invalid={codeError}
-                    inputMode="numeric"
-                    autoComplete="one-time-code"
-                    maxLength={6}
-                    value={code}
-                    onChange={(e) => {
-                      setCode(e.target.value.replace(/\D/g, '').slice(0, 6));
-                      setCodeError(false);
-                    }}
-                    onKeyDown={(e) => e.key === 'Enter' && verify()}
-                    className="absolute inset-0 cursor-text opacity-0"
-                    autoFocus
-                  />
-                </label>
-                {codeError && (
-                  <div className="mt-3">
-                    <FieldError message="Kod noto'g'ri. Qaytadan kiriting." />
-                  </div>
                 )}
-
-                <Button className="mt-6 h-12 w-full rounded-[12px] text-[15px]" onClick={verify} disabled={busy || code.length !== 6}>
-                  {busy && <Loader2 className="animate-spin" />} Tasdiqlash va davom etish
-                </Button>
-
-                <div className="mt-6 text-center text-[14px] text-muted-foreground">
-                  {seconds > 0 ? (
-                    <>
-                      Kodni qayta yuborish: <span className="font-semibold text-foreground tabular">0:{String(seconds).padStart(2, '0')}</span>
-                    </>
-                  ) : (
-                    <>
-                      Kod kelmadimi?{' '}
-                      <button type="button" onClick={sendCode} className="font-medium text-[var(--color-primary-hex)] hover:underline">
-                        Qayta yuborish
-                      </button>
-                    </>
-                  )}
-                </div>
-                <button
-                  type="button"
-                  className="mx-auto mt-3 flex items-center gap-1.5 text-[14px] font-medium text-muted-foreground transition hover:text-foreground"
-                  onClick={() => setPending(null)}
-                >
-                  <ArrowLeft className="size-4" /> Boshqa hisob bilan kirish
-                </button>
+                <p className="mt-4 text-center text-[12.5px] text-[var(--color-text-faint)]">
+                  {remember
+                    ? "Shu brauzerda 7 kungacha qayta kirish shart emas — umumiy kompyuterda belgilamang"
+                    : "Sessiya 30 daqiqa harakatsizlikdan so'ng yopiladi"}
+                </p>
               </div>
-            )}
           </div>
         </main>
 
@@ -691,37 +526,6 @@ export default function LoginPage() {
       {/* o'ng: ko'k panel */}
       <ShowcasePanel />
 
-      <Dialog open={provider !== null} onOpenChange={(o) => !o && setProvider(null)}>
-        <DialogContent className="sm:max-w-md">
-          <DialogHeader>
-            <DialogTitle>{provider === 'oneid' ? 'OneID orqali kirish' : 'E-IMZO kaliti bilan kirish'} (demo)</DialogTitle>
-            <DialogDescription>
-              {provider === 'oneid' ? "Haqiqiy OneID integratsiyasi 2-bosqichda. Demo uchun foydalanuvchini tanlang." : "Demo: kompyuterdagi ERI kalitlari ro'yxati imitatsiyasi."}
-            </DialogDescription>
-          </DialogHeader>
-          <div className="divide-y overflow-hidden rounded-[12px] border">
-            {users.map((u) => (
-              <button
-                key={u.id}
-                className="flex w-full items-center gap-3 px-3 py-2.5 text-left text-sm transition hover:bg-[var(--color-subtle)]"
-                disabled={busy}
-                onClick={() => {
-                  const via = provider === 'eimzo' ? 'eimzo' : 'oneid';
-                  setProvider(null);
-                  void finishDemo(u, via);
-                }}
-              >
-                <OrgAvatar name={u.fullName} size="sm" />
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-medium">{u.fullName}</span>
-                  <span className="block truncate text-xs text-muted-foreground">{provider === 'eimzo' ? `STIR: 3${u.id.length}${u.login.length}0417${u.fullName.length}` : u.position}</span>
-                </span>
-                {provider === 'eimzo' ? <KeyRound className="size-4 shrink-0 text-[var(--tone-green-fg)]" /> : <ShieldCheck className="size-4 shrink-0 text-[var(--tone-sky-fg)]" />}
-              </button>
-            ))}
-          </div>
-        </DialogContent>
-      </Dialog>
     </div>
   );
 }

@@ -45,7 +45,7 @@ type Kind = 'rep' | 'reg' | 'dis';
 type Format = 'XLSX' | 'PDF';
 
 const KINDS: Record<Kind, { title: string; formats: Format[]; hint: string }> = {
-  rep: { title: "Respublika yig'masi (J1–J10)", formats: ['XLSX', 'PDF'], hint: 'Rasmiy shakllar, respublika bo\'yicha jami' },
+  rep: { title: "Respublika yig'masi (barcha shakllar)", formats: ['XLSX', 'PDF'], hint: 'Rasmiy shakllar, respublika bo\'yicha jami' },
   reg: { title: 'Hududlar kesimi (KPI)', formats: ['XLSX'], hint: "14 hudud × barcha KPI" },
   dis: { title: 'Hisobot intizomi', formats: ['XLSX'], hint: "Har bir AKM va hududlar bo'yicha" },
 };
@@ -223,7 +223,7 @@ export default function ExportsPage() {
       icon: Layers,
       tone: 'blue',
       format: 'XLSX',
-      title: "Respublika yig'masi (J1–J10, rasmiy format)",
+      title: "Respublika yig'masi (barcha shakllar, rasmiy format)",
       desc: "Amaldagi Excel ko'rinishida: sarlavhalar, T/r, A-B-D harflari. Filtr va qamrov har varaq sarlavhasida.",
       contents: ['Har bir shakl — alohida varaq', 'Respublika bo\'yicha jami'],
     },

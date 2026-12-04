@@ -54,6 +54,7 @@ from .utils import (
     oracle,
     post_validate,
     save,
+    schedule_open,
     stored,
     sub_id,
     validate,
@@ -420,6 +421,7 @@ def test_yopilgan_elon_muammosi(manager: APIClient, district_akm: APIClient, cam
 def test_hali_ochilmagan_elon_muammosi(manager: APIClient, district_akm: APIClient, world: World, opens_at: Any, shown: str) -> None:
     opens = opens_at if isinstance(opens_at, str) else iso(opens_at)
     campaign = open_campaign(manager, [world.j1], opensAt=opens, deadline="2031-04-01T18:00:00+05:00")
+    schedule_open(campaign, opens)  # eski (rejalashtirilgan) e'lon — API endi darhol ochadi
     own = sub_id(campaign, world.tree.kosonsoy, world.j1)
     save(district_akm, own, clean_values())
     body = validate(district_akm, own)

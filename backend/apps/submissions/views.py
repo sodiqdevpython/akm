@@ -396,6 +396,24 @@ class VersionDetailView(NoStoreMixin, APIView):
         return Response(payloads.version(services.version_of(request, pk, number)))
 
 
+class PrefillSourceView(NoStoreMixin, APIView):
+    """Oldingi hisobotdan to'ldirish manbai."""
+
+    allowed_roles = AKM_ONLY
+
+    @extend_schema(
+        operation_id="submissions_prefill_source",
+        tags=[TAG],
+        description=(
+            "Shu tashkilotning shu turdagi (shakl kodi bir xil) boshqa e'londagi eng oxirgi yuborilgan hisoboti qiymatlari — "
+            "yangi hisobotni oldindan to'ldirish uchun. Hech narsa saqlanmaydi. Yo'q bo'lsa — `{source: null}`."
+        ),
+        responses={200: OpenApiTypes.OBJECT, 401: NOT_AUTHENTICATED, 403: OWNER_ONLY, 404: NOT_FOUND},
+    )
+    def get(self, request: Request, pk: int) -> Response:
+        return Response({"source": services.prefill_source(request, pk)})
+
+
 class OrgResultView(NoStoreMixin, APIView):
     """Tashkilotning e'lon bo'yicha bali."""
 

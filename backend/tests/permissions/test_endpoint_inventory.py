@@ -76,6 +76,7 @@ INVENTORY: dict[str, dict[str, object]] = {
     "api/submissions/org-result": {"get": ANY_ROLE},
     "api/submissions/<int:pk>": {"get": ANY_ROLE},
     "api/submissions/<int:pk>/values": {"patch": AKM},
+    "api/submissions/<int:pk>/prefill-source": {"get": AKM},  # oldingi hisobotdan to'ldirish (faqat o'qish)
     "api/submissions/<int:pk>/validate": {"post": ANY_ROLE},
     "api/submissions/<int:pk>/comments": {"post": AKM},
     "api/submissions/<int:pk>/comments/<int:comment_id>/resolve": {"post": AKM_OR_MANAGER},

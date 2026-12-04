@@ -349,3 +349,40 @@ def org_result(request: Request, campaign_id: int, org_id: int | None) -> dict[s
     if result is None:
         raise NotFound()
     return result
+
+
+# ───────────── oldingi hisobotdan to'ldirish ─────────────
+
+
+def prefill_source(request: Request, pk: int) -> dict[str, Any] | None:
+    """Shu tashkilotning shu turdagi (shakl kodi bir xil) oxirgi yuborilgan hisoboti — yangi hisobotni oldindan to'ldirish uchun.
+
+    Manba — boshqa e'londagi hisobotning oxirgi yuborish nusxasi (`SubmissionVersion`: yuborilgan paytdagi qiymatlar).
+    Hech narsa yozilmaydi: mijoz qiymatlarni o'z tahririga qo'yadi, foydalanuvchi tekshirib, avtosaqlash orqali saqlaydi.
+    Topilmasa — `None`. Faqat AKMning o'z hisoboti (`owned` emas — qulf kerak emas).
+    """
+    scope = current_scope(request)
+    sub = readable(scope, pk)
+    if not scope.is_own_org(sub.organization_id):
+        raise PermissionDenied()
+    version = (
+        SubmissionVersion.objects.select_related("submission__campaign", "submission__template")
+        .filter(
+            submission__organization_id=sub.organization_id,
+            submission__template__code=sub.template.code,
+        )
+        .exclude(submission__campaign_id=sub.campaign_id)
+        .order_by("-created_at", "-pk")
+        .first()
+    )
+    if version is None:
+        return None
+    source = version.submission
+    return {
+        "submissionId": str(source.pk),
+        "campaignTitle": source.campaign.title,
+        "period": source.campaign.period,
+        "submittedAt": version.created_at.isoformat(),
+        "values": version.values or {},
+        "dynamicRows": version.dynamic_rows or {},
+    }

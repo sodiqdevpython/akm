@@ -36,16 +36,17 @@ export default function RegionPage() {
   const src = useSource();
   const campaign = useOrgActiveCampaign(org?.id);
   const orgs = useOrgs();
-  const [code, setCode] = useState('J1');
+  const [codeSel, setCode] = useState('');
   const [withRegional, setWithRegional] = useState(false);
 
   const districts = useMemo(() => (org ? orgs.filter((o) => o.parentId === org.id && o.status === 'active').sort((a, b) => a.shortName.localeCompare(b.shortName, 'uz')) : []), [orgs, org]);
   const all = useMemo(() => (org ? [org, ...districts] : []), [org, districts]);
   const { results, ready, progress } = useCampaignResults(campaign?.id, all.map((o) => o.id));
   const aggOrgs = withRegional ? all : districts;
-  const agg = useAggregate(campaign, code, aggOrgs);
-
   const codes = useMemo(() => (campaign ? campaign.templateIds.map((x) => src.template(x.templateId)!.code) : []), [campaign, src]);
+  // tanlanmagan bo'lsa (yoki shakl e'londa yo'q) — e'londagi birinchi shakl
+  const code = codes.includes(codeSel) ? codeSel : (codes[0] ?? '');
+  const agg = useAggregate(campaign, code, aggOrgs);
 
   if (!org) return <PageSkeleton />;
   if (org.level !== 'region') return <EmptyState title="Bu bo'lim faqat viloyat AKM uchun" icon={<MapPinned />} />;

@@ -391,9 +391,15 @@ export async function fetchMe(): Promise<DrfMe | null> {
   }
 }
 
-export async function login(loginName: string, password: string): Promise<DrfMe> {
+export async function login(loginName: string, password: string, remember = false): Promise<DrfMe> {
   if (!csrf()) await fetchMe().catch(() => null);
-  return toMe(await http('POST', '/auth/login', { login: loginName, password }, { quiet401: true }));
+  return toMe(await http('POST', '/auth/login', { login: loginName, password, remember }, { quiet401: true }));
+}
+
+/** Shu tashkilotning shu turdagi oxirgi yuborilgan hisoboti (oldindan to'ldirish uchun) — faqat o'qish, hech narsa yozilmaydi */
+export async function fetchPrefillSource(subId: string): Promise<J | null> {
+  const j = await http('GET', `/submissions/${N(subId)}/prefill-source`);
+  return j.source ?? null;
 }
 
 export async function chooseRole(role: Role): Promise<DrfMe> {

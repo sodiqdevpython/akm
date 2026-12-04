@@ -256,8 +256,15 @@ describe("e'lonlar holat mashinasi (Y13, O10, O12, O18)", () => {
     expect(camp(d2)).toBeUndefined();
   }, 10_000);
 
-  it("O18: ochilish sanasigacha AKM yubora olmaydi", async () => {
+  it("O18: e'lon qilingan zahoti ochiq — kelajakdagi ochilish sanasi e'lon qilish paytiga tushadi (2026-12-04 qarori)", async () => {
+    const fid = await campaignsApi.create(draft('2027-Q2', '2099-01-01T09:00:00+05:00'), true);
+    expect(new Date(camp(fid).opensAt).getTime()).toBeLessThanOrEqual(Date.now());
+  }, 10_000);
+
+  it("O18: ochilish sanasigacha AKM yubora olmaydi (eski, oldin rejalashtirilgan e'lon)", async () => {
     const fid = await campaignsApi.create(draft('2027-Q3', '2099-01-01T09:00:00+05:00'), true);
+    // API endi darhol ochadi — «hali ochilmagan» holat faqat eski yozuvlarda qoladi; himoya shu holat uchun
+    useDb.setState((st) => ({ campaigns: { ...st.campaigns, [fid]: { ...st.campaigns[fid], opensAt: '2099-01-01T09:00:00+05:00' } } }));
     const s = subsOf(fid).find((x) => x.orgId === KOSONSOY_ID)!;
     await expect(reportsApi.submit([s.id])).rejects.toThrow(/hali ochilmagan/);
   }, 10_000);

@@ -14,6 +14,7 @@ import {
   ChevronsRight,
   Clock,
   Cloud,
+  CopyCheck,
   Columns2,
   History,
   ListChecks,
@@ -57,6 +58,7 @@ import {
   AttachmentsDialog,
   CellHistoryDialog,
   ExcelImportDialog,
+  PrefillDialog,
   TextDialog,
 } from "./dialogs";
 import { SubmitDialog } from "./SubmitDialog";
@@ -85,6 +87,12 @@ import { periodTitle, periodShort } from "@/lib/periods";
 import { stripTemplate, type PyramidNode } from "@/lib/validation";
 import { justificationState } from "@/lib/scoring";
 import { FormFill } from "./FormSlides";
+import {
+  buildPrefill,
+  fetchPrefillSource,
+  type PrefillPlan,
+  type PrefillSource,
+} from "@/services/prefill";
 
 export function ReportWorkspace({
   subId,
@@ -141,7 +149,25 @@ export function ReportWorkspace({
     | { kind: "import" }
     | { kind: "submit" }
     | { kind: "return" }
+    | { kind: "prefill" }
   >(null);
+
+  /* ── AKM: oldingi (shu turdagi) hisobotdan to'ldirish — manba bo'lsagina tugma ko'rinadi ── */
+  const [prefill, setPrefill] = useState<PrefillSource | null>(null);
+  const [prefillPlan, setPrefillPlan] = useState<PrefillPlan | null>(null);
+  const canPrefill = mode === "akm" && !readOnly;
+  useEffect(() => {
+    if (!canPrefill || !subId) return;
+    let alive = true;
+    fetchPrefillSource(subId)
+      .catch(() => null)
+      .then((source) => {
+        if (alive) setPrefill(source);
+      });
+    return () => {
+      alive = false;
+    };
+  }, [canPrefill, subId]);
 
   /* ── boshqaruvchi: navbat, qabul shartlari, klaviatura ── */
   const campaigns = useCampaigns();
@@ -470,6 +496,28 @@ export function ReportWorkspace({
     if (blockers > 0) return;
     await ed.flushSave();
     setDialog({ kind: "submit" });
+  };
+
+  // reja tugma bosilganda hisoblanadi (joriy qiymatlar bilan), tasdiqlansa — shu reja qo'llanadi
+  const openPrefill = () => {
+    if (!prefill || !template || !ed.working) return;
+    setPrefillPlan(buildPrefill(template, ed.working, prefill));
+    setDialog({ kind: "prefill" });
+  };
+
+  const applyPrefill = () => {
+    const plan = prefillPlan;
+    if (!plan) return;
+    const { dynamicRows: dyn, values } = plan;
+    ed.setDynamicRows(dyn, (v) => {
+      for (const k of Object.keys(v)) delete v[k];
+      Object.assign(v, structuredClone(values));
+    });
+    toast.success(`${plan.cells} ta katak oldingi hisobotdan to'ldirildi`, {
+      description: "Har bir savolni tekshirib, o'zgarganlarini tuzating.",
+      action: { label: "Bekor qilish", onClick: () => ed.undo() },
+      duration: 10_000,
+    });
   };
 
   const panelContent = (
@@ -991,6 +1039,17 @@ export function ReportWorkspace({
       <div className="flex flex-wrap items-center gap-2 border-t bg-card px-3 py-3 md:px-5">
         {mode === "akm" && (
           <>
+            {canPrefill && prefill && (
+              <Button
+                variant="outline"
+                onClick={openPrefill}
+                title={`«${prefill.campaignTitle}» hisobotidagi qiymatlar bilan to'ldirish`}
+              >
+                <CopyCheck />{" "}
+                <span className="hidden sm:inline">Oldingi hisobotdan to&apos;ldirish</span>
+                <span className="sm:hidden">Oldingisidan</span>
+              </Button>
+            )}
             <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
               {blockers > 0 && !readOnly && (
                 <span
@@ -1263,6 +1322,14 @@ export function ReportWorkspace({
           minLength={0}
         />
       )}
+      <PrefillDialog
+        open={dialog?.kind === "prefill"}
+        onOpenChange={(o) => !o && setDialog(null)}
+        source={prefill}
+        cells={prefillPlan?.cells ?? 0}
+        overwrite={prefillPlan?.overwrite ?? 0}
+        onConfirm={applyPrefill}
+      />
       <AttachmentsDialog
         open={dialog?.kind === "attach"}
         onOpenChange={(o) => !o && setDialog(null)}

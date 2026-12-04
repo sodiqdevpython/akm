@@ -579,3 +579,50 @@ def test_upload_file_yordamchisi_standart_pdf() -> None:
     file = upload_file()
     assert (file.name, file.content_type) == ("dalil.pdf", "application/pdf")
     assert file.read().startswith(b"%PDF")
+
+
+def _office_zip(entries: list[str]) -> bytes:
+    import io
+    import zipfile
+
+    buffer = io.BytesIO()
+    with zipfile.ZipFile(buffer, "w") as archive:
+        for entry in entries:
+            archive.writestr(entry, "x")
+    return buffer.getvalue()
+
+
+def test_haqiqiy_docx_xlsx_qabul_qilinadi(district_akm: APIClient, own: int) -> None:
+    assert attach(district_akm, own, "hujjat.docx", _office_zip(["[Content_Types].xml", "word/document.xml"]))["size"] > 0
+    assert attach(district_akm, own, "jadval.xlsx", _office_zip(["[Content_Types].xml", "xl/workbook.xml"]))["size"] > 0
+
+
+@pytest.mark.parametrize(
+    ("name", "entries"),
+    [
+        ("makros.docx", ["[Content_Types].xml", "word/document.xml", "word/vbaProject.bin"]),
+        ("ichida-exe.xlsx", ["[Content_Types].xml", "xl/workbook.xml", "xl/media/dastur.exe"]),
+        ("ichida-skript.docx", ["[Content_Types].xml", "word/document.xml", "word/run.ps1"]),
+        ("oddiy-arxiv.docx", ["rasm.png", "matn.txt"]),
+        ("xlsx-emas.xlsx", ["[Content_Types].xml", "word/document.xml"]),
+    ],
+    ids=["docx-makros", "xlsx-exe", "docx-ps1", "docx-arxiv", "xlsx-docx-tuzilmasi"],
+)
+def test_office_arxiv_ichida_bajariladigan_yoki_begona_mazmun_rad_etiladi(
+    district_akm: APIClient, own: int, name: str, entries: list[str]
+) -> None:
+    """docx / xlsx — ZIP: ichida dastur, skript yoki makros bo'lsa, yoki Office tuzilmasi bo'lmasa — 400."""
+    before = database_state()
+    body = assert_error(post_attachment(district_akm, own, name, _office_zip(entries)), 400, "validation_error")
+    assert "file" in body["errors"]
+    assert database_state() == before
+
+
+@pytest.mark.parametrize(
+    "content",
+    [b"\x7fELF\x02\x01\x01", b"\xcf\xfa\xed\xfe\x07\x00", b"#!/bin/sh\nrm -rf /"],
+    ids=["elf", "mach-o", "shebang"],
+)
+def test_bajariladigan_mazmun_har_qanday_kengaytmada_rad_etiladi(district_akm: APIClient, own: int, content: bytes) -> None:
+    body = assert_error(post_attachment(district_akm, own, "hujjat.pdf", content), 400, "validation_error")
+    assert "Bajariladigan" in body["errors"]["file"][0]
