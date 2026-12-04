@@ -49,7 +49,7 @@ export default function RegionPage() {
 
   if (!org) return <PageSkeleton />;
   if (org.level !== 'region') return <EmptyState title="Bu bo'lim faqat viloyat AKM uchun" icon={<MapPinned />} />;
-  if (!campaign) return <EmptyState title="Faol e'lon yo'q" description="Yangi hisobot e'loni chiqqanda tuman AKMlarining holati shu yerda ko'rinadi." icon={<MapPinned />} />;
+  if (!campaign) return <EmptyState title="Faol hisobot yuborish yo'q" description="Yangi hisobot yuborish chiqqanda tuman AKMlarining holati shu yerda ko'rinadi." icon={<MapPinned />} />;
 
   type Row = { org: Organization; r: OrgCampaignResult | undefined };
   const codeOrder = (c: string) => {
@@ -88,7 +88,7 @@ export default function RegionPage() {
       header: 'Shakllar holati',
       cell: (x) => (
         <div className="flex flex-wrap gap-1">
-          {/* e'lon tartibida (har qatorda bir xil joyda) — ko'z bilan solishtirish oson */}
+          {/* hisobot yuborish tartibida (har qatorda bir xil joyda) — ko'z bilan solishtirish oson */}
           {[...(x.r?.parts ?? [])].sort((a, b) => codeOrder(a.code) - codeOrder(b.code)).map((p) => (
             <span key={p.code} className="inline-flex h-5 items-center gap-1 rounded-full border bg-card px-1.5 text-[11px] font-medium tabular" title={`${p.code}: ${t(`status.${p.status}`)}`}>
               <span className={cn('size-1.5 rounded-full', STATUS_DOT[p.status])} />
@@ -224,7 +224,7 @@ export default function RegionPage() {
             </ul>
           )}
         </Section>
-        <Section title="Tuman AKMlari reytingi" description="Joriy e'lon bo'yicha kutilayotgan ball">
+        <Section title="Tuman AKMlari reytingi" description="Joriy hisobot yuborish bo'yicha kutilayotgan ball">
           {!ready ? (
             // ro'yxat balandligi oldindan band — hisob tugaganda sahifa sakramaydi
             <div className="min-h-[400px]">

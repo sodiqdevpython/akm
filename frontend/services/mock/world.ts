@@ -620,7 +620,7 @@ export function buildWorld(nowDate = new Date()): World {
 function buildNotifications(current: Campaign, now: Date): AppNotification[] {
   const n = (x: Omit<AppNotification, 'read'> & { read?: boolean }): AppNotification => ({ read: false, ...x });
   return [
-    n({ id: 'n1', userRole: 'akm', kind: 'campaign_published', title: "Yangi hisobot e'loni", body: `${current.title} e'lon qilindi. 9 ta shakl.`, at: current.publishedAt!, href: '/akm/reports', read: true }),
+    n({ id: 'n1', userRole: 'akm', kind: 'campaign_published', title: "Yangi hisobot yuborish", body: `${current.title} yuborildi. 9 ta shakl.`, at: current.publishedAt!, href: '/akm/reports', read: true }),
     n({ id: 'n2', userRole: 'akm', orgId: SAMPLE_ORG_ID, kind: 'report_returned', title: 'Hisobot qaytarildi: Jadval-3', body: "9.1.4 Bibliografik obzor (masofadan): yarim yillik qiymat 2-chorakdan kichik.", at: isoTz(subDays(now, 2)), href: '/akm/reports' }),
     n({ id: 'n3', userRole: 'akm', orgId: SAMPLE_ORG_ID, kind: 'report_accepted', title: 'Hisobot qabul qilindi: Jadval-1', body: 'Yakuniy ball: 100', at: isoTz(subDays(now, 3)), href: '/akm/reports' }),
     n({ id: 'n4', userRole: 'akm', kind: 'deadline_soon', title: 'Muddatga 5 kun qoldi', body: `${current.title} — topshirish muddati yaqinlashmoqda.`, at: isoTz(subDays(now, 0)), href: '/akm/dashboard' }),

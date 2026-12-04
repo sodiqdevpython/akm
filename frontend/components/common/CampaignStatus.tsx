@@ -3,7 +3,7 @@ import { cn } from '@/lib/utils';
 
 export const CAMPAIGN_STATUS: Record<Campaign['status'], { label: string; cls: string }> = {
   draft: { label: 'Qoralama', cls: 'bg-[var(--tone-slate-bg)] text-[var(--tone-slate-fg)] before:bg-[var(--status-none)]' },
-  published: { label: "E'lon qilingan", cls: 'bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] before:bg-[var(--status-good)]' },
+  published: { label: "Yuborilgan", cls: 'bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)] before:bg-[var(--status-good)]' },
   closed: { label: 'Yopilgan', cls: 'bg-[var(--tone-violet-bg)] text-[var(--tone-violet-fg)] before:bg-[var(--series-1)]' },
 };
 

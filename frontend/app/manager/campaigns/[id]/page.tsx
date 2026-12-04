@@ -119,7 +119,7 @@ export default function CampaignMonitorPage() {
       .filter((g) => g.orgs.length);
   }, [regions, orgs, subs, region, status, minScore, maxScore, results, codes, subIndex]);
 
-  if (!campaign) return <ErrorState title="E'lon topilmadi" description="Havola noto'g'ri yoki e'lon o'chirilgan." />;
+  if (!campaign) return <ErrorState title="Hisobot yuborish topilmadi" description="Havola noto'g'ri yoki hisobot yuborish o'chirilgan." />;
 
   const exportMatrix = () => {
     const rows: (string | number)[][] = [];
@@ -155,7 +155,7 @@ export default function CampaignMonitorPage() {
         className="mb-0"
         eyebrow={
           <Link href="/manager/campaigns" className="inline-flex items-center gap-1 transition hover:text-[var(--color-primary-hex)]">
-            <ArrowLeft className="size-3.5" /> E&apos;lonlar · monitoring
+            <ArrowLeft className="size-3.5" /> Hisobot yuborish · monitoring
           </Link>
         }
         title={campaign.title}
@@ -190,12 +190,12 @@ export default function CampaignMonitorPage() {
                   </Link>
                 </Button>
                 <Button onClick={() => setConfirm('publish')}>
-                  <Megaphone /> E&apos;lon qilish
+                  <Megaphone /> Yuborish
                 </Button>
               </>
             )}
             {campaign.status !== 'draft' && (
-              <Button variant="outline" asChild title="Shu sozlamalar bilan keyingi davr uchun yangi e'lon">
+              <Button variant="outline" asChild title="Shu sozlamalar bilan keyingi davr uchun yangi hisobot yuborish">
                 <Link href={`/manager/campaigns/new?from=${campaign.id}`}>
                   <Copy /> Nusxa olish
                 </Link>
@@ -227,7 +227,7 @@ export default function CampaignMonitorPage() {
       />
 
       {campaign.status === 'draft' ? (
-        <EmptyState icon={<Megaphone />} title="E'lon hali qoralama" description="E'lon qilingandan so'ng tashkilotlar uchun hisobotlar yaratiladi va monitoring shu yerda ko'rinadi." />
+        <EmptyState icon={<Megaphone />} title="Hisobot yuborish hali qoralama" description="Yuborilgandan so'ng tashkilotlar uchun hisobotlar yaratiladi va monitoring shu yerda ko'rinadi." />
       ) : (
         <>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
@@ -521,18 +521,18 @@ export default function CampaignMonitorPage() {
       <ConfirmDialog
         open={confirm === 'publish'}
         onOpenChange={(o) => !o && setConfirm(null)}
-        title="E'lon qilishni tasdiqlang"
+        title="Yuborishni tasdiqlang"
         description={plan ? `${plan.orgs} ta AKM, ${plan.reports.length} ta hisobot yaratiladi. AKMlarga bildirishnoma yuboriladi.` : undefined}
-        confirm="E'lon qilish"
+        confirm="Yuborish"
         confirmIcon={<Megaphone />}
         onConfirm={async () => {
           await campaignsApi.publish(campaign.id);
-          toast.success("E'lon qilindi");
+          toast.success("Yuborildi");
         }}
       >
         {new Date(campaign.opensAt) > now && (
           <p className="rounded-xl border bg-[var(--color-subtle)] px-4 py-3 text-[13px] text-muted-foreground">
-            Ochilish sanasi {fmtDateTime(campaign.opensAt)} — shu paytgacha e&apos;lon «rejalashtirilgan» bo&apos;ladi, AKMlar yubora olmaydi.
+            Ochilish sanasi {fmtDateTime(campaign.opensAt)} — shu paytgacha hisobot yuborish «rejalashtirilgan» bo&apos;ladi, AKMlar yubora olmaydi.
           </p>
         )}
       </ConfirmDialog>
@@ -565,15 +565,15 @@ export default function CampaignMonitorPage() {
       <ConfirmDialog
         open={confirm === 'close'}
         onOpenChange={(o) => !o && setConfirm(null)}
-        title="E'lonni yopish"
+        title="Hisobot yuborishni yopish"
         description="Yopilgandan keyin AKMlar hisobot yubora olmaydi va qaytarib bo'lmaydi. Bu amalni bekor qilib bo'lmaydi."
-        confirm="E'lonni yopish"
+        confirm="Hisobot yuborishni yopish"
         confirmIcon={<Lock />}
         destructive
         confirmDisabled={Boolean(cp?.extendedOrgs.length) && !includeExtended}
         onConfirm={async () => {
           await campaignsApi.close(campaign.id, { includeExtended });
-          toast.success("E'lon yopildi");
+          toast.success("Hisobot yuborish yopildi");
         }}
       >
         {cp && (

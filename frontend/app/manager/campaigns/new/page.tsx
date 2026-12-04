@@ -34,9 +34,9 @@ const STEPS = ['Davr va nom', 'Shakllar', 'Qamrov', 'Muddat', "Ko'rib chiqish"];
 const STEP_META: { icon: ReactNode; hint: string }[] = [
   { icon: <CalendarRange />, hint: "Hisobot qaysi davr uchun yig'ilishini tanlang — nom avtomatik taklif qilinadi." },
   { icon: <FileStack />, hint: "AKMlar to'ldiradigan hisobot shakllarini belgilang." },
-  { icon: <Users />, hint: "E'lon qaysi tashkilotlarga yuborilishini aniqlang." },
+  { icon: <Users />, hint: "Hisobot qaysi tashkilotlarga yuborilishini aniqlang." },
   { icon: <CalendarClock />, hint: 'Ochilish sanasi, topshirish muddati, eslatmalar va kechikish jarimasi.' },
-  { icon: <ClipboardCheck />, hint: "Hammasini tekshiring — so'ng qoralama sifatida saqlang yoki darhol e'lon qiling." },
+  { icon: <ClipboardCheck />, hint: "Hammasini tekshiring — so'ng qoralama sifatida saqlang yoki darhol yuboring." },
 ];
 const AUD_MODES = [
   ['all', 'Barcha AKMlar', 'Barcha viloyat va tuman AKMlari', Globe2],
@@ -97,8 +97,8 @@ function WizardLoader() {
   const hydrated = useHydrated();
   const source = useCampaign(editId ?? fromId);
   if (!editId && !fromId) return <Wizard />;
-  if (!source) return hydrated ? <ErrorState title="E'lon topilmadi" description="Havola noto'g'ri yoki e'lon o'chirilgan." /> : <PageSkeleton />;
-  if (editId && source.status !== 'draft') return <ErrorState title="Tahrirlab bo'lmaydi" description="Faqat qoralama e'lonni tahrirlash mumkin — e'lon qilinganidan nusxa oling." />;
+  if (!source) return hydrated ? <ErrorState title="Hisobot yuborish topilmadi" description="Havola noto'g'ri yoki hisobot yuborish o'chirilgan." /> : <PageSkeleton />;
+  if (editId && source.status !== 'draft') return <ErrorState title="Tahrirlab bo'lmaydi" description="Faqat qoralama hisobot yuborishni tahrirlash mumkin — yuborilganidan nusxa oling." />;
   return <Wizard key={source.id} source={source} editId={editId ?? undefined} />;
 }
 
@@ -177,7 +177,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
   const dupCode = duplicateCode(published.filter((t) => pickedSet.has(t.id)));
 
   const stepErrors = [
-    !shownTitle.trim() ? 'Nomni kiriting' : taken ? "Bu davr uchun e'lon allaqachon mavjud" : null,
+    !shownTitle.trim() ? 'Nomni kiriting' : taken ? "Bu davr uchun hisobot yuborish allaqachon mavjud" : null,
     draft.templateIds.length === 0 ? 'Kamida bitta shakl tanlang' : dupCode ? `«${dupCode}» shaklining faqat bitta versiyasini tanlang` : null,
     audMode === 'orgs' && orgIds.length === 0
       ? 'Kamida bitta tashkilotni belgilang'
@@ -203,7 +203,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
     } else {
       id = await campaignsApi.create(draft, publish);
     }
-    toast.success(publish ? `E'lon qilindi — ${plan.orgs} ta AKMga bildirishnoma yuborildi` : 'Qoralama saqlandi');
+    toast.success(publish ? `Yuborildi — ${plan.orgs} ta AKMga bildirishnoma yuborildi` : 'Qoralama saqlandi');
     router.push(`/manager/campaigns/${id}`);
   };
   const saveDraft = async () => {
@@ -224,13 +224,13 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
   return (
     <div className="relative mx-auto max-w-6xl space-y-6">
       {/* yopish tugmasi sarlavha bilan bir qatorda (mobilda ham alohida qatorga tushmaydi) */}
-      <Button variant="outline" size="icon" className="absolute top-0 right-0 z-[1] rounded-full" aria-label="Yopish" title="Yopish — e'lonlar ro'yxatiga qaytish" onClick={() => router.push('/manager/campaigns')}>
+      <Button variant="outline" size="icon" className="absolute top-0 right-0 z-[1] rounded-full" aria-label="Yopish" title="Yopish — hisobot yuborishlar ro'yxatiga qaytish" onClick={() => router.push('/manager/campaigns')}>
         <X />
       </Button>
       <PageHeader
         eyebrow={`${step + 1}-qadam / ${STEPS.length}`}
-        title={editing ? "Qoralamani tahrirlash" : source ? "Yangi e'lon (nusxa)" : "Yangi hisobot e'loni"}
-        description={source && !editing ? `«${source.title}» sozlamalaridan nusxa — davr, muddat va qamrovni tekshiring.` : "Besh qadamda: davr va nom, shakllar, qamrov, muddat — so'ng ko'rib chiqib e'lon qiling."}
+        title={editing ? "Qoralamani tahrirlash" : source ? "Yangi hisobot yuborish (nusxa)" : "Yangi hisobot yuborish"}
+        description={source && !editing ? `«${source.title}» sozlamalaridan nusxa — davr, muddat va qamrovni tekshiring.` : "Besh qadamda: davr va nom, shakllar, qamrov, muddat — so'ng ko'rib chiqib yuboring."}
         className="mb-0 pr-14"
       />
 
@@ -328,7 +328,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
                     </div>
                   </div>
                   <div className="space-y-2">
-                    <Label>E&apos;lon nomi</Label>
+                    <Label>Hisobot yuborish nomi</Label>
                     <Input
                       value={shownTitle}
                       onChange={(e) => {
@@ -341,15 +341,15 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
                   {taken && (
                     <Callout
                       tone="danger"
-                      title={`${periodTitle(period)} uchun e'lon allaqachon mavjud`}
+                      title={`${periodTitle(period)} uchun hisobot yuborish allaqachon mavjud`}
                       action={
                         <Button asChild variant="outline" size="sm">
-                          <Link href={`/manager/campaigns/${taken.id}`}>Mavjud e&apos;lonni ochish</Link>
+                          <Link href={`/manager/campaigns/${taken.id}`}>Mavjud hisobot yuborishni ochish</Link>
                         </Button>
                       }
                     >
-                      «{taken.title}» ({taken.status === 'closed' ? 'yopilgan' : "e'lon qilingan"}). Bir davr uchun faqat bitta e&apos;lon bo&apos;lishi mumkin — aks holda statistikada biri ikkinchisini yashiradi.
-                      Boshqa davrni tanlang yoki muddatni mavjud e&apos;londa uzaytiring.
+                      «{taken.title}» ({taken.status === 'closed' ? 'yopilgan' : "yuborilgan"}). Bir davr uchun faqat bitta hisobot yuborish bo&apos;lishi mumkin — aks holda statistikada biri ikkinchisini yashiradi.
+                      Boshqa davrni tanlang yoki muddatni mavjud hisobot yuborishda uzaytiring.
                     </Callout>
                   )}
                 </div>
@@ -357,7 +357,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
 
               {step === 1 && (
                 <div className="space-y-4">
-                  <Callout tone="info">Faqat e&apos;lon qilingan shablonlar ko&apos;rsatiladi. E&apos;lon aniq versiyaga bog&apos;lanadi — keyingi tahrirlar unga ta&apos;sir qilmaydi.</Callout>
+                  <Callout tone="info">Faqat tayyor (nashr qilingan) shakllar ko&apos;rsatiladi. Hisobot yuborish aniq versiyaga bog&apos;lanadi — keyingi tahrirlar unga ta&apos;sir qilmaydi.</Callout>
                   <div className="flex flex-wrap items-center justify-between gap-2 text-[13px] text-muted-foreground">
                     <span>
                       Tanlangan: <b className="font-semibold text-foreground tabular">{pickedTemplates.length}</b> / {published.length}
@@ -555,9 +555,9 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
                     <Row k="Eslatmalar" v={reminders.map((r) => `${r} kun oldin`).join(', ') || '—'} onEdit={() => setStep(3)} />
                     <Row k="Kechikish" v={`kuniga −${late.perDay}, maks −${late.cap}, imtiyoz ${late.graceDays} kun`} onEdit={() => setStep(3)} />
                   </dl>
-                  <Callout tone="info" title="E'lon qilinganda nima bo'ladi?">
+                  <Callout tone="info" title="Yuborilganda nima bo'ladi?">
                     {plan.orgs} ta AKM uchun jami {plan.reports.length} ta hisobot yaratiladi va AKMlarga bildirishnoma yuboriladi. Ball sozlamalari shu paytdagi holatda qotiriladi.
-                    {opensAt > toLocal(now) && ` Ochilish sanasigacha (${showLocal(opensAt)}) e'lon «rejalashtirilgan» bo'ladi — AKMlar yubora olmaydi.`}
+                    {opensAt > toLocal(now) && ` Ochilish sanasigacha (${showLocal(opensAt)}) hisobot yuborish «rejalashtirilgan» bo'ladi — AKMlar yubora olmaydi.`}
                   </Callout>
                 </div>
               )}
@@ -576,7 +576,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
                   <AlertCircle className="size-4" /> {stepError}
                 </span>
               )}
-              <Button variant="outline" onClick={saveDraft} disabled={busy || Boolean(draftError)} title={draftError ?? "Qoralama sifatida saqlash — keyinroq e'lon qilish mumkin"} aria-label="Qoralama sifatida saqlash" className="max-sm:w-10 max-sm:px-0">
+              <Button variant="outline" onClick={saveDraft} disabled={busy || Boolean(draftError)} title={draftError ?? "Qoralama sifatida saqlash — keyinroq yuborish mumkin"} aria-label="Qoralama sifatida saqlash" className="max-sm:w-10 max-sm:px-0">
                 <Save /> <span className="hidden sm:inline">Qoralama sifatida saqlash</span>
               </Button>
               {!last ? (
@@ -585,7 +585,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
                 </Button>
               ) : (
                 <Button onClick={() => setConfirmPublish(true)} disabled={busy || Boolean(draftError)} title={draftError ?? undefined}>
-                  {busy ? <Loader2 className="animate-spin" /> : <Megaphone />} E&apos;lon qilish
+                  {busy ? <Loader2 className="animate-spin" /> : <Megaphone />} Yuborish
                 </Button>
               )}
             </div>
@@ -597,7 +597,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
           <section className="rounded-2xl border bg-card shadow-[var(--shadow-card)]">
             <div className="flex min-h-[60px] items-center gap-2.5 border-b px-5 py-3">
               <div className="min-w-0">
-                <h2 className="text-[16px] leading-6 font-semibold tracking-[-0.01em]">E&apos;lon xulosasi</h2>
+                <h2 className="text-[16px] leading-6 font-semibold tracking-[-0.01em]">Yuborish xulosasi</h2>
                 <p className="text-[13px] text-muted-foreground">To&apos;ldirilgan sari yangilanadi</p>
               </div>
             </div>
@@ -643,9 +643,9 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
       <ConfirmDialog
         open={confirmPublish}
         onOpenChange={setConfirmPublish}
-        title="E'lon qilishni tasdiqlang"
+        title="Yuborishni tasdiqlang"
         description={`${plan.orgs} ta AKM, ${plan.reports.length} ta hisobot yaratiladi.`}
-        confirm="E'lon qilish"
+        confirm="Yuborish"
         confirmIcon={<Megaphone />}
         onConfirm={() => save(true)}
       >
@@ -659,7 +659,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
           <li>
             <span className="text-muted-foreground">Muddat:</span> {showLocal(deadline)}
           </li>
-          <li className="text-muted-foreground">E&apos;lon qilingach davr, shakllar va qamrovni o&apos;zgartirib bo&apos;lmaydi; AKMlarga bildirishnoma yuboriladi.</li>
+          <li className="text-muted-foreground">Yuboringach davr, shakllar va qamrovni o&apos;zgartirib bo&apos;lmaydi; AKMlarga bildirishnoma yuboriladi.</li>
         </ul>
       </ConfirmDialog>
 

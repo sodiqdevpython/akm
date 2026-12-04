@@ -363,7 +363,7 @@ function PromoCard({ role, inbox }: { role: Role; inbox: number }) {
       cta = "Hisobotni to'ldirish";
     } else {
       title = 'Hisobotlarim';
-      body = "Faol e'lon yo'q — yuborilgan hisobotlar va baholarni ko'ring.";
+      body = "Faol hisobot yuborish yo'q — yuborilgan hisobotlar va baholarni ko'ring.";
       cta = "Ko'rish";
     }
     href = '/akm/reports';
@@ -374,9 +374,9 @@ function PromoCard({ role, inbox }: { role: Role; inbox: number }) {
       cta = "Ko'rib chiqish";
       href = '/manager/inbox';
     } else {
-      title = "Yangi e'lon";
-      body = "Hisobot yig'ish uchun yangi e'lon tayyorlang.";
-      cta = "E'lon yaratish";
+      title = "Yangi hisobot yuborish";
+      body = "Hisobot yig'ish uchun yangi hisobot yuborish tayyorlang.";
+      cta = "Hisobot yuborish yaratish";
       href = '/manager/campaigns/new';
     }
   } else {
@@ -407,8 +407,8 @@ function detailTitle(pathname: string): string {
   if (pathname.includes('/orgs/')) return 'Tashkilot';
   if (pathname.includes('/review/')) return "Ko'rib chiqish";
   if (pathname.includes('/reports/')) return 'Hisobot';
-  if (pathname.includes('/campaigns/new')) return "Yangi e'lon";
-  if (pathname.includes('/campaigns/')) return "E'lon monitoringi";
+  if (pathname.includes('/campaigns/new')) return "Yangi hisobot yuborish";
+  if (pathname.includes('/campaigns/')) return "Hisobot yuborish monitoringi";
   if (pathname.includes('/templates/')) return 'Shakl tahriri';
   return '';
 }

@@ -8,7 +8,7 @@ export const ru: Partial<Record<keyof typeof uzLatn, string>> = {
   'nav.scores': 'Мои баллы',
   'nav.region': 'Регион',
   'nav.notifications': 'Уведомления',
-  'nav.campaigns': 'Объявления отчётов',
+  'nav.campaigns': 'Отправка отчётов',
   'nav.inbox': 'Входящие отчёты',
   'nav.templates': 'Конструктор',
   'nav.settings': 'Правила и баллы',

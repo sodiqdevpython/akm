@@ -54,7 +54,7 @@ export interface ReportFormProps {
 /** «Qiymat», «Soni» kabi umumiy ustun nomlari — savolning o'zi yetarli bo'lsa ko'rsatilmaydi */
 const GENERIC_LABELS = new Set(["Qiymat", "Soni"]);
 
-type Sev = "block" | "error" | "warning" | "info";
+export type Sev = "block" | "error" | "warning" | "info";
 const SEV_RANK: Record<Sev, number> = {
   block: 3,
   error: 2,
@@ -62,9 +62,14 @@ const SEV_RANK: Record<Sev, number> = {
   info: 0,
 };
 
-export function ReportForm(props: ReportFormProps) {
-  const { model, values, resolved, findings, readOnly } = props;
-
+/** Forma ko'rinishlari (hammasi bitta sahifada / slaydlar) uchun umumiy indekslar */
+export function useFormIndex(
+  props: Pick<
+    ReportFormProps,
+    "template" | "model" | "findings" | "attachments" | "comments"
+  >,
+) {
+  const { model, findings } = props;
   // katak → eng jiddiy topilma (ramka rangi) va qator → topilma matnlari
   const { cellSev, rowMessages } = useMemo(() => {
     const cellSev = new Map<string, Sev>();
@@ -115,6 +120,32 @@ export function ReportForm(props: ReportFormProps) {
     return out;
   }, [model]);
 
+  const fieldsOf = (code: string) =>
+    model.leafColumns.filter(
+      (c) => cellKind(model, code, c.path) !== "disabled",
+    );
+
+  return {
+    cellSev,
+    rowMessages,
+    attachmentsByRow,
+    commentsByCell,
+    sections,
+    fieldsOf,
+  };
+}
+
+export function ReportForm(props: ReportFormProps) {
+  const { model, values, resolved, readOnly } = props;
+  const {
+    cellSev,
+    rowMessages,
+    attachmentsByRow,
+    commentsByCell,
+    sections,
+    fieldsOf,
+  } = useFormIndex(props);
+
   // «topilmaga o'tish» — maydonga aylantirib, fokus beradi
   useEffect(() => {
     if (!props.focus) return;
@@ -126,11 +157,6 @@ export function ReportForm(props: ReportFormProps) {
       el?.querySelector("input, textarea, button") as HTMLElement | null
     )?.focus();
   }, [props.focus]);
-
-  const fieldsOf = (code: string) =>
-    model.leafColumns.filter(
-      (c) => cellKind(model, code, c.path) !== "disabled",
-    );
 
   return (
     <div className={cn("space-y-4 overflow-y-auto pr-1", props.className)}>
@@ -271,11 +297,13 @@ export function ReportForm(props: ReportFormProps) {
   );
 }
 
-function fieldId(row: string, col: string) {
+export function fieldId(row: string, col: string) {
   return `f-${row}-${col}`.replace(/[^a-zA-Z0-9_-]/g, "_");
 }
 
-interface FieldProps {
+export type FieldSize = "md" | "lg";
+
+export interface FieldProps {
   row: string;
   col: LeafColumn;
   model: TemplateModel;
@@ -288,13 +316,18 @@ interface FieldProps {
   comments: CellComment[];
   readOnly?: boolean;
   canComment?: boolean;
+  /** lg — slayd rejimi: katta shrift va kengroq maydon */
+  size?: FieldSize;
+  /** Enter bosilganda (qiymat saqlangach) — slaydda keyingi savolga o'tish */
+  onEnter?: () => void;
   onChange?: (patches: CellPatch[]) => void;
   onAttach?: (row: string) => void;
   onContextAction?: (action: ContextAction, row: string, col: string) => void;
 }
 
-function Field(p: FieldProps) {
+export function Field(p: FieldProps) {
   const { row, col, model } = p;
+  const lg = p.size === "lg";
   const kind = cellKind(model, row, col.path);
   const vt = cellValueType(model, row, col.path);
   const label = col.labels.join(" · ");
@@ -315,7 +348,12 @@ function Field(p: FieldProps) {
   let control: React.ReactNode;
   if (kind === "computed" || kind === "historical") {
     control = (
-      <div className="flex h-9 min-w-24 items-center rounded-md border bg-muted/50 px-3 text-[14px] tabular">
+      <div
+        className={cn(
+          "flex min-w-24 items-center rounded-md border bg-muted/50 px-3 tabular",
+          lg ? "h-12 text-[17px]" : "h-9 text-[14px]",
+        )}
+      >
         {formatValue(p.resolvedValue, col.decimals) || "—"}
       </div>
     );
@@ -323,7 +361,7 @@ function Field(p: FieldProps) {
     control = (
       <Button
         variant="outline"
-        size="sm"
+        size={lg ? "lg" : "sm"}
         onClick={() => p.onAttach?.(row)}
         disabled={!p.onAttach}
       >
@@ -336,9 +374,10 @@ function Field(p: FieldProps) {
       </Button>
     );
   } else if (vt === "enum") {
+    const current = typeof p.value === "string" ? p.value : "";
     control = (
       <RadioGroup
-        value={typeof p.value === "string" ? p.value : ""}
+        value={current}
         onValueChange={(v) => set(v)}
         disabled={ro}
         className={cn("gap-2 rounded-md p-1", ring)}
@@ -346,7 +385,12 @@ function Field(p: FieldProps) {
         {options.map((o) => (
           <label
             key={o}
-            className="flex cursor-pointer items-start gap-2 text-[13.5px] leading-snug"
+            className={cn(
+              "flex cursor-pointer items-start gap-2 leading-snug",
+              lg
+                ? "rounded-xl border px-4 py-3 text-[15.5px] transition-colors hover:bg-secondary has-[[data-state=checked]]:border-primary has-[[data-state=checked]]:bg-primary/5"
+                : "text-[13.5px]",
+            )}
           >
             <RadioGroupItem value={o} className="mt-0.5" />
             <span>{o}</span>
@@ -358,6 +402,7 @@ function Field(p: FieldProps) {
     control = (
       <DraftText
         multiline
+        size={p.size}
         value={p.value}
         readOnly={ro}
         className={ring}
@@ -371,7 +416,7 @@ function Field(p: FieldProps) {
         defaultValue={typeof p.value === "string" ? p.value.slice(0, 10) : ""}
         key={String(p.value ?? "")}
         disabled={ro}
-        className={cn("h-9 w-44", ring)}
+        className={cn(lg ? "h-12 w-56 text-[17px]" : "h-9 w-44", ring)}
         onBlur={(e) =>
           e.target.value !==
             (typeof p.value === "string" ? p.value.slice(0, 10) : "") &&
@@ -382,10 +427,12 @@ function Field(p: FieldProps) {
   } else {
     control = (
       <DraftText
+        size={p.size}
         value={p.value}
         readOnly={ro}
         numeric={vt === "int" || vt === "decimal" || vt === undefined}
         className={ring}
+        onEnter={p.onEnter}
         onCommit={(s) => {
           const parsed = parseInput(s, vt);
           set(parsed.value as CellValue);
@@ -397,10 +444,18 @@ function Field(p: FieldProps) {
   return (
     <div
       id={fieldId(row, col.path)}
-      className={cn("flex flex-col gap-1", wide ? "w-full" : "min-w-36")}
+      className={cn(
+        "flex flex-col gap-1",
+        wide ? "w-full" : lg ? "min-w-56" : "min-w-36",
+      )}
     >
       {p.showLabel && (
-        <span className="text-[12px] text-muted-foreground">
+        <span
+          className={cn(
+            "text-muted-foreground",
+            lg ? "text-[13.5px] font-medium" : "text-[12px]",
+          )}
+        >
           {label}
           {col.unit && vt !== "enum" ? `, ${col.unit}` : ""}
         </span>
@@ -431,15 +486,23 @@ function Field(p: FieldProps) {
   );
 }
 
-/** Matn / son maydoni: yozish paytida emas, maydondan chiqqanda (yoki Enter) saqlanadi */
+/** Sonli maydonda faqat raqam, ajratkich (, .), bo'shliq va «tatbiq etilmaydi» belgisi (— yoki -) qoladi */
+const NOT_NUMERIC = /[^\d.,\s \-—–]/g;
+
+/** Matn / son maydoni: yozish paytida emas, maydondan chiqqanda (yoki Enter) saqlanadi.
+ *  Matn chapdan o'ngga yoziladi (o'ngga tekislangan son maydoni «teskari yozilyapti» deb ko'rinardi — 2026-12-04);
+ *  maydonni burchagidan eni va bo'yi bo'yicha cho'zish mumkin. */
 function DraftText(p: {
   value: CellValue | undefined;
   readOnly?: boolean;
   numeric?: boolean;
   multiline?: boolean;
+  size?: FieldSize;
   className?: string;
+  onEnter?: () => void;
   onCommit: (s: string) => void;
 }) {
+  const lg = p.size === "lg";
   const initial = valueToInput(p.value);
   const [draft, setDraft] = useState(initial);
   const last = useRef(initial);
@@ -460,30 +523,57 @@ function DraftText(p: {
       <Textarea
         value={draft}
         disabled={p.readOnly}
-        className={cn("min-h-20 w-full", p.className)}
+        className={cn(
+          "w-full resize",
+          lg ? "min-h-32 text-[16px]" : "min-h-20",
+          p.className,
+        )}
         onChange={(e) => setDraft(e.target.value)}
         onBlur={commit}
       />
     );
   }
   return (
-    <Input
-      value={draft}
-      disabled={p.readOnly}
-      inputMode={p.numeric ? "decimal" : undefined}
+    <div
       className={cn(
-        "h-9",
-        p.numeric ? "w-36 text-right tabular" : "w-72",
-        p.className,
+        // cho'ziladigan qobiq: o'ng-past burchakdan eni va bo'yi o'zgaradi, ichidagi maydon uni to'ldiradi
+        "resize overflow-hidden p-0.5",
+        lg
+          ? p.numeric
+            ? "h-[52px] w-64 min-w-40 min-h-[52px]"
+            : "h-[52px] w-[28rem] min-w-56 min-h-[52px]"
+          : p.numeric
+            ? "h-10 w-40 min-w-28 min-h-10"
+            : "h-10 w-72 min-w-40 min-h-10",
+        "max-w-full",
       )}
-      onChange={(e) => setDraft(e.target.value)}
-      onBlur={commit}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          commit();
+    >
+      <Input
+        value={draft}
+        disabled={p.readOnly}
+        inputMode={p.numeric ? "decimal" : undefined}
+        className={cn(
+          "h-full w-full",
+          lg && "text-[17px] md:text-[17px]",
+          p.numeric && "tabular",
+          p.className,
+        )}
+        onChange={(e) =>
+          setDraft(
+            p.numeric
+              ? e.target.value.replace(NOT_NUMERIC, "")
+              : e.target.value,
+          )
         }
-      }}
-    />
+        onBlur={commit}
+        onKeyDown={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            commit();
+            p.onEnter?.();
+          }
+        }}
+      />
+    </div>
   );
 }

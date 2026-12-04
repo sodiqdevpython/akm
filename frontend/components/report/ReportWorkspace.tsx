@@ -15,7 +15,6 @@ import {
   Clock,
   Cloud,
   Columns2,
-  FileSpreadsheet,
   History,
   ListChecks,
   Loader2,
@@ -85,7 +84,7 @@ import { deadlineInfo, fmtDateTime, fmtTime } from "@/lib/format";
 import { periodTitle, periodShort } from "@/lib/periods";
 import { stripTemplate, type PyramidNode } from "@/lib/validation";
 import { justificationState } from "@/lib/scoring";
-import { ReportForm } from "./ReportForm";
+import { FormFill } from "./FormSlides";
 
 export function ReportWorkspace({
   subId,
@@ -466,7 +465,12 @@ export function ReportWorkspace({
   const sentCount = siblings.filter((s) =>
     ["submitted", "in_review", "accepted"].includes(s.status),
   ).length;
-  const generalFiles = ed.attachments.filter((a) => !a.rowCode).length;
+  // yuborish oynasi saqlangan holatni ko'rishi uchun avval avtosaqlash yakunlanadi
+  const requestSubmit = async () => {
+    if (blockers > 0) return;
+    await ed.flushSave();
+    setDialog({ kind: "submit" });
+  };
 
   const panelContent = (
     <Tabs
@@ -791,7 +795,7 @@ export function ReportWorkspace({
         {/* shakllar navigatsiyasi */}
         <nav
           className="hidden w-56 shrink-0 flex-col overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)] md:flex"
-          aria-label="E'londagi shakllar"
+          aria-label="Hisobot yuborishdagi shakllar"
         >
           <div className="flex items-center justify-between border-b px-4 py-3">
             <span className="text-[14px] font-semibold">Shakllar</span>
@@ -866,7 +870,7 @@ export function ReportWorkspace({
         {/* jadval (yoki forma — «Модуллар.docx» shakllari) */}
         <div className="flex min-w-0 flex-1 flex-col rounded-2xl border bg-card p-2 shadow-[var(--shadow-card)] md:p-3">
           {template.kind === "form" ? (
-            <ReportForm
+            <FormFill
               template={template}
               model={ed.model}
               values={ed.working.values}
@@ -884,6 +888,15 @@ export function ReportWorkspace({
               onRemoveRow={removeRow}
               onRenameRow={renameRow}
               onAttach={(row) => setDialog({ kind: "attach", row })}
+              onSubmitRequest={mode === "akm" ? requestSubmit : undefined}
+              submitLabel={
+                sub.status === "returned" ? "Qayta yuborish" : "Yuborish"
+              }
+              submitBlockedReason={
+                blockers > 0
+                  ? `${blockers} ta bloklovchi xato tuzatilmagan`
+                  : null
+              }
               className="min-h-0 flex-1"
             />
           ) : (
@@ -978,40 +991,6 @@ export function ReportWorkspace({
       <div className="flex flex-wrap items-center gap-2 border-t bg-card px-3 py-3 md:px-5">
         {mode === "akm" && (
           <>
-            <div className="flex items-center gap-2">
-              {!readOnly && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => setDialog({ kind: "import" })}
-                >
-                  <FileSpreadsheet />{" "}
-                  <span className="hidden sm:inline">
-                    Excel&apos;dan import
-                  </span>
-                </Button>
-              )}
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={() => setDialog({ kind: "attach", row: null })}
-              >
-                <Paperclip />{" "}
-                <span className="hidden sm:inline">
-                  {readOnly ? "Biriktirilgan fayllar" : "Fayl biriktirish"}
-                </span>
-                {generalFiles > 0 && (
-                  <span
-                    className={cn(
-                      "rounded-full px-1.5 text-[11px] tabular",
-                      TONE.blue,
-                    )}
-                  >
-                    {generalFiles}
-                  </span>
-                )}
-              </Button>
-            </div>
             <div className="ml-auto flex flex-wrap items-center justify-end gap-2">
               {blockers > 0 && !readOnly && (
                 <span
@@ -1049,11 +1028,7 @@ export function ReportWorkspace({
                   <Button
                     className="min-w-32"
                     disabled={blockers > 0}
-                    onClick={async () => {
-                      // yuborish oynasi saqlangan holatni ko'rishi uchun avval avtosaqlash yakunlanadi
-                      await ed.flushSave();
-                      setDialog({ kind: "submit" });
-                    }}
+                    onClick={requestSubmit}
                     title={
                       blockers ? "Bloklovchi xatolar tuzatilmagan" : undefined
                     }
@@ -1185,7 +1160,7 @@ export function ReportWorkspace({
                         </span>
                       </TooltipTrigger>
                       <TooltipContent>
-                        E&apos;lon yopilgan — AKM qayta yubora olmaydi, faqat
+                        Hisobot yuborish yopilgan — AKM qayta yubora olmaydi, faqat
                         qabul qilish mumkin
                       </TooltipContent>
                     </Tooltip>

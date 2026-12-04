@@ -682,7 +682,7 @@ function OrgCard({ org, readOnly, onMove, onBack }: { org: Organization; readOnl
           {scores.length === 0 ? (
             <EmptyState icon={<Award />} title="Ball hali yo'q" />
           ) : (
-            <Section title="E'lonlar bo'yicha ball" bodyClassName="p-0">
+            <Section title="Hisobot yuborishlar bo'yicha ball" bodyClassName="p-0">
               <ul className="divide-y text-sm">
                 {scores.map(({ c, r }) => (
                   <li key={c.id} className="flex items-center gap-4 px-5 py-3.5">
@@ -886,7 +886,7 @@ function CreateOrgDialog({ onClose, onCreated }: { onClose: () => void; onCreate
     setBusy(true);
     const id = await orgsApi.create({ name: name.trim(), shortName: shortName.trim(), type, level: 'district', parentId: `org-r-${regionId}`, regionId });
     setBusy(false);
-    toast.success("Tashkilot qo'shildi — kod o'zgartirmasdan keyingi e'lonlarga kiradi");
+    toast.success("Tashkilot qo'shildi — kod o'zgartirmasdan keyingi hisobot yuborishlarga kiradi");
     onCreated(id);
     onClose();
   };
@@ -896,7 +896,7 @@ function CreateOrgDialog({ onClose, onCreated }: { onClose: () => void; onCreate
       <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-[600px]">
         <DialogHeader className="border-b px-6 py-5 pr-16">
           <DialogTitle>Yangi tashkilot</DialogTitle>
-          <DialogDescription>Tuman (shahar) AKM reestrga qo&apos;shiladi va keyingi e&apos;lonlarda qatnashadi.</DialogDescription>
+          <DialogDescription>Tuman (shahar) AKM reestrga qo&apos;shiladi va keyingi hisobot yuborishlarda qatnashadi.</DialogDescription>
         </DialogHeader>
         <div className="border-b bg-[var(--color-subtle)] px-6 py-3.5">
           <Stepper steps={['Nomlanishi', 'Turi va hudud']} current={step} />
@@ -998,7 +998,7 @@ function MoveDialog({ org, onClose }: { org: Organization; onClose: () => void }
           <DialogHeader className="items-center pr-0">
             <DialogTitle className="text-[20px]">Boshqa hududga ko&apos;chirish</DialogTitle>
             <DialogDescription>
-              <b className="font-medium text-foreground">{org.shortName}</b> — o&apos;tgan davrlar hisobotlari tarixda saqlanadi; yangi e&apos;lonlarda yangi hudud bo&apos;yicha yig&apos;iladi.
+              <b className="font-medium text-foreground">{org.shortName}</b> — o&apos;tgan davrlar hisobotlari tarixda saqlanadi; yangi hisobot yuborishlarda yangi hudud bo&apos;yicha yig&apos;iladi.
             </DialogDescription>
           </DialogHeader>
         </div>

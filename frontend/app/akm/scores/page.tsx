@@ -316,7 +316,7 @@ export default function ScoresPage() {
                     <span className="sr-only">Tafsilot</span>
                   </th>
                   <th className="border-y bg-secondary px-3 py-2.5 text-left font-medium">Davr</th>
-                  <th className="hidden border-y bg-secondary px-3 py-2.5 text-left font-medium md:table-cell">E&apos;lon</th>
+                  <th className="hidden border-y bg-secondary px-3 py-2.5 text-left font-medium md:table-cell">Hisobot yuborish</th>
                   <th className="hidden border-y bg-secondary px-3 py-2.5 text-right font-medium sm:table-cell">Vaznli</th>
                   <th className="hidden border-y bg-secondary px-3 py-2.5 text-right font-medium sm:table-cell">Kechikish</th>
                   <th className="hidden border-y bg-secondary px-3 py-2.5 text-right font-medium sm:table-cell">Qaytarish</th>

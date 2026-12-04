@@ -112,7 +112,7 @@ function DashboardPreview() {
   const nav = [
     { icon: LayoutDashboard, label: 'Boshqaruv paneli', active: true },
     { icon: FileText, label: 'Hisobotlar' },
-    { icon: Megaphone, label: "E'lonlar" },
+    { icon: Megaphone, label: "Hisobot yuborishlar" },
     { icon: Building2, label: 'Tashkilotlar' },
     { icon: BarChart3, label: 'Tahlil' },
     { icon: MessageSquareText, label: 'Murojaatlar' },
@@ -159,8 +159,8 @@ function DashboardPreview() {
               ))}
             </div>
             <div className="brand-grad mt-auto rounded-[10px] p-2.5">
-              <div className="text-[10px] font-semibold">Yangi e&apos;lon</div>
-              <div className="mt-0.5 text-[8px] leading-snug text-white/80">Hisobot kampaniyasini bir necha qadamda e&apos;lon qiling</div>
+              <div className="text-[10px] font-semibold">Yangi hisobot yuborish</div>
+              <div className="mt-0.5 text-[8px] leading-snug text-white/80">Hisobotni bir necha qadamda AKMlarga yuboring</div>
               <div className="mt-2 h-5 rounded-[6px] bg-white/95" />
             </div>
           </div>

@@ -23,9 +23,9 @@ const INFO: Record<Role, { title: string; desc: string; icon: typeof Library; ca
   },
   manager: {
     title: 'Boshqaruvchi',
-    desc: "Shakllar konstruktori, e'lonlar, hisobotlarni qabul qilish va qaytarish, tashkilotlar reestri",
+    desc: "Shakllar konstruktori, hisobot yuborishlar, hisobotlarni qabul qilish va qaytarish, tashkilotlar reestri",
     icon: PencilRuler,
-    can: ["E'lon chiqarish va muddatlarni boshqarish", 'Hisobotlarni tekshirish va qabul qilish', 'Shakllar va tashkilotlar reestri'],
+    can: ["Hisobot yuborish va muddatlarni boshqarish", 'Hisobotlarni tekshirish va qabul qilish', 'Shakllar va tashkilotlar reestri'],
     tile: 'bg-[var(--tone-violet-bg)] text-[var(--tone-violet-fg)]',
   },
   akm: {

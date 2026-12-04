@@ -35,7 +35,7 @@ type TabKey = 'severity' | 'limits' | 'weights' | 'quality' | 'formula';
 const TABS: { key: TabKey; label: string; icon: ReactNode; title: string; description: string }[] = [
   { key: 'severity', label: 'Jiddiylik', icon: <ShieldAlert />, title: 'Jiddiylik ayirmalari', description: "Har bir topilma uchun ayiriladigan standart ball (qoidada boshqacha ko'rsatilmagan bo'lsa)" },
   { key: 'limits', label: 'Cheklovlar va jarimalar', icon: <Gauge />, title: 'Cheklovlar va jarimalar', description: 'Ayirmalarning yuqori chegarasi, kechikish va qaytarish jarimalari' },
-  { key: 'weights', label: 'Shakllar vaznlari', icon: <Scale />, title: 'Shakllar vaznlari', description: "E'lon bo'yicha AKM bali — shakl ballarining vaznli o'rtachasi" },
+  { key: 'weights', label: 'Shakllar vaznlari', icon: <Scale />, title: 'Shakllar vaznlari', description: "Hisobot yuborish bo'yicha AKM bali — shakl ballarining vaznli o'rtachasi" },
   { key: 'quality', label: 'Sifat indeksi', icon: <Sparkles />, title: 'Sifat indeksi', description: "Reytingda ishlatiladigan umumlashgan ko'rsatkich komponentlari" },
   { key: 'formula', label: 'Formula va misol', icon: <Calculator />, title: 'Formula va misol', description: 'Joriy (saqlanmagan) qiymatlar bilan hisob qanday ishlashi' },
 ];
@@ -107,7 +107,7 @@ function SettingsView() {
                 setBusy(true);
                 await settingsApi.update(s);
                 setBusy(false);
-                toast.success("Saqlandi — keyingi e'lonlarga qo'llanadi");
+                toast.success("Saqlandi — keyingi hisobot yuborishlarga qo'llanadi");
               }}
             >
               {busy ? <Loader2 className="animate-spin" /> : <Save />} Saqlash
@@ -134,8 +134,8 @@ function SettingsView() {
         </div>
       )}
 
-      <Callout tone="warning" title="O'zgarishlar faqat keyingi e'lonlarga ta'sir qiladi">
-        Joriy va yopilgan e&apos;lonlar e&apos;lon qilingan paytdagi sozlamalar bilan baholanadi · oxirgi saqlash: {fmtDateTime(stored.updatedAt)}
+      <Callout tone="warning" title="O'zgarishlar faqat keyingi hisobot yuborishlarga ta'sir qiladi">
+        Joriy va yopilgan hisobot yuborishlar yuborilgan paytdagi sozlamalar bilan baholanadi · oxirgi saqlash: {fmtDateTime(stored.updatedAt)}
       </Callout>
 
       <div className="min-w-0 overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)] md:grid md:grid-cols-[220px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)]">
@@ -222,7 +222,7 @@ function SettingsView() {
                   <NumField label="Imtiyoz (kun)" value={s.late.graceDays} onChange={(v) => setS({ ...s, late: { ...s.late, graceDays: v } })} />
                 </div>
               </SettingRow>
-              <SettingRow title="Qaytarish" description="Hisobot tuzatish uchun qaytarilgan har bir holat uchun e'lon balidan ayiriladi.">
+              <SettingRow title="Qaytarish" description="Hisobot tuzatish uchun qaytarilgan har bir holat uchun hisobot yuborish balidan ayiriladi.">
                 <div className="grid gap-4 sm:grid-cols-3">
                   <NumField label="Har bir qaytarish" value={s.returnedForRevision.penalty} onChange={(v) => setS({ ...s, returnedForRevision: { penalty: v } })} />
                 </div>
@@ -233,7 +233,7 @@ function SettingsView() {
           {tab === 'weights' && (
             <SettingRow
               title="Vaznlar"
-              description={`E'lon qilingan har bir shaklning AKM yakuniy balidagi ulushi — yagona manba (konstruktorda faqat ko'rsatiladi). Belgilanmagan shakl vazni ${DEFAULT_TEMPLATE_WEIGHT}. Yig'indi 100 bo'lishi tavsiya etiladi.`}
+              description={`Har bir shaklning AKM yakuniy balidagi ulushi — yagona manba (konstruktorda faqat ko'rsatiladi). Belgilanmagan shakl vazni ${DEFAULT_TEMPLATE_WEIGHT}. Yig'indi 100 bo'lishi tavsiya etiladi.`}
               aside={
                 <span className={cn('inline-flex h-[22px] items-center rounded-full px-2 text-[12px] font-semibold tabular', weightSum === 100 ? 'bg-[var(--tone-green-bg)] text-[var(--tone-green-fg)]' : 'bg-[var(--tone-amber-bg)] text-[var(--tone-amber-fg)]')}>
                   Jami: {weightSum}
@@ -301,7 +301,7 @@ function SettingsView() {
                   <FormulaBlock title="Shakl bali">
                     {s.base} − Σ min(qoida ayirmasi, <V>{s.perRuleCap}</V>) − min(bo&apos;sh katak × <V>{s.emptyRequiredCell.penalty}</V>, <V>{s.emptyRequiredCell.cap}</V>)
                   </FormulaBlock>
-                  <FormulaBlock title="E'lon bo'yicha AKM bali">
+                  <FormulaBlock title="Hisobot yuborish bo'yicha AKM bali">
                     Σ(shakl bali × vazn) / Σ vazn − kechikish − qaytarish × <V>{s.returnedForRevision.penalty}</V>
                   </FormulaBlock>
                   <FormulaBlock title="Kechikish">

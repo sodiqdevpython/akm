@@ -76,7 +76,7 @@ Write-BackendEnv $cfg
 Write-Step 'Migratsiyalar, admin static, hisobot shakllari'
 Invoke-Manage $cfg @('migrate', '--noinput')
 Invoke-Manage $cfg @('collectstatic', '--noinput', '-v', '0')
-Invoke-Manage $cfg @('seed_templates')
+Invoke-Manage $cfg @('remove_legacy_templates', '--yes')
 Invoke-Manage $cfg @('seed_forms')
 
 Build-Frontend

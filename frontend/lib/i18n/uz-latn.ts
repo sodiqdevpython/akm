@@ -8,7 +8,7 @@ export const uzLatn = {
   'nav.scores': 'Ballarim',
   'nav.region': 'Hudud',
   'nav.notifications': 'Bildirishnomalar',
-  'nav.campaigns': "Hisobot e'lonlari",
+  'nav.campaigns': "Hisobot yuborish",
   'nav.inbox': 'Kelgan hisobotlar',
   'nav.templates': 'Konstruktor',
   'nav.settings': 'Qoidalar va ball',

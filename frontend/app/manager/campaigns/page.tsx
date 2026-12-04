@@ -139,7 +139,7 @@ export default function CampaignsPage() {
   const newButton = (
     <Button asChild>
       <Link href="/manager/campaigns/new">
-        <Plus /> Yangi e&apos;lon
+        <Plus /> Yangi hisobot yuborish
       </Link>
     </Button>
   );
@@ -147,8 +147,8 @@ export default function CampaignsPage() {
   return (
     <div className="space-y-6">
       <PageHeader
-        title="Barcha e'lonlar"
-        description="E'lon — davr, shakllar, qamrov va muddatni belgilaydi. E'lon qilingach AKMlarga hisobotlar yaratiladi."
+        title="Barcha hisobot yuborishlar"
+        description="Hisobot yuborish — davr, shakllar, qamrov va muddatni belgilaydi. Yuboringach AKMlarga hisobotlar yaratiladi."
         className="mb-0"
         actions={
           <>
@@ -169,10 +169,10 @@ export default function CampaignsPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <KpiCard label="Faol e'lonlar" value={counts.published} sub="hisobot yig'ilmoqda" icon={<Megaphone />} onClick={() => setFilter('published')} />
-        <KpiCard label="Qoralamalar" value={counts.draft} sub="hali e'lon qilinmagan" icon={<FilePen />} onClick={() => setFilter('draft')} />
+        <KpiCard label="Faol hisobot yuborishlar" value={counts.published} sub="hisobot yig'ilmoqda" icon={<Megaphone />} onClick={() => setFilter('published')} />
+        <KpiCard label="Qoralamalar" value={counts.draft} sub="hali yuborilmagan" icon={<FilePen />} onClick={() => setFilter('draft')} />
         <KpiCard label="Yopilgan" value={counts.closed} sub="arxivda" icon={<Archive />} onClick={() => setFilter('closed')} />
-        <KpiCard label="Faol e'lonlar bo'yicha" value={`${activePct}%`} sub="shakllar yuborilgan" icon={<Send />} accent="green" progress={activePct / 100} />
+        <KpiCard label="Faol hisobot yuborishlar bo'yicha" value={`${activePct}%`} sub="shakllar yuborilgan" icon={<Send />} accent="green" progress={activePct / 100} />
       </div>
 
       <div className="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
@@ -194,7 +194,7 @@ export default function CampaignsPage() {
         {view !== 'table' && (
           <div className="relative w-full md:w-72">
             <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="E'lon yoki davr bo'yicha qidirish…" className="pl-9" aria-label="Qidirish" />
+            <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Hisobot yuborish yoki davr bo'yicha qidirish…" className="pl-9" aria-label="Qidirish" />
           </div>
         )}
       </div>
@@ -204,17 +204,17 @@ export default function CampaignsPage() {
       ) : loading ? (
         <PageSkeleton rows={1} />
       ) : rows.length === 0 ? (
-        <EmptyState icon={<Megaphone />} title="Hali e'lon yo'q" description="Birinchi hisobot e'lonini yarating." action={newButton} />
+        <EmptyState icon={<Megaphone />} title="Hali hisobot yuborish yo'q" description="Birinchi hisobot yuborishni yarating." action={newButton} />
       ) : view === 'calendar' ? (
         <CampaignCalendar rows={shown} now={now} />
       ) : shown.length === 0 ? (
-        <EmptyState icon={<Search />} title="Mos e'lon topilmadi" description="Qidiruv so'zini yoki holat filtrini o'zgartiring." />
+        <EmptyState icon={<Search />} title="Mos hisobot yuborish topilmadi" description="Qidiruv so'zini yoki holat filtrini o'zgartiring." />
       ) : (
         <div className="space-y-2.5">
           {/* sarlavha qatori */}
           <div className="hidden h-10 grid-cols-[32px_minmax(0,1fr)_150px_120px_130px_36px] items-center gap-4 rounded-[10px] border bg-secondary px-4 text-[13px] font-medium text-muted-foreground lg:grid xl:grid-cols-[32px_minmax(0,1fr)_110px_230px_130px_140px_36px]">
             <span>#</span>
-            <span>E&apos;lon</span>
+            <span>Hisobot yuborish</span>
             <span className="hidden xl:block">Qamrov</span>
             <span>Progress</span>
             <span>Holat</span>
@@ -292,7 +292,7 @@ function CampaignRow({ row, index, audience, now, onOpen, onDelete }: { row: Row
       {/* progress — mobil: pastki qatorda butun kenglikda */}
       <div className="col-span-2 row-start-2 min-w-0 lg:col-span-1 lg:row-start-auto">
         {c.status === 'draft' ? (
-          <span className="text-[13px] text-[var(--color-text-faint)]">E&apos;lon qilinmagan</span>
+          <span className="text-[13px] text-[var(--color-text-faint)]">Yuborilmagan</span>
         ) : (
           <div className="flex items-center gap-2.5">
             <Bar value={pct} tone="auto" className="min-w-0 flex-1" />
@@ -342,7 +342,7 @@ function CampaignRow({ row, index, audience, now, onOpen, onDelete }: { row: Row
               </DropdownMenuItem>
             )}
             <DropdownMenuItem asChild>
-              <Link href={`/manager/campaigns/new?from=${c.id}`} title="Shu sozlamalar bilan yangi e'lon (davrni tanlang)">
+              <Link href={`/manager/campaigns/new?from=${c.id}`} title="Shu sozlamalar bilan yangi hisobot yuborish (davrni tanlang)">
                 <Copy /> Nusxa olish
               </Link>
             </DropdownMenuItem>

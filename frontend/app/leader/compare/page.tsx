@@ -167,7 +167,7 @@ export default function ComparePage() {
         description={
           mode === 'regions'
             ? "Kamida 2 ta, ko'pi bilan 4 ta — har biriga grafik rangi biriktiriladi"
-            : `Kamida 2 ta, ko'pi bilan 4 ta — faqat bir xil davriylik (${KIND_LABEL[kind].toLowerCase()}). * — dastlabki ma'lumot (e'lon yopilmagan)`
+            : `Kamida 2 ta, ko'pi bilan 4 ta — faqat bir xil davriylik (${KIND_LABEL[kind].toLowerCase()}). * — dastlabki ma'lumot (hisobot yuborish yopilmagan)`
         }
         actions={
           (mode === 'regions' ? picked.length : pickedPeriods.length) > 0 ? (

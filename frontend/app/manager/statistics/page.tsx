@@ -113,7 +113,7 @@ export default function StatisticsPage() {
         const t = id ? src.template(src.submission(id)!.templateId) : undefined;
         if (!t) return null;
         const values = prepare({ template: t, values: sd.data[c] ?? {} }).grid.values;
-        return { name: c, ws: buildSheet(t, values, { title: `${c}. ${t.title}`, orgName: `${scopeName} bo'yicha jami`, period: periodTitle(p), subtitle: `Ma'lumotlar: ${dataFilterLabel(acceptedOnly)} · Qamrov: ${sd.coverage.included}/${sd.coverage.expected} hisobot · ${pState?.final ? "Yakuniy ma'lumot" : "Dastlabki ma'lumot — e'lon yopilmagan"}` }).ws };
+        return { name: c, ws: buildSheet(t, values, { title: `${c}. ${t.title}`, orgName: `${scopeName} bo'yicha jami`, period: periodTitle(p), subtitle: `Ma'lumotlar: ${dataFilterLabel(acceptedOnly)} · Qamrov: ${sd.coverage.included}/${sd.coverage.expected} hisobot · ${pState?.final ? "Yakuniy ma'lumot" : "Dastlabki ma'lumot — hisobot yuborish yopilmagan"}` }).ws };
       })
       .filter((x): x is NonNullable<typeof x> => Boolean(x));
     downloadWorkbook(sheets, `${scopeName.replace(/\s+/g, '_')}_${p}_J1-J10`);

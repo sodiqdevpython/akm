@@ -20,7 +20,7 @@ export function ProvisionalBadge({ state, acceptedOnly, className }: { state: Pe
   return (
     <span
       className={cn('inline-flex h-[26px] shrink-0 items-center gap-1.5 rounded-full border border-[color-mix(in_oklab,var(--tone-amber-fg),transparent_72%)] bg-[var(--tone-amber-bg)] px-2.5 text-[12.5px] font-medium whitespace-nowrap text-[var(--tone-amber-fg)] tabular', className)}
-      title="E'lon hali yopilmagan — ko'rsatkichlar o'zgarishi mumkin"
+      title="Hisobot yuborish hali yopilmagan — ko'rsatkichlar o'zgarishi mumkin"
     >
       <Hourglass className="size-3.5" />
       Dastlabki ma&apos;lumot ({fmtInt(n)}/{fmtInt(total)})
@@ -46,7 +46,7 @@ export function ProvisionalCallout({ state, acceptedOnly, onPickFinal, className
         ) : undefined
       }
     >
-      E&apos;lon hali yopilmagan{state.deadline ? ` (muddat: ${fmtDateTime(state.deadline)})` : ''} — {acceptedOnly ? 'qabul qilingan' : 'yuborilgan'} {fmtInt(n)} ta shakl asosida. Ko&apos;rsatkichlar
+      Hisobot yuborish hali yopilmagan{state.deadline ? ` (muddat: ${fmtDateTime(state.deadline)})` : ''} — {acceptedOnly ? 'qabul qilingan' : 'yuborilgan'} {fmtInt(n)} ta shakl asosida. Ko&apos;rsatkichlar
       o&apos;zgarishi mumkin; intizomda muddati kelmagan shakllar hisobga olinmaydi, trend ko&apos;rsatilmaydi.
     </Callout>
   );

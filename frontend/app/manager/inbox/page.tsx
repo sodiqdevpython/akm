@@ -247,7 +247,7 @@ function InboxView() {
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
                   <Link href={`/manager/campaigns/${r.c.id}`}>
-                    <Activity /> E&apos;lon monitoringi
+                    <Activity /> Hisobot yuborish monitoringi
                   </Link>
                 </DropdownMenuItem>
                 <DropdownMenuItem asChild>
@@ -271,7 +271,7 @@ function InboxView() {
     queue: "AKM yuborgan va qaror kutayotgan hisobotlar. Eng eskisidan boshlang — kutish muddati 5 kundan oshsa qizil belgilanadi.",
     justify: 'Ogohlantirishlar bo\'yicha AKM yuborgan asoslash izohlari. Qabul qilingan izoh ball ayirmasini qaytaradi.',
     returned: "Tuzatish uchun AKMga qaytarilgan hisobotlar — qayta yuborilgach navbatga tushadi.",
-    accepted: "Faol e'lonlarda qabul qilingan hisobotlar.",
+    accepted: "Faol hisobot yuborishlarda qabul qilingan hisobotlar.",
   };
 
   const TAB_META: { v: Tab; label: string; dot: string }[] = [

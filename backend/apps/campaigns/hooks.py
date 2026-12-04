@@ -37,7 +37,9 @@ def on_published(campaign: Campaign, plan: Plan) -> None:
     if not transitions.create_for_campaign(campaign, plan):
         return
     for org_id, forms in Counter(org_id for org_id, _ in plan.pairs).items():
-        _notify_akm(org_id, "campaign_published", "Yangi hisobot e'loni", f"{campaign.title} e'lon qilindi. {forms} ta shakl.")
+        _notify_akm(
+            org_id, "campaign_published", "Yangi hisobot yuborildi", f"{campaign.title} — {forms} ta shakl to'ldirish uchun yuborildi."
+        )
 
 
 def on_extended(campaign: Campaign, extension: DeadlineExtension) -> None:

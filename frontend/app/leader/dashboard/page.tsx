@@ -246,7 +246,7 @@ export default function LeaderDashboard() {
           delta={delta('quality')}
           deltaUnit="ball"
           sub="100 balllik shkala"
-          info={<KpiInfo code="quality" prevLabel={periodShort(prevP)} cur={cmp.matchedCur.quality} prev={cmp.matchedPrev.quality} note="Ikkala e'londa ham baholangan AKMlar bo'yicha" />}
+          info={<KpiInfo code="quality" prevLabel={periodShort(prevP)} cur={cmp.matchedCur.quality} prev={cmp.matchedPrev.quality} note="Ikkala hisobot yuborishda ham baholangan AKMlar bo'yicha" />}
         />
         <KpiCard
           className="fade-in-up"
@@ -501,8 +501,8 @@ export default function LeaderDashboard() {
             title="Anomaliyalar"
             description={
               anomal.value?.period
-                ? `±30% sakrashlar (${periodShort(anomal.value.period)} / ${periodShort(comparablePrevious(anomal.value.period))}) va doimiy past ball — yakunlangan e'lonlar`
-                : "Doimiy past ball — yakunlangan e'lonlar bo'yicha"
+                ? `±30% sakrashlar (${periodShort(anomal.value.period)} / ${periodShort(comparablePrevious(anomal.value.period))}) va doimiy past ball — yakunlangan hisobot yuborishlar`
+                : "Doimiy past ball — yakunlangan hisobot yuborishlar bo'yicha"
             }
             bodyClassName="p-0"
             actions={
@@ -530,7 +530,7 @@ export default function LeaderDashboard() {
                     name={x.org.shortName}
                     icon={<TrendingDown />}
                     severe
-                    text={<span className="text-[var(--tone-rose-fg)]">Doimiy past ball — oxirgi {x.scores.length} ta e&apos;lon</span>}
+                    text={<span className="text-[var(--tone-rose-fg)]">Doimiy past ball — oxirgi {x.scores.length} ta hisobot yuborish</span>}
                     right={
                       <span className="hidden items-center gap-1 sm:flex">
                         {x.scores.map((s, i) => (

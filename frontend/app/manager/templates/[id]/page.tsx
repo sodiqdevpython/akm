@@ -607,7 +607,7 @@ export default function TemplateEditorPage() {
             setHistory({ past: [], future: [] });
             writeStash(draft.id, null);
             setPublishing(false);
-            toast.success(`${draft.code} v${draft.version} e'lon qilindi — endi e'lonlarda tanlash mumkin`);
+            toast.success(`${draft.code} v${draft.version} e'lon qilindi — endi hisobot yuborishlarda tanlash mumkin`);
           }}
         />
       )}

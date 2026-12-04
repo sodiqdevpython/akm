@@ -122,7 +122,7 @@ export default function ExportsPage() {
     return [
       `Ma'lumotlar: ${dataFilterLabel(acc)}`,
       `Qamrov: ${fmtInt(c.included)}/${fmtInt(c.expected)} hisobot`,
-      st.final ? "Yakuniy ma'lumot" : `Dastlabki ma'lumot — e'lon yopilmagan (${fmtInt(acc ? st.accepted : st.sent)}/${fmtInt(st.total)})`,
+      st.final ? "Yakuniy ma'lumot" : `Dastlabki ma'lumot — hisobot yuborish yopilmagan (${fmtInt(acc ? st.accepted : st.sent)}/${fmtInt(st.total)})`,
     ].join(' · ');
   };
 
@@ -409,7 +409,7 @@ export default function ExportsPage() {
                   </SelectContent>
                 </Select>
               </Field>
-              <Field label="Davr" hint="E'lon qilingan hisobot davrlari">
+              <Field label="Davr" hint="Yuborilgan hisobot davrlari">
                 <Select value={dlg.period} onValueChange={(v) => setDlg({ ...dlg, period: v as PeriodKey })}>
                   <SelectTrigger className="h-12 w-full" aria-label="Davr">
                     <SelectValue />

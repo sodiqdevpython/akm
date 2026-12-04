@@ -268,7 +268,7 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
               {projected && (
                 <div className="flex items-center justify-between gap-4 rounded-2xl border bg-[var(--color-subtle)] p-4 text-sm">
                   <div className="min-w-0 flex-1">
-                    <div className="mono-label">Yakuniy ball (e&apos;lon bo&apos;yicha)</div>
+                    <div className="mono-label">Yakuniy ball (hisobot yuborish bo&apos;yicha)</div>
                     <div className="mt-1 text-[13px] text-muted-foreground">
                       Vaznli o&apos;rtacha {fmtNum(projected.weighted, 1)}
                       {projected.latePenalty > 0 && ` · kechikish −${projected.latePenalty}`}

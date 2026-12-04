@@ -212,12 +212,12 @@ export default function ManagerDashboard() {
       <EmptyState
         className="mt-6"
         icon={<Megaphone />}
-        title="Faol e'lon yo'q"
-        description="Hisobot yig'ishni boshlash uchun yangi e'lon yarating: davr, shakllar, qamrov va muddatni tanlang."
+        title="Faol hisobot yuborish yo'q"
+        description="Hisobot yig'ishni boshlash uchun yangi hisobot yuborish yarating: davr, shakllar, qamrov va muddatni tanlang."
         action={
           <Button asChild>
             <Link href="/manager/campaigns/new">
-              <Plus /> Yangi e&apos;lon
+              <Plus /> Yangi hisobot yuborish
             </Link>
           </Button>
         }

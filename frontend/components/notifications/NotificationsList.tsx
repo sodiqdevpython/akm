@@ -34,7 +34,7 @@ import { isMyNotification, notificationsApi } from '@/services/api';
 import { fmtDate, fmtRelative, fmtTime } from '@/lib/format';
 
 const KIND: Record<AppNotification['kind'], { label: string; icon: LucideIcon; tone: Tone }> = {
-  campaign_published: { label: "E'lon", icon: Megaphone, tone: 'blue' },
+  campaign_published: { label: "Hisobot yuborish", icon: Megaphone, tone: 'blue' },
   deadline_soon: { label: 'Muddat', icon: CalendarClock, tone: 'amber' },
   deadline_missed: { label: 'Muddat', icon: AlarmClockOff, tone: 'rose' },
   report_returned: { label: 'Qaytarildi', icon: RotateCcw, tone: 'amber' },
@@ -49,9 +49,9 @@ const KIND: Record<AppNotification['kind'], { label: string; icon: LucideIcon; t
 const FALLBACK = { label: 'Xabar', icon: Bell, tone: 'slate' as Tone };
 
 const ROLE_DESC: Record<Role, string> = {
-  akm: "E'lonlar, muddatlar va hisobotlaringiz bo'yicha qarorlar haqidagi xabarlar.",
+  akm: "Hisobot yuborishlar, muddatlar va hisobotlaringiz bo'yicha qarorlar haqidagi xabarlar.",
   manager: "Yangi hisobotlar, izohlar va moderatsiya so'rovlari haqidagi xabarlar.",
-  leader: "Tizimdagi muhim voqealar va hisobot e'lonlari haqidagi xabarlar.",
+  leader: "Tizimdagi muhim voqealar va yuborilgan hisobotlar haqidagi xabarlar.",
 };
 
 export function NotificationsList({ role }: { role: Role }) {

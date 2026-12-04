@@ -163,7 +163,7 @@ export default function RegionPage() {
           const v = cur.kpis[code];
           const d = kpiDelta(code, cmp.matchedCur[code], cmp.matchedPrev[code]);
           const fv = (x: number | null | undefined) => (x === null || x === undefined ? '—' : k.unit === '%' ? `${fmtNum(x, k.decimals)}%` : k.decimals ? fmtNum(x, k.decimals) : fmtInt(x));
-          const scopeNote = code === 'discipline' ? 'butun qamrov bo\'yicha' : code === 'quality' ? "ikkala e'londa baholanganlar bo'yicha" : `${cmp.matched} ta AKM bo'yicha taqqoslandi`;
+          const scopeNote = code === 'discipline' ? 'butun qamrov bo\'yicha' : code === 'quality' ? "ikkala hisobot yuborishda baholanganlar bo'yicha" : `${cmp.matched} ta AKM bo'yicha taqqoslandi`;
           const I = CARD_STYLE[code].icon;
           const pct = code === 'discipline' || code === 'quality';
           return (

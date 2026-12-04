@@ -155,7 +155,7 @@ export function DemoSwitcher({ role }: { role: Role }) {
     try {
       if (sessionStorage.getItem(RESET_FLAG)) {
         sessionStorage.removeItem(RESET_FLAG);
-        toast.success("Demo ma'lumotlari tiklandi", { description: "Hisobotlar, e'lonlar va bildirishnomalar boshlang'ich holatda." });
+        toast.success("Demo ma'lumotlari tiklandi", { description: "Hisobotlar, hisobot yuborishlar va bildirishnomalar boshlang'ich holatda." });
       }
     } catch {
       // sessionStorage yo'q (maxfiy rejim) — xabarsiz
@@ -278,7 +278,7 @@ export function DemoSwitcher({ role }: { role: Role }) {
               foydalanuvchilar qayta kirishi kerak bo&apos;ladi.
             </>
           ) : (
-            <>Shu brauzerda kiritilgan barcha o&apos;zgarishlar (hisobotlar, e&apos;lonlar, shablonlar, bildirishnomalar) o&apos;chiriladi va demo bugungi sanadan boshlab qayta quriladi. Joriy persona saqlanadi.</>
+            <>Shu brauzerda kiritilgan barcha o&apos;zgarishlar (hisobotlar, hisobot yuborishlar, shablonlar, bildirishnomalar) o&apos;chiriladi va demo bugungi sanadan boshlab qayta quriladi. Joriy persona saqlanadi.</>
           )
         }
       />

@@ -113,7 +113,7 @@ export default function TemplatesPage() {
         toast.success("Qoralama o'chirildi");
       } else {
         templatesApi.archive(t.id);
-        toast.success("Arxivlandi — mavjud e'lonlar ta'sirlanmaydi");
+        toast.success("Arxivlandi — mavjud hisobot yuborishlar ta'sirlanmaydi");
       }
     } catch (e) {
       toast.error((e as Error).message);
@@ -195,7 +195,7 @@ export default function TemplatesPage() {
       exportValue: (r) => r.t.rules.length,
       hideBelow: 'sm',
     },
-    { key: 'used', header: "E'lonlarda", cell: (r) => (r.used.length ? `${r.used.length} ta` : <span className="text-muted-foreground">—</span>), sort: (r) => r.used.length, exportValue: (r) => r.used.map((c) => c.period).join(', '), hideBelow: 'md' },
+    { key: 'used', header: "Hisobot yuborishlarda", cell: (r) => (r.used.length ? `${r.used.length} ta` : <span className="text-muted-foreground">—</span>), sort: (r) => r.used.length, exportValue: (r) => r.used.map((c) => c.period).join(', '), hideBelow: 'md' },
     { key: 'upd', header: "Oxirgi o'zgarish", cell: (r) => <span className="text-muted-foreground tabular">{fmtDateTime(r.t.updatedAt)}</span>, sort: (r) => r.t.updatedAt, exportValue: (r) => fmtDateTime(r.t.updatedAt), hideBelow: 'lg' },
     {
       key: 'act',
@@ -276,7 +276,7 @@ export default function TemplatesPage() {
     <div className="space-y-6">
       <PageHeader
         title="Hisobot shakllari"
-        description="E'lon qilingan versiya o'zgarmaydi — tahrir faqat yangi versiyada, e'lonlar aniq versiyaga bog'lanadi"
+        description="E'lon qilingan versiya o'zgarmaydi — tahrir faqat yangi versiyada, hisobot yuborishlar aniq versiyaga bog'lanadi"
         className="mb-0"
       />
 
@@ -419,7 +419,7 @@ export default function TemplatesPage() {
         description={
           confirming?.t.status === 'draft'
             ? "Qoralama butunlay o'chiriladi — qaytarib bo'lmaydi."
-            : "Arxivdagi versiya yangi e'lonlarda tanlanmaydi. Mavjud e'lonlar va ulardagi hisobotlar o'zgarmaydi."
+            : "Arxivdagi versiya yangi hisobot yuborishlarda tanlanmaydi. Mavjud hisobot yuborishlar va ulardagi hisobotlar o'zgarmaydi."
         }
         confirmLabel={confirming?.t.status === 'draft' ? "O'chirish" : 'Arxivlash'}
         destructive
@@ -442,7 +442,7 @@ function UsageNote({ row, templates }: { row: Row; templates: ReportTemplate[] }
       {used.length > 0 ? (
         <div className="rounded-xl border">
           <div className="border-b px-3.5 py-2 font-medium">
-            {used.length} ta e&apos;londa ishlatilgan
+            {used.length} ta hisobot yuborishda ishlatilgan
           </div>
           <ul className="max-h-44 divide-y overflow-y-auto">
             {used.map((c) => (
@@ -455,11 +455,11 @@ function UsageNote({ row, templates }: { row: Row; templates: ReportTemplate[] }
           </ul>
         </div>
       ) : (
-        <p className="text-muted-foreground">Bu versiya hech bir e&apos;londa ishlatilmagan.</p>
+        <p className="text-muted-foreground">Bu versiya hech bir hisobot yuborishda ishlatilmagan.</p>
       )}
       {lastPublished && (
         <p className="rounded-xl bg-[var(--tone-amber-bg)] px-3.5 py-2.5 text-[var(--tone-amber-fg)]">
-          Bu «{t.code}» shaklining amaldagi yagona versiyasi: arxivlangach shakl yangi e&apos;lonlarda bo&apos;lmaydi.
+          Bu «{t.code}» shaklining amaldagi yagona versiyasi: arxivlangach shakl yangi hisobot yuborishlarda bo&apos;lmaydi.
         </p>
       )}
     </div>
@@ -494,7 +494,7 @@ function TemplateCard({ row, onOpen, menu }: { row: Row; onOpen: () => void; men
           </span>
           <span className="inline-flex items-center gap-1">
             <Megaphone className="size-3.5 text-[var(--color-text-faint)]" />
-            {used.length ? `${used.length} ta e'londa` : "e'lonlarda yo'q"}
+            {used.length ? `${used.length} ta hisobot yuborishda` : "hisobot yuborishlarda yo'q"}
           </span>
         </div>
       </button>

@@ -115,7 +115,7 @@ export default function OrgCardPage() {
             tone: scoreDelta === null || Math.abs(scoreDelta) < 0.1 ? 'slate' : scoreDelta > 0 ? 'green' : 'rose',
             label: "Ball o'zgarishi",
             value: scoreDelta === null ? '—' : `${scoreDelta > 0 ? '+' : ''}${fmtNum(scoreDelta, 1)}`,
-            sub: prevScore ? `${prevScore.period} bilan` : lastScore && !lastScore.final ? "e'lon yopilgach" : undefined,
+            sub: prevScore ? `${prevScore.period} bilan` : lastScore && !lastScore.final ? "hisobot yuborish yopilgach" : undefined,
           },
           { icon: <Send />, tone: 'violet', label: 'Yuborilgan hisobotlar', value: sentCount, sub: `jami ${subs.length} ta shakldan` },
           { icon: <FileText />, tone: 'green', label: 'Qabul qilingan', value: acceptedCount, sub: sentCount ? `${fmtNum((acceptedCount / sentCount) * 100, 0)}% yuborilganlardan` : undefined },
@@ -134,7 +134,7 @@ export default function OrgCardPage() {
           </div>
           <SmoothChart data={series.value.ind} xKey="period" series={IND_SERIES} highlight={lastInd?.period ?? null} height={280} format={(v) => fmtInt(v)} />
         </Section>
-        <Section title="Ball tarixi" description="Har bir e'lon bo'yicha umumiy ball (100 dan)">
+        <Section title="Ball tarixi" description="Har bir hisobot yuborish bo'yicha umumiy ball (100 dan)">
           <div className="flex h-[300px] items-end gap-2 overflow-x-auto pb-1">
             {series.value.scores.map((s, i) => {
               const tone = s.score === null ? null : scoreTone(s.score);

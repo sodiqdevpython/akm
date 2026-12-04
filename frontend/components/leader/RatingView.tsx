@@ -144,7 +144,7 @@ export function RatingView({ base }: { base: 'manager' | 'leader' }) {
   const rows = useMemo(() => rankRows((data.value ?? []).filter((r) => level === 'all' || r.org.level === level).filter((r) => r.score !== null)), [data.value, level]);
   const regRows = useMemo(() => rankRows(regionRating(data.value ?? [], regions).filter((r) => r.qi !== null)), [data.value, regions]);
 
-  if (!campaign) return <EmptyState title="Reyting uchun e'lon yo'q" description="E'lon qilingan hisobot e'lonlari paydo bo'lgach reyting shu yerda ko'rinadi." />;
+  if (!campaign) return <EmptyState title="Reyting uchun hisobot yuborish yo'q" description="Yuborilgan hisobotlar paydo bo'lgach reyting shu yerda ko'rinadi." />;
 
   const regionName = (id: string) => regions.find((x) => x.id === id)?.shortName ?? '';
   const orgHref = (orgId: string) => (base === 'leader' ? `/leader/orgs/${orgId}` : `/manager/organizations?org=${orgId}`);
@@ -261,7 +261,7 @@ export function RatingView({ base }: { base: 'manager' | 'leader' }) {
       {/* ── amallar qatori ── */}
       <div className="flex flex-wrap items-center gap-2.5">
         <Select value={campaign.id} onValueChange={setCampaignId}>
-          <SelectTrigger className="h-10 w-72 max-w-full gap-2 pl-3 font-medium" aria-label="E'lon">
+          <SelectTrigger className="h-10 w-72 max-w-full gap-2 pl-3 font-medium" aria-label="Hisobot yuborish">
             <Trophy className="size-4! text-muted-foreground" />
             <SelectValue />
           </SelectTrigger>
@@ -285,7 +285,7 @@ export function RatingView({ base }: { base: 'manager' | 'leader' }) {
             <div className="font-semibold">Sifat indeksi qanday hisoblanadi?</div>
             <div className="mt-1.5 rounded-lg bg-secondary px-2.5 py-2 font-mono text-[12px]">0.3 × to&apos;liqlik% + 0.5 × muvofiqlik (ball) + 0.2 × o&apos;z vaqtida%</div>
             <div className="mt-2 text-muted-foreground">
-              Trend — shu davriylikdagi oldingi e&apos;longa ({prevCampaign ? prevCampaign.title : final ? "yo'q" : "e'lon yopilgach"}) nisbatan ball o&apos;zgarishi; ochiq e&apos;lon uchun
+              Trend — shu davriylikdagi oldingi hisobot yuborishga ({prevCampaign ? prevCampaign.title : final ? "yo'q" : "hisobot yuborish yopilgach"}) nisbatan ball o&apos;zgarishi; ochiq hisobot yuborish uchun
               ko&apos;rsatilmaydi.
             </div>
             <div className="mt-2 text-muted-foreground">

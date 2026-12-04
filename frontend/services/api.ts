@@ -310,8 +310,8 @@ const reportsCore = {
       const code = src.template(cur.templateId)?.code ?? id;
       if (!EDITABLE.includes(cur.status)) throw new Error(`${code}: hisobot allaqachon yuborilgan`);
       const campaign = src.campaign(cur.campaignId);
-      if (!campaign || campaign.status !== 'published') throw new Error(`${code}: e'lon yopilgan`);
-      if (new Date(campaign.opensAt).getTime() > Date.now()) throw new Error(`${code}: e'lon hali ochilmagan — ${fmtLocal(campaign.opensAt)} dan boshlab yuborish mumkin`);
+      if (!campaign || campaign.status !== 'published') throw new Error(`${code}: hisobot yuborish yopilgan`);
+      if (new Date(campaign.opensAt).getTime() > Date.now()) throw new Error(`${code}: hisobot yuborish hali ochilmagan — ${fmtLocal(campaign.opensAt)} dan boshlab yuborish mumkin`);
       const sub = materializeSubmission(id);
       const ev = evaluate(getSource(), id);
       if (!ev) throw new Error("Baholab bo'lmadi");
@@ -499,7 +499,7 @@ const reviewCore = {
     const cur = getSub(id);
     if (!REVIEWABLE.includes(cur.status)) return;
     // yopilgan e'londa AKM qayta yubora olmaydi — qaytarilgan hisobot osilib qoladi
-    if (getSource().campaign(cur.campaignId)?.status !== 'published') throw new Error("E'lon yopilgan — hisobotni qaytarib bo'lmaydi, faqat qabul qilish mumkin");
+    if (getSource().campaign(cur.campaignId)?.status !== 'published') throw new Error("Hisobot yuborish yopilgan — hisobotni qaytarib bo'lmaydi, faqat qabul qilish mumkin");
     const sub = beginReview(materializeSubmission(id));
     const a = actor();
     const comments: CellComment[] = cells.map((c) => ({ id: uid('c'), cell: c.cell, text: c.text, kind: 'manager', author: shortName(a.name), authorRole: 'manager', at: nowIso() }));
@@ -566,7 +566,7 @@ export function periodCampaign(campaigns: Iterable<Campaign>, period: PeriodKey,
 
 function assertPeriodFree(period: PeriodKey, excludeId?: string) {
   const taken = periodCampaign(Object.values(db.getState().campaigns), period, excludeId);
-  if (taken) throw new Error(`${periodTitle(period)} uchun e'lon allaqachon mavjud: «${taken.title}»`);
+  if (taken) throw new Error(`${periodTitle(period)} uchun hisobot yuborish allaqachon mavjud: «${taken.title}»`);
 }
 
 /** Bir e'londa har bir shakl (kod) faqat bitta versiyada bo'ladi — hisobot id'si `sub-${cmp}-${org}-${code}` to'qnashmasligi uchun */
@@ -640,8 +640,8 @@ const campaignsCore = {
   /** Qoralamani tahrirlash (faqat qoralama) */
   update(id: string, d: CampaignDraft) {
     const c = db.getState().campaigns[id];
-    if (!c) throw new Error("E'lon topilmadi");
-    if (c.status !== 'draft') throw new Error("Faqat qoralama e'lonni tahrirlash mumkin");
+    if (!c) throw new Error("Hisobot yuborish topilmadi");
+    if (c.status !== 'draft') throw new Error("Faqat qoralama hisobot yuborishni tahrirlash mumkin");
     assertPeriodFree(d.period, id);
     assertUniqueTemplateCodes(d.templateIds);
     db.setState((s) => ({ campaigns: { ...s.campaigns, [id]: { ...c, ...d } } }));
@@ -652,7 +652,7 @@ const campaignsCore = {
   remove(id: string) {
     const c = db.getState().campaigns[id];
     if (!c) return;
-    if (c.status !== 'draft') throw new Error("Faqat qoralama e'lonni o'chirish mumkin");
+    if (c.status !== 'draft') throw new Error("Faqat qoralama hisobot yuborishni o'chirish mumkin");
     db.setState((s) => {
       const campaigns = { ...s.campaigns };
       delete campaigns[id];
@@ -664,9 +664,9 @@ const campaignsCore = {
 
   publish(id: string) {
     const c = db.getState().campaigns[id];
-    if (!c) throw new Error("E'lon topilmadi");
+    if (!c) throw new Error("Hisobot yuborish topilmadi");
     // qayta e'lon qilish hisobotlarni (yuborilganlarini ham) boshlang'ich holatga qaytarib yuborardi
-    if (c.status !== 'draft') throw new Error("E'lon allaqachon e'lon qilingan");
+    if (c.status !== 'draft') throw new Error("Hisobot allaqachon yuborilgan");
     assertPeriodFree(c.period, id);
     assertUniqueTemplateCodes(c.templateIds);
     const plan = publishPlan(c);
@@ -707,14 +707,14 @@ const campaignsCore = {
       const perOrg = new Map<string, number>();
       for (const { org } of plan.reports) perOrg.set(org.id, (perOrg.get(org.id) ?? 0) + 1);
       for (const [orgId, n] of perOrg) {
-        notify({ userRole: 'akm', orgId, kind: 'campaign_published', title: "Yangi hisobot e'loni", body: `${c.title} e'lon qilindi. ${n} ta shakl.`, href: '/akm/reports' });
+        notify({ userRole: 'akm', orgId, kind: 'campaign_published', title: "Yangi hisobot yuborish", body: `${c.title} yuborildi. ${n} ta shakl.`, href: '/akm/reports' });
       }
     });
   },
 
   extend(id: string, orgId: string | null, deadline: string, reason: string) {
     const c = db.getState().campaigns[id];
-    if (!c || c.status !== 'published') throw new Error("Faqat faol e'lon muddatini uzaytirish mumkin");
+    if (!c || c.status !== 'published') throw new Error("Faqat faol hisobot yuborish muddatini uzaytirish mumkin");
     const current = orgId === null ? c.deadline : effectiveDeadline(c, orgId);
     if (deadline <= current) throw new Error("Yangi muddat amaldagi muddatdan keyin bo'lishi kerak");
     const a = actor();
@@ -744,8 +744,8 @@ const campaignsCore = {
    */
   close(id: string, opts: { includeExtended?: boolean } = {}) {
     const c = db.getState().campaigns[id];
-    if (!c) throw new Error("E'lon topilmadi");
-    if (c.status !== 'published') throw new Error("Faqat faol e'lonni yopish mumkin");
+    if (!c) throw new Error("Hisobot yuborish topilmadi");
+    if (c.status !== 'published') throw new Error("Faqat faol hisobot yuborishni yopish mumkin");
     const { extendedOrgs } = closePreview(c);
     if (extendedOrgs.length && !opts.includeExtended) throw new Error(`${extendedOrgs.length} ta tashkilotning uzaytirilgan muddati hali tugamagan — yopishni alohida tasdiqlang`);
     batch(() => {
@@ -754,7 +754,7 @@ const campaignsCore = {
       for (const s of Object.values(subs)) {
         if (s.campaignId !== id) continue;
         if (s.status === 'not_started' || s.status === 'draft' || s.status === 'returned') {
-          subs[s.id] = { ...s, status: 'missed', updatedAt: nowIso(), gen: s.gen ? { ...s.gen } : undefined, history: [...s.history, event(s.status, 'missed', "E'lon yopildi — hisobot yuborilmagan")] };
+          subs[s.id] = { ...s, status: 'missed', updatedAt: nowIso(), gen: s.gen ? { ...s.gen } : undefined, history: [...s.history, event(s.status, 'missed', "Hisobot yuborish yopildi — hisobot yuborilmagan")] };
           missedCodes.set(s.orgId, [...(missedCodes.get(s.orgId) ?? []), getSource().template(s.templateId)?.code ?? '']);
           markDirty('submissions', s.id);
         }
@@ -770,7 +770,7 @@ const campaignsCore = {
   /** Eslatma — faqat faol e'londa va faqat ishi qolgan tashkilotlarga. Yuborilganlar soni qaytariladi. */
   remind(campaignId: string, orgIds: string[]): number {
     const c = db.getState().campaigns[campaignId];
-    if (!c || c.status !== 'published') throw new Error("Eslatma faqat faol e'lon bo'yicha yuboriladi");
+    if (!c || c.status !== 'published') throw new Error("Eslatma faqat faol hisobot yuborish bo'yicha yuboriladi");
     const src = getSource();
     const targets = [...new Set(orgIds)].filter((orgId) => hasRemainingWork(src.orgSubmissions(campaignId, orgId)));
     batch(() => {

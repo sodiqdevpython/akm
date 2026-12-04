@@ -154,7 +154,7 @@ export function ScoringTab({ template, onChange, readOnly }: { template: ReportT
       <Card title="Ball" description="Vazn va jiddiylik bo'yicha ayirmalar">
         <div className="flex flex-wrap items-center gap-x-4 gap-y-2 rounded-[10px] border bg-[var(--color-subtle)] px-3.5 py-3">
           <div className="min-w-0 flex-1 basis-56">
-            <div className="text-[13px] font-medium">E&apos;londagi vazni</div>
+            <div className="text-[13px] font-medium">Hisobot yuborishdagi vazni</div>
             <p className="text-[12.5px] leading-4 text-muted-foreground">
               Yagona manba — «Qoidalar va ball» sozlamalari{weightSet ? '' : ' (bu kod uchun belgilanmagan — standart qiymat)'}. Shakl bali {settings.base} dan hisoblanadi.
             </p>
@@ -331,7 +331,7 @@ export function PublishDialog({
             {template.code} v{template.version} ni e&apos;lon qilish
           </DialogTitle>
           <DialogDescription>
-            {prev ? `v${prev.version} bilan solishtirganda o'zgarishlar. E'lon qilingan versiya o'zgarmaydi; oldingi versiya arxivga o'tadi (unga bog'langan e'lonlar saqlanadi).` : "Birinchi versiya. E'lon qilingandan keyin tahrir faqat yangi versiyada."}
+            {prev ? `v${prev.version} bilan solishtirganda o'zgarishlar. E'lon qilingan versiya o'zgarmaydi; oldingi versiya arxivga o'tadi (unga bog'langan hisobot yuborishlar saqlanadi).` : "Birinchi versiya. E'lon qilingandan keyin tahrir faqat yangi versiyada."}
           </DialogDescription>
         </DialogHeader>
         {outdated && (

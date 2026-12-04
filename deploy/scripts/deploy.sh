@@ -34,9 +34,10 @@ dc run --rm --no-deps backend python manage.py migrate --noinput
 say "Admin static fayllari"
 dc run --rm --no-deps backend python manage.py collectstatic --noinput -v 0
 
-say "Hisobot shakllari (idempotent: bor shakllarga tegilmaydi)"
-dc run --rm --no-deps backend python manage.py seed_templates
+say "Hisobot formalari (idempotent: bor formalarga tegilmaydi)"
 dc run --rm --no-deps backend python manage.py seed_forms
+# J1–J10, IR jadval shakllari tizimda yo'q (2026-12-04 qarori) — qolgan bo'lsa o'chiriladi (e'longa bog'langani qoladi)
+dc run --rm --no-deps backend python manage.py remove_legacy_templates --yes
 
 say "Xizmatlar ishga tushirilmoqda"
 dc up -d --remove-orphans

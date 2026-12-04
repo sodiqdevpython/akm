@@ -103,7 +103,7 @@ export default function AkmReportsPage() {
     },
     {
       key: 'campaign',
-      header: "E'lon",
+      header: "Hisobot yuborish",
       cell: (r) => (
         <span className="block min-w-0">
           <span className="block truncate">{r.c.title}</span>
@@ -140,7 +140,7 @@ export default function AkmReportsPage() {
     <div className="space-y-6">
       <PageHeader
         title="Hisobotlar ro'yxati"
-        description="Faol e'lonlar bo'yicha shakllarni to'ldiring, qaytarilganlarini tuzating va yuborilganlar holatini kuzating."
+        description="Faol hisobot yuborishlar bo'yicha shakllarni to'ldiring, qaytarilganlarini tuzating va yuborilganlar holatini kuzating."
         actions={
           next && (
             <Button asChild>
@@ -154,7 +154,7 @@ export default function AkmReportsPage() {
       />
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <KpiCard label="To'ldirilishi kerak" value={tabs.active.length} sub="faol e'lonlarda" icon={<FilePen />} onClick={() => setTab('active')} />
+        <KpiCard label="To'ldirilishi kerak" value={tabs.active.length} sub="faol hisobot yuborishlarda" icon={<FilePen />} onClick={() => setTab('active')} />
         <KpiCard
           label="Qaytarilgan"
           value={tabs.returned.length}
@@ -173,7 +173,7 @@ export default function AkmReportsPage() {
           progress={openTotal ? tabs.submitted.length / openTotal : null}
           onClick={() => setTab('submitted')}
         />
-        <KpiCard label="Arxiv" value={tabs.archive.length} sub="yopilgan e'lonlar" icon={<Archive />} onClick={() => setTab('archive')} />
+        <KpiCard label="Arxiv" value={tabs.archive.length} sub="yopilgan hisobot yuborishlar" icon={<Archive />} onClick={() => setTab('archive')} />
       </div>
 
       {tabs.returned.length > 0 && tab !== 'returned' && (
@@ -211,7 +211,7 @@ export default function AkmReportsPage() {
 
       {tab === 'active' &&
         (published.length === 0 ? (
-          <EmptyState title="Faol e'lon yo'q" description="Yangi hisobot e'loni chiqqanda shu yerda ko'rinadi. O'tgan hisobotlar — «Arxiv» bo'limida." icon={<CalendarClock />} />
+          <EmptyState title="Faol hisobot yuborish yo'q" description="Yangi hisobot yuborish chiqqanda shu yerda ko'rinadi. O'tgan hisobotlar — «Arxiv» bo'limida." icon={<CalendarClock />} />
         ) : (
           <div className="space-y-5">
             {published.map((g) => (
@@ -255,7 +255,7 @@ export default function AkmReportsPage() {
         ))}
 
       {tab === 'archive' && (
-        <Section title="Yopilgan e'lonlar arxivi" description="Faqat o'qish uchun. Qatorni bosib hisobotni oching yoki ro'yxatni Excel'ga yuklab oling.">
+        <Section title="Yopilgan hisobot yuborishlar arxivi" description="Faqat o'qish uchun. Qatorni bosib hisobotni oching yoki ro'yxatni Excel'ga yuklab oling.">
           <DataTable
             rows={tabs.archive}
             columns={columns}
@@ -264,7 +264,7 @@ export default function AkmReportsPage() {
             searchText={(r) => `${r.t.code} ${r.t.title} ${r.c.title}`}
             exportName="hisobotlarim_archive"
             emptyTitle="Arxiv bo'sh"
-            emptyDescription="E'lonlar yopilgandan so'ng hisobotlar shu yerga o'tadi."
+            emptyDescription="Hisobot yuborishlar yopilgandan so'ng hisobotlar shu yerga o'tadi."
             initialSort={{ key: 'campaign', dir: 'desc' }}
             pageSize={20}
           />

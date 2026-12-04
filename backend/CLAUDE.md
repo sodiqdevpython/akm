@@ -14,7 +14,10 @@ Har bir sessiya tegishli modul bo'limini (+ 2, 5, 6-bo'limlar) o'qib boshlaydi. 
 - Server: `.venv\Scripts\python.exe manage.py runserver 127.0.0.1:8000`
 - Foydalanuvchi: `.venv\Scripts\python.exe manage.py createuser <login> --full-name "…" --roles akm|manager|leader [--org <kod|id>]`
 - Tashkilotlar seed'i (idempotent): `.venv\Scripts\python.exe manage.py seed_organizations` (`fixtures/organizations.json` — hozircha TO'QIMA ro'yxat)
-- Shakllar seed'i (idempotent): `.venv\Scripts\python.exe manage.py seed_templates` (`fixtures/report-templates.json`: J1–J7, J9, J10, IR e'lon qilingan; J8 — bo'sh qoralama)
+- J1–J10, IR jadval shakllari tizimda YO'Q (loyiha egasi qarori, 2026-12-04): `seed_templates` deploy'da chaqirilmaydi,
+  qolganlari `manage.py remove_legacy_templates --yes` bilan o'chiriladi (deploy.sh / Windows skriptlari o'zi chaqiradi).
+  `fixtures/report-templates.json` faqat dvigatel testlari va golden moslik uchun qoladi
+- UI'da hisobot kampaniyasi (`Campaign`) «Hisobot yuborish» deb ataladi («e'lon» emas); shaklni nashr qilish — «e'lon qilish»
 - Yillik formalar («Модуллар.docx», `kind = form`): `.venv\Scripts\python.exe scripts\build_forms.py` → `fixtures/forms.json`, so'ng `manage.py seed_forms` (idempotent; BINO, MTB, FOND, KADR, FOYD, XIZMAT, KOCHMA). Formalar tuzilmasi faqat `build_forms.py` da o'zgartiriladi
 - Golden fayllarni frontenddan olish: `.venv\Scripts\python.exe scripts\sync_fixtures.py` (`--check` — faqat tekshirish)
 - Migratsiya tekshiruvi: `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`

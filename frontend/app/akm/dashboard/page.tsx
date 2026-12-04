@@ -184,7 +184,7 @@ export default function AkmDashboard() {
 
   // taqvim voqealari (joriy e'lon bo'yicha, haqiqiy sanalar)
   const events: CalEvent[] = [];
-  if (campaign) events.push({ key: 'open', date: new Date(campaign.opensAt), title: "E'lon ochildi", tone: 'violet', href: '/akm/reports' });
+  if (campaign) events.push({ key: 'open', date: new Date(campaign.opensAt), title: "Hisobot yuborildi", tone: 'violet', href: '/akm/reports' });
   if (deadline) events.push({ key: 'deadline', date: deadline, title: 'Hisobotlarni yuborish muddati', tone: 'pink', href: '/akm/reports' });
   for (const s of subs) {
     for (const h of s.history) {
@@ -213,7 +213,7 @@ export default function AkmDashboard() {
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="inline-flex h-10 max-w-full min-w-0 items-center gap-2 self-start rounded-[10px] border border-input bg-card px-3 text-[14px] font-medium shadow-[var(--shadow-xs)] sm:self-auto">
           <CalendarDays className="size-4 shrink-0 text-muted-foreground" />
-          <span className="min-w-0 truncate">{campaign ? periodTitle(campaign.period) : "Faol e'lon yo'q"}</span>
+          <span className="min-w-0 truncate">{campaign ? periodTitle(campaign.period) : "Faol hisobot yuborish yo'q"}</span>
           {deadline && dl && (
             <>
               <span className="h-4 w-px shrink-0 bg-border" />
@@ -245,7 +245,7 @@ export default function AkmDashboard() {
           value={curScore !== null ? fmtNum(curScore, 1) : '—'}
           delta={delta}
           deltaUnit="ball"
-          sub={prev ? `${prev.period} ga nisbatan` : "e'lon bo'yicha vaznli"}
+          sub={prev ? `${prev.period} ga nisbatan` : "hisobot yuborish bo'yicha vaznli"}
           icon={<Award />}
           href="/akm/scores"
         />
@@ -268,7 +268,7 @@ export default function AkmDashboard() {
         <KpiCard
           label="Muddatgacha"
           value={dl ? (dl.overdue ? "O'tgan" : `${dl.days} kun`) : '—'}
-          sub={deadline ? `${ddmm(deadline)} · ${hhmm(deadline)} gacha` : "faol e'lon yo'q"}
+          sub={deadline ? `${ddmm(deadline)} · ${hhmm(deadline)} gacha` : "faol hisobot yuborish yo'q"}
           icon={<CalendarClock />}
           tone={dl && dl.tone !== 'ok' ? 'warn' : undefined}
         />
@@ -371,7 +371,7 @@ export default function AkmDashboard() {
               </div>
             </div>
           ) : (
-            <EmptyState title="Faol e'lon yo'q" description="Yangi hisobot e'loni chiqqanda shakllar shu yerda ko'rinadi." className="border-0 py-8" />
+            <EmptyState title="Faol hisobot yuborish yo'q" description="Yangi hisobot yuborish chiqqanda shakllar shu yerda ko'rinadi." className="border-0 py-8" />
           )}
         </Section>
       </div>
