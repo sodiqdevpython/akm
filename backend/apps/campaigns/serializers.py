@@ -125,7 +125,11 @@ class CampaignContentSerializer(UzSerializer):
     """E'lonning o'zgartiriladigan maydonlari (yaratish va tahrirlash uchun umumiy)."""
 
     title = serializers.CharField(max_length=300)
-    period = serializers.CharField(max_length=16, help_text="2026-Q3 (chorak), 2026-H1 (yarim yil), 2026-Y (yil)")
+    period = serializers.CharField(
+        max_length=16,
+        required=False,
+        help_text="Ixtiyoriy (2026-12-04 dan): berilmasa — joriy yil (2026-Y). Bir davrga bir nechta e'lon bo'lishi mumkin",
+    )
     templateIds = TemplateRefSerializer(many=True, allow_empty=False, max_length=MAX_TEMPLATES)
     audience = AudienceInputSerializer()
     opensAt = serializers.DateTimeField(help_text="Shu paytgacha AKMlar hisobot yubora olmaydi")

@@ -207,13 +207,11 @@ def test_rad_etilgan_elon_qilishda_ilgak_chaqirilmaydi(
     manager: APIClient, leader: APIClient, world: World, calls: list[dict[str, Any]]
 ) -> None:
     empty = create_draft(manager, [world.j2], period="2026-Q1", audience={"levels": ["district"]})  # qamrov bo'sh
-    taken = create_draft(manager, [world.j1], period="2026-Q2")
     holder = create_published(manager, [world.j1], period="2026-Q2")
     fresh = create_draft(manager, [world.j1], period="2026-Q3")
     calls.clear()
 
     assert_error(manager.post(url_of(empty["id"], "publish")), 409, "invalid_state")
-    assert_error(manager.post(url_of(taken["id"], "publish")), 409, "invalid_state")
     assert_error(manager.post(url_of(holder["id"], "publish")), 409, "invalid_state")
     assert_error(manager.post(url_of(fresh["id"], "publish"), {"version": 99}, format="json"), 409, "conflict")
     assert_error(manager.post(url_of(fresh["id"], "publish"), {"nomalum": 1}, format="json"), 400, "validation_error")

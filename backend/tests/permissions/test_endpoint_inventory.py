@@ -83,6 +83,17 @@ INVENTORY: dict[str, dict[str, object]] = {
     "api/submissions/<int:pk>/attachments": {"post": AKM},
     "api/submissions/<int:pk>/attachments/<int:attachment_id>": {"delete": AKM},
     "api/submissions/<int:pk>/attachments/<int:attachment_id>/download": {"get": ANY_ROLE},
+    # xodimlar (docs/staff-spec.md): o'qish — qamrov bo'yicha; yozish — AKM o'ziniki, boshqaruvchi hammasi
+    "api/staff/positions": {"get": ANY_ROLE, "post": MANAGER},
+    "api/staff/positions/<int:pk>": {"patch": MANAGER},
+    "api/staff/employees": {"get": ANY_ROLE, "post": AKM_OR_MANAGER},
+    "api/staff/employees/export": {"get": ANY_ROLE},
+    "api/staff/employees/<int:pk>": {"get": ANY_ROLE, "patch": AKM_OR_MANAGER},
+    "api/staff/employees/<int:pk>/documents": {"post": AKM_OR_MANAGER},
+    "api/staff/employees/<int:pk>/documents/<int:document_id>": {"delete": AKM_OR_MANAGER},
+    "api/staff/employees/<int:pk>/documents/<int:document_id>/download": {"get": ANY_ROLE},
+    "api/staff/stats": {"get": ANY_ROLE},
+    "api/staff/units/<int:org_id>": {"put": AKM_OR_MANAGER},
     "api/submissions/<int:pk>/justifications": {"post": AKM},
     "api/submissions/<int:pk>/versions/<int:number>": {"get": ANY_ROLE},
     # 7-bosqich: review

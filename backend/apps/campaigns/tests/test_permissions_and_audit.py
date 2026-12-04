@@ -375,7 +375,7 @@ REJECTED: list[tuple[str, Rejected, int]] = [
         lambda c, s: c.post(URL, {**campaign_body([s.world.j1], period="2026-Q1"), "status": "published"}, format="json"),
         400,
     ),
-    ("create-taken-period", lambda c, s: c.post(URL, campaign_body([s.world.j1], period="2026-Q3"), format="json"), 400),
+    ("create-bad-period", lambda c, s: c.post(URL, campaign_body([s.world.j1], period="2026-Q5"), format="json"), 400),
     ("create-missing-template", lambda c, s: c.post(URL, campaign_body([MISSING_ID], period="2026-Q1"), format="json"), 400),
     (
         "create-national-level",
@@ -387,7 +387,7 @@ REJECTED: list[tuple[str, Rejected, int]] = [
     ("update-without-version", lambda c, s: patch(c, s.draft["id"], {"title": "Yangi nom"}), 400),
     ("update-unknown-key", lambda c, s: patch(c, s.draft["id"], {"version": 1, "nomalum": 1}), 400),
     ("update-stale-version", lambda c, s: patch(c, s.draft["id"], {"version": 99, "title": "Yangi nom"}), 409),
-    ("update-taken-period", lambda c, s: patch(c, s.draft["id"], {"version": 1, "period": "2026-Q3"}), 400),
+    ("update-bad-period", lambda c, s: patch(c, s.draft["id"], {"version": 1, "period": "2026-Q5"}), 400),
     ("update-published", lambda c, s: patch(c, s.published["id"], {"version": s.published["version"], "title": "Yangi nom"}), 409),
     ("update-missing", lambda c, s: patch(c, MISSING_ID, {"version": 1, "title": "Yangi nom"}), 404),
     ("delete-published", lambda c, s: c.delete(url_of(s.published["id"])), 409),

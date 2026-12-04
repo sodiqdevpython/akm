@@ -312,13 +312,11 @@ def test_hisobot_yaratish_xato_bersa_elon_qoralamaligicha_qoladi(manager: APICli
 
 
 def test_rad_etilgan_elon_qilish_hisobot_yaratmaydi(manager: APIClient, leader: APIClient, world: World) -> None:
-    same_period = create_draft(manager, [world.j1], **open_dates())  # davri quyidagi e'lon bilan band bo'ladi
     taken = open_campaign(manager, [world.j1], audience=only(world.tree.kosonsoy))
     empty = create_draft(manager, [world.j2], period="2026-Q1", audience={"levels": ["district"]}, **open_dates())  # qamrov bo'sh
     fresh = create_draft(manager, [world.j1], period="2026-Q2", **open_dates())
 
     for response in (
-        manager.post(f"{CAMPAIGN_URL}/{same_period['id']}/publish"),
         manager.post(f"{CAMPAIGN_URL}/{empty['id']}/publish"),
         manager.post(f"{CAMPAIGN_URL}/{taken['id']}/publish"),  # ikkinchi marta e'lon qilish
         manager.post(f"{CAMPAIGN_URL}/{fresh['id']}/publish", {"version": 99}, format="json"),

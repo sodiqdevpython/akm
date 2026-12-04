@@ -61,43 +61,39 @@ PERIOD_TAKEN = "allaqachon mavjud"
 
 
 @pytest.mark.parametrize("holder_status", ["published", "closed"])
-def test_invariant_16_band_davr_uchun_qoralama_yaratilmaydi_saqlanmaydi_va_elon_qilinmaydi(
+def test_invariant_16_bir_davrga_bir_nechta_elon_yaratiladi_saqlanadi_va_elon_qilinadi(
     manager: APIClient, world: World, holder_status: str
 ) -> None:
-    """Davr band — shu davr uchun e'lon qilingan yoki yopilgan e'lon bor: `POST`/`PATCH` → 400 (`errors.period`), `publish` → 409."""
-    leftover = create_draft(manager, [world.j1], title="Ortib qolgan qoralama")
-    holder = create_published(manager, [world.j1], title="Davr egasi")
+    """Davr band bo'lmaydi (loyiha egasi qarori, 2026-12-04 — «bitta davrga bitta e'lon» bekor qilindi): shu davrda e'lon qilingan yoki yopilgan e'lon bo'lsa ham `POST` / `PATCH` / `publish` o'tadi."""
+    leftover = create_draft(manager, [world.j1], title="Keyingi so'rov")
+    holder = create_published(manager, [world.j1], title="Birinchi so'rov")
     if holder_status == "closed":
         holder = close(manager, holder["id"])
-    before = database_state()
 
-    created = assert_error(manager.post(URL, campaign_body([world.j1]), format="json"), 400, "validation_error")
-    assert PERIOD_TAKEN in text_of(created["errors"]["period"])
+    created = manager.post(URL, campaign_body([world.j1]), format="json")
+    assert created.status_code == 201, created.content
+    assert created.json()["period"] == holder["period"]
 
-    saved = assert_error(patch(manager, leftover["id"], {"version": leftover["version"], "title": "Yangi nom"}), 400, "validation_error")
-    assert PERIOD_TAKEN in text_of(saved["errors"]["period"])
+    saved = save(manager, leftover, title="Yangi nom")
+    assert (saved["title"], saved["period"], saved["version"]) == ("Yangi nom", holder["period"], leftover["version"] + 1)
+    assert publish(manager, leftover["id"])["status"] == "published"
 
-    refused = assert_error(manager.post(url_of(leftover["id"], "publish")), 409, "invalid_state")
-    assert PERIOD_TAKEN in refused["detail"]
-
-    assert fetch(manager, leftover["id"]) == leftover
-    assert fetch(manager, holder["id"]) == holder
-    assert database_state() == before
-    assert [c["id"] for c in listing(manager, "?period=2026-Q3") if c["status"] != "draft"] == [holder["id"]]
+    assert fetch(manager, holder["id"]) == holder  # birinchisiga tegilmadi
+    live = sorted(c["id"] for c in listing(manager, "?period=2026-Q3") if c["status"] != "draft")
+    assert live == sorted([holder["id"], leftover["id"]])
 
 
-def test_invariant_16_davri_ozgartirilgan_qoralama_yana_saqlanadi_va_elon_qilinadi(manager: APIClient, world: World) -> None:
+def test_invariant_16_davri_ozgartirilgan_qoralama_ham_saqlanadi_va_elon_qilinadi(manager: APIClient, world: World) -> None:
     leftover = create_draft(manager, [world.j1])
     create_published(manager, [world.j1])
-    assert_error(manager.post(url_of(leftover["id"], "publish")), 409, "invalid_state")
 
     moved = save(manager, leftover, period="2026-Q4")
     assert (moved["period"], moved["version"]) == ("2026-Q4", leftover["version"] + 1)
     assert publish(manager, moved["id"])["status"] == "published"
 
 
-def test_qaror_bir_davrga_bir_nechta_qoralama_bolishi_mumkin(manager: APIClient, world: World) -> None:
-    """Reja ↔ prototip qarori: cheklov faqat e'lon qilingan / yopilgan e'lonlarga tegishli — qoralamalar davrni band qilmaydi."""
+def test_qaror_bir_davrga_bir_nechta_qoralama_va_elon_bolishi_mumkin(manager: APIClient, world: World) -> None:
+    """loyiha egasi qarori, 2026-12-04 — «bitta davrga bitta e'lon» bekor qilindi: bir davrdagi qoralamalarning barchasi e'lon qilinadi."""
     drafts = [create_draft(manager, [world.j1], title=f"{n}-qoralama") for n in (1, 2, 3)]
     assert len({d["id"] for d in drafts}) == 3
     assert {d["period"] for d in drafts} == {"2026-Q3"}
@@ -105,32 +101,22 @@ def test_qaror_bir_davrga_bir_nechta_qoralama_bolishi_mumkin(manager: APIClient,
     assert save(manager, drafts[1], title="Tahrirlangan 2-qoralama")["version"] == 2
     assert sorted(c["id"] for c in listing(manager, "?period=2026-Q3&status=draft")) == sorted(d["id"] for d in drafts)
 
-    # ulardan faqat bittasi e'lon qilinadi
-    assert publish(manager, drafts[0]["id"])["status"] == "published"
-    for other in drafts[1:]:
-        assert_error(manager.post(url_of(other["id"], "publish")), 409, "invalid_state")
-    # qolganlarini o'chirish mumkin
-    for other in drafts[1:]:
-        assert manager.delete(url_of(other["id"])).status_code == 204
-    assert [c["id"] for c in listing(manager, "?period=2026-Q3")] == [drafts[0]["id"]]
+    for draft in drafts:
+        assert publish(manager, draft["id"])["status"] == "published"
+    assert sorted(c["id"] for c in listing(manager, "?period=2026-Q3&status=published")) == sorted(d["id"] for d in drafts)
 
 
-def test_invariant_16_baza_bir_davrga_ikkita_elon_qilingan_elonga_yol_qoymaydi(manager: APIClient, world: World) -> None:
-    """Qisman unikal indeks (`period`, `status != draft`): view va servisni chetlab o'tganda ham."""
+def test_invariant_16_baza_bir_davrga_bir_nechta_elon_qilingan_elonga_yol_qoyadi(manager: APIClient, world: World) -> None:
+    """Qisman unikal indeks (`period`, `status != draft`) olib tashlangan (migratsiya `0002_campaign_many_per_period`)."""
     second = create_draft(manager, [world.j1])
     third = create_draft(manager, [world.j1])
     holder = create_published(manager, [world.j1])
     live = {"scoring_snapshot": holder["scoringSnapshot"], "published_at": timezone.now()}
 
-    with pytest.raises(IntegrityError), transaction.atomic():
-        Campaign.objects.filter(pk=second["id"]).update(status="published", **live)
-    with pytest.raises(IntegrityError), transaction.atomic():
-        Campaign.objects.filter(pk=third["id"]).update(status="closed", closed_at=timezone.now(), **live)
-    assert (row(second["id"])["status"], row(third["id"])["status"]) == ("draft", "draft")
-
-    # boshqa davrda — cheklov yo'q
-    assert Campaign.objects.filter(pk=second["id"]).update(period="2026-Q4", status="published", **live) == 1
-    assert row(second["id"])["status"] == "published"
+    assert Campaign.objects.filter(pk=second["id"]).update(status="published", **live) == 1
+    assert Campaign.objects.filter(pk=third["id"]).update(status="closed", closed_at=timezone.now(), **live) == 1
+    assert (row(second["id"])["status"], row(third["id"])["status"]) == ("published", "closed")
+    assert Campaign.objects.filter(period=holder["period"]).exclude(status="draft").count() == 3
 
 
 def test_invariant_16_elonda_shakl_kodlari_takrorlanmaydi(manager: APIClient, world: World) -> None:

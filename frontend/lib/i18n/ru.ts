@@ -18,6 +18,7 @@ export const ru: Partial<Record<keyof typeof uzLatn, string>> = {
   'nav.leaderDashboard': 'Панель республики',
   'nav.compare': 'Сравнение',
   'nav.exports': 'Аналитические отчёты',
+  'nav.staff': 'Сотрудники',
   'nav.section.work': 'Работа',
   'nav.section.analytics': 'Аналитика',
   'nav.section.admin': 'Управление',

@@ -20,6 +20,7 @@ urlpatterns = [
     path("api/", include("apps.review.urls")),
     path("api/", include("apps.notifications.urls")),
     path("api/", include("apps.analytics.urls")),
+    path("api/", include("apps.staff.urls")),
     path("api/engine/", include("apps.engine_api.urls")),
     # API shartnomasi (OpenAPI) — frontend TS turlari shundan yaratiladi
     path("api/schema", SpectacularAPIView.as_view(), name="schema"),

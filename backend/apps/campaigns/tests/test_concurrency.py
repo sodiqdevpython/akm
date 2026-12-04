@@ -84,8 +84,8 @@ def test_bitta_qoralamaga_ikkita_bir_vaqtdagi_publish_dan_biri_200_ikkinchisi_40
 
 
 @pytest.mark.django_db(transaction=True)
-def test_bir_davrdagi_ikkita_qoralamaga_bir_vaqtdagi_publish_dan_biri_200_ikkinchisi_409() -> None:
-    """16-invariant: bir davrga bitta e'lon — ikkita qoralama bir paytda e'lon qilinsa ham faqat bittasi o'tadi."""
+def test_bir_davrdagi_ikkita_qoralamaga_bir_vaqtdagi_publish_ikkalasi_200() -> None:
+    """16-invariant (loyiha egasi qarori, 2026-12-04): bir davrga bir nechta e'lon — bir paytda e'lon qilinsa ham ikkalasi o'tadi."""
     world: World = make_world()
     first, second = two_managers()
 
@@ -94,13 +94,9 @@ def test_bir_davrdagi_ikkita_qoralamaga_bir_vaqtdagi_publish_dan_biri_200_ikkinc
         two = create_draft(second, [world.j1], period=period, title=f"{period}: ikkinchi qoralama")
         results = race([(first, one["id"]), (second, two["id"])])
 
-        assert sorted(result["status"] for result in results) == [200, 409], (period, results)
-        winner = next(result["body"] for result in results if result["status"] == 200)
-        loser_id = two["id"] if winner["id"] == one["id"] else one["id"]
-        assert winner["id"] in (one["id"], two["id"]) and winner["status"] == "published"
-
-        assert published_in(period) == [winner["id"]]  # bazada shu davrda bitta e'lon qilingan e'lon
-        loser = Campaign.objects.get(pk=loser_id)
-        assert (loser.status, loser.version, loser.scoring_snapshot, loser.published_at) == ("draft", 1, None, None)
-        assert audit_actions(winner["id"]) == ["campaign.create", "campaign.publish"]
-        assert audit_actions(loser_id) == ["campaign.create"]  # rad etilgan e'lon qilish iz qoldirmagan
+        assert [result["status"] for result in results] == [200, 200], (period, results)
+        assert sorted(published_in(period)) == sorted([one["id"], two["id"]])
+        for pk in (one["id"], two["id"]):
+            stored = Campaign.objects.get(pk=pk)
+            assert (stored.status, stored.version) == ("published", 2)
+            assert audit_actions(pk) == ["campaign.create", "campaign.publish"]

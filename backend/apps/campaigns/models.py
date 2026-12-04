@@ -164,8 +164,6 @@ class Campaign(BaseModel):
             models.CheckConstraint(condition=Q(status__in=CampaignStatus.values), name="campaign_status_known"),
             models.CheckConstraint(condition=Q(period__regex=PERIOD_SHAPE), name="campaign_period_shape"),
             models.CheckConstraint(condition=Q(deadline__gt=models.F("opens_at")), name="campaign_deadline_after_open"),
-            # 16-invariant: bitta davrga bitta e'lon qilingan / yopilgan e'lon (qoralamalar hisobga kirmaydi)
-            models.UniqueConstraint(fields=["period"], condition=~Q(status="draft"), name="campaign_one_per_period"),
             # 18-invariant: e'lon qilingan e'londa ball sozlamalari qotirilgan bo'ladi
             models.CheckConstraint(
                 condition=Q(status="draft") | Q(scoring_snapshot__isnull=False, published_at__isnull=False),

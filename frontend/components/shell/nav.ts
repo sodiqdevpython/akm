@@ -14,6 +14,7 @@ import {
   PencilRuler,
   SlidersHorizontal,
   TrendingUp,
+  Users,
   type LucideIcon,
 } from 'lucide-react';
 import type { Role } from '@/types';
@@ -46,6 +47,7 @@ export const NAV: Record<Role, NavSection[]> = {
       label: 'nav.section.org',
       items: [
         { href: '/akm/profile', label: 'nav.profile', icon: Library },
+        { href: '/akm/staff', label: 'nav.staff', icon: Users },
         { href: '/akm/region', label: 'nav.region', icon: Map, onlyRegional: true },
         { href: '/akm/notifications', label: 'nav.notifications', icon: Bell, badge: 'notifications' },
       ],
@@ -65,6 +67,7 @@ export const NAV: Record<Role, NavSection[]> = {
       items: [
         { href: '/manager/statistics', label: 'nav.statistics', icon: BarChart3 },
         { href: '/manager/rating', label: 'nav.rating', icon: Award },
+        { href: '/manager/staff', label: 'nav.staff', icon: Users },
       ],
     },
     {
@@ -90,6 +93,7 @@ export const NAV: Record<Role, NavSection[]> = {
       label: 'nav.section.org',
       items: [
         { href: '/leader/organizations', label: 'nav.organizations', icon: Building2 },
+        { href: '/leader/staff', label: 'nav.staff', icon: Users },
         { href: '/leader/exports', label: 'nav.exports', icon: FileSpreadsheet },
         { href: '/leader/notifications', label: 'nav.notifications', icon: Bell, badge: 'notifications' },
       ],

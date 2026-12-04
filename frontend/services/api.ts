@@ -17,7 +17,6 @@ import type {
   ModerationRequest,
   OrgLevel,
   Organization,
-  PeriodKey,
   ReportTemplate,
   Role,
   RowNode,
@@ -28,7 +27,6 @@ import type {
 } from '@/types';
 import { lateDays, templateScore } from '@/lib/scoring';
 import { getModel } from '@/lib/validation/engine';
-import { periodTitle } from '@/lib/periods';
 import { effectiveDeadline, evaluate } from './evaluation';
 import { batch, dbStore as db, getSource, markDirty, markDirtyMany, pushNotification, type DbState } from './dbStore';
 import { currentActor, newSeed, runWithContext, uid } from './commandContext';
@@ -555,20 +553,6 @@ export function audienceOrgs(aud: CampaignDraft['audience']): Organization[] {
   return orgs.filter((o) => aud.levels.includes(o.level) && (!aud.regionIds?.length || aud.regionIds.includes(o.regionId)));
 }
 
-/**
- * Shu davr uchun e'lon qilingan yoki yopilgan e'lon (qoralamalar hisobga olinmaydi).
- * Bir davrga ikkinchi faol e'lon birinchisini indekslarda yashirib qo'yadi — shuning uchun ruxsat berilmaydi.
- */
-export function periodCampaign(campaigns: Iterable<Campaign>, period: PeriodKey, excludeId?: string): Campaign | undefined {
-  for (const c of campaigns) if (c.period === period && c.status !== 'draft' && c.id !== excludeId) return c;
-  return undefined;
-}
-
-function assertPeriodFree(period: PeriodKey, excludeId?: string) {
-  const taken = periodCampaign(Object.values(db.getState().campaigns), period, excludeId);
-  if (taken) throw new Error(`${periodTitle(period)} uchun hisobot yuborish allaqachon mavjud: «${taken.title}»`);
-}
-
 /** Bir e'londa har bir shakl (kod) faqat bitta versiyada bo'ladi — hisobot id'si `sub-${cmp}-${org}-${code}` to'qnashmasligi uchun */
 function assertUniqueTemplateCodes(templateIds: { templateId: string }[]) {
   const templates = db.getState().templates;
@@ -618,7 +602,6 @@ export function closePreview(c: Campaign, now = new Date()) {
 
 const campaignsCore = {
   create(d: CampaignDraft, publish: boolean): string {
-    assertPeriodFree(d.period);
     assertUniqueTemplateCodes(d.templateIds);
     const id = uid('cmp');
     const settings = db.getState().settings;
@@ -642,7 +625,6 @@ const campaignsCore = {
     const c = db.getState().campaigns[id];
     if (!c) throw new Error("Hisobot yuborish topilmadi");
     if (c.status !== 'draft') throw new Error("Faqat qoralama hisobot yuborishni tahrirlash mumkin");
-    assertPeriodFree(d.period, id);
     assertUniqueTemplateCodes(d.templateIds);
     db.setState((s) => ({ campaigns: { ...s.campaigns, [id]: { ...c, ...d } } }));
     markDirty('campaigns', id);
@@ -667,7 +649,6 @@ const campaignsCore = {
     if (!c) throw new Error("Hisobot yuborish topilmadi");
     // qayta e'lon qilish hisobotlarni (yuborilganlarini ham) boshlang'ich holatga qaytarib yuborardi
     if (c.status !== 'draft') throw new Error("Hisobot allaqachon yuborilgan");
-    assertPeriodFree(c.period, id);
     assertUniqueTemplateCodes(c.templateIds);
     const plan = publishPlan(c);
     if (!plan.reports.length) throw new Error("Qamrovda hisobot yaratiladigan tashkilot yo'q");

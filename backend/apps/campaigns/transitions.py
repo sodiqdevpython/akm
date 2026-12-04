@@ -18,10 +18,9 @@ from __future__ import annotations
 
 from typing import Any
 
-from django.db import IntegrityError, transaction
+from django.db import transaction
 from django.utils import timezone
 from rest_framework import serializers
-from rest_framework.exceptions import NotFound
 from rest_framework.request import Request
 
 from apps.core import audit
@@ -39,10 +38,6 @@ from .serializers import CampaignCloseSerializer, CampaignExtendSerializer, Camp
 def publish(request: Request, pk: int, data: Any = None) -> Campaign:
     """Qoralamani e'lon qiladi — bir marta (17-invariant). Shu paytdagi global ball sozlamalari `scoring_snapshot` ga
     qotiriladi (18-invariant); shakl versiyalari allaqachon aniq yozuvlarga bog'langan va shu paytdan o'zgarmaydi."""
-    period = Campaign.objects.filter(pk=pk).values_list("period", flat=True).first()
-    if period is None:
-        raise NotFound()
-    services.lock_period(period)  # bir davr uchun kelgan ikki «e'lon qilish» ketma-ket bajariladi
     campaign = services.locked(pk)
     if campaign.status != CampaignStatus.DRAFT:
         raise StateConflict("E'lon allaqachon e'lon qilingan")
@@ -52,12 +47,6 @@ def publish(request: Request, pk: int, data: Any = None) -> Campaign:
     version = body.validated_data.get("version")
     if version is not None and campaign.version != version:
         raise VersionConflict()
-
-    if campaign.period != period:  # qulf olinguncha davri o'zgartirilgan qoralama
-        services.lock_period(campaign.period)
-    problem = services.period_problem(campaign.period, exclude=campaign.pk)
-    if problem:
-        raise StateConflict(problem)
 
     # shakl yozuvlari qulflanadi: shu orada arxivlash bilan to'qnashmasin (`templates.transitions.archive` ham qulflaydi)
     links = list(campaign.template_links.select_related("template").select_for_update(of=("self", "template")))
@@ -83,11 +72,7 @@ def publish(request: Request, pk: int, data: Any = None) -> Campaign:
         campaign.opens_at = campaign.published_at
     campaign.published_by = request.user
     campaign.scoring_snapshot = scoring_settings.current()
-    try:
-        with transaction.atomic():
-            campaign.save(update_fields=["status", "published_at", "published_by", "scoring_snapshot", "opens_at"])
-    except IntegrityError as e:  # qisman unikal indeks: shu davr bir vaqtda boshqa e'lon bilan band qilingan
-        raise StateConflict(f"{campaign.period}: bu davr uchun e'lon allaqachon mavjud") from e
+    campaign.save(update_fields=["status", "published_at", "published_by", "scoring_snapshot", "opens_at"])
 
     hooks.on_published(campaign, plan)  # hisobotlar (`not_started`); 8-bosqich: bildirishnoma
     audit.record(

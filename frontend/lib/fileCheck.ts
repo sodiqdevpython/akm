@@ -58,3 +58,27 @@ export async function checkFile(file: File): Promise<string | null> {
   if (!ALLOWED[ext].some((s) => startsWith(head, s))) return `«${file.name}»: fayl mazmuni «.${ext}» turiga mos emas`;
   return null;
 }
+
+/* ───────────── xodim hujjatlari: istalgan tur, faqat bajariladigan emas (backend/apps/core/uploads.py) ───────────── */
+
+export const MAX_ANY_FILE_BYTES = 20 * 1024 * 1024;
+
+const FORBIDDEN_EXTENSIONS = new Set(
+  (
+    'exe dll scr com bat cmd msi msp mst ps1 psm1 vbs vbe js jse mjs wsf wsh hta jar sh bash lnk cpl apk app appx msix deb rpm dmg pkg ' +
+    'run bin elf so dylib reg msc inf gadget application pif py pyw pl rb php asp aspx jsp cgi html htm xhtml svg xht url iso img vhd vhdx ' +
+    'docm dotm xlsm xltm xlam pptm potm ppsm sldm'
+  ).split(' '),
+);
+
+/** Istalgan hujjat (Word, Excel, PDF, rasm, arxiv …) — bajariladigan / skript / makrosli bo'lmasa. Xato — matn, aks holda `null`. */
+export async function checkAnyFile(file: File): Promise<string | null> {
+  const ext = file.name.includes('.') ? file.name.split('.').pop()!.toLowerCase() : '';
+  if (FORBIDDEN_EXTENSIONS.has(ext)) return `«${file.name}»: bajariladigan, skript yoki makrosli fayl — yuklab bo'lmaydi`;
+  if (file.size <= 0) return `«${file.name}»: fayl bo'sh`;
+  if (file.size > MAX_ANY_FILE_BYTES) return `«${file.name}»: fayl hajmi 20 MB dan oshmasligi kerak`;
+  const head = new Uint8Array(await file.slice(0, 64).arrayBuffer());
+  const bare = head[0] === 0xef && head[1] === 0xbb && head[2] === 0xbf ? head.slice(3) : head;
+  if (EXECUTABLE.some((s) => startsWith(bare, s))) return `«${file.name}»: bajariladigan fayl — yuklab bo'lmaydi`;
+  return null;
+}

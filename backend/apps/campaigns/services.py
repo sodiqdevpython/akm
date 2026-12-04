@@ -11,7 +11,6 @@ from typing import Any
 
 from django.db import transaction
 from django.utils import timezone
-from rest_framework import serializers
 from rest_framework.exceptions import NotFound
 from rest_framework.request import Request
 
@@ -22,7 +21,6 @@ from apps.organizations.models import Organization, Region
 from apps.organizations.payloads import iso
 from apps.templates import scoring_settings
 from apps.templates.models import Template
-from engine.periods import period_title
 
 from . import coverage, hooks, payloads
 from .models import Campaign, CampaignAudience, CampaignStatus, CampaignTemplate
@@ -47,23 +45,10 @@ def locked(pk: int) -> Campaign:
     return obj
 
 
-def lock_period(period: str) -> None:
-    """Shu davrdagi barcha e'lonlarni (id tartibida) qulflaydi — «davr bo'shmi» tekshiruvi va yozish orasiga boshqa
-    tranzaksiya kirmasin. Yakuniy kafolat — bazadagi qisman unikal indeks."""
-    list(Campaign.objects.select_for_update().filter(period=period).order_by("pk").values_list("pk", flat=True))
-
-
-def period_holder(period: str, exclude: int | None = None) -> Campaign | None:
-    """Shu davr uchun e'lon qilingan yoki yopilgan e'lon (qoralamalar hisobga olinmaydi — 16-invariant)."""
-    taken = Campaign.objects.filter(period=period).exclude(status=CampaignStatus.DRAFT)
-    if exclude is not None:
-        taken = taken.exclude(pk=exclude)
-    return taken.first()
-
-
-def period_problem(period: str, exclude: int | None = None) -> str | None:
-    holder = period_holder(period, exclude)
-    return f"{period_title(period)} uchun e'lon allaqachon mavjud: «{holder.title}»" if holder else None
+def default_period() -> str:
+    """Davr endi tanlanmaydi (loyiha egasi qarori, 2026-12-04): hisobot so'rovi istalgan paytda yuboriladi, bir yilda
+    bir nechta bo'lishi mumkin. Davr kaliti statistika va solishtirish uchun ichkarida qoladi — joriy yil (Toshkent)."""
+    return f"{timezone.localdate().year}-Y"
 
 
 def _plain(value: Any) -> Any:
@@ -114,15 +99,10 @@ def create(request: Request, data: Any) -> Campaign:
     body.is_valid(raise_exception=True)
     values = body.validated_data
 
-    lock_period(values["period"])
-    problem = period_problem(values["period"])
-    if problem:
-        raise serializers.ValidationError({"period": [problem]})
-
     late_policy = _plain(values["latePolicy"]) if "latePolicy" in values else scoring_settings.current()["late"]
     campaign = Campaign.objects.create(
         title=values["title"],
-        period=values["period"],
+        period=values.get("period") or default_period(),
         opens_at=values["opensAt"],
         deadline=values["deadline"],
         reminders=values.get("reminders", list(DEFAULT_REMINDERS)),
@@ -166,12 +146,6 @@ def update(request: Request, pk: int, data: Any) -> Campaign:
 
     # natijaviy holat: yuborilmagan maydonlar bazadagi qiymati bilan
     check_dates(values.get("opensAt", campaign.opens_at), values.get("deadline", campaign.deadline))
-    period = values.get("period", campaign.period)
-    lock_period(period)
-    problem = period_problem(period, exclude=campaign.pk)
-    if problem:
-        raise serializers.ValidationError({"period": [problem]})
-
     before: dict[str, Any] = {}
     after: dict[str, Any] = {}
     fields: list[str] = []

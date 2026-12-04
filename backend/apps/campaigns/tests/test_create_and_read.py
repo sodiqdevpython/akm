@@ -11,8 +11,11 @@ from __future__ import annotations
 from typing import Any
 
 import pytest
+import time_machine
+from django.utils import timezone
 from rest_framework.test import APIClient
 
+from apps.campaigns.services import default_period
 from apps.templates.tests.utils import archive as archive_template
 from apps.templates.tests.utils import make_template
 
@@ -187,9 +190,22 @@ def test_qamrovda_tashkilot_bor_yoqligi_saqlashda_tekshirilmaydi(manager: APICli
 # ───────────── POST: tana tekshiruvi ─────────────
 
 
-@pytest.mark.parametrize("key", ["title", "period", "templateIds", "audience", "opensAt", "deadline"])
+@pytest.mark.parametrize("key", ["title", "templateIds", "audience", "opensAt", "deadline"])
 def test_majburiy_kalit_berilmasa_rad_etiladi(manager: APIClient, world: World, key: str) -> None:
     rejected(manager, without(campaign_body([world.j1]), key))
+
+
+def test_davr_berilmasa_joriy_yil(manager: APIClient, world: World) -> None:
+    """Davr UI'da tanlanmaydi (loyiha egasi qarori, 2026-12-04): `period` berilmasa — joriy yil, Toshkent vaqti (`YYYY-Y`)."""
+    r = manager.post(URL, without(campaign_body([world.j1]), "period"), format="json")
+    assert r.status_code == 201, r.content
+    assert r.json()["period"] == f"{timezone.localdate().year}-Y"
+
+
+@pytest.mark.parametrize(("moment", "expected"), [("2026-12-31T23:30:00+05:00", "2026-Y"), ("2026-12-31T19:30:00+00:00", "2027-Y")])
+def test_standart_davr_toshkent_yili_boyicha(moment: str, expected: str) -> None:
+    with time_machine.travel(moment, tick=False):
+        assert default_period() == expected
 
 
 def test_bosh_tana_rad_etiladi(manager: APIClient, world: World) -> None:

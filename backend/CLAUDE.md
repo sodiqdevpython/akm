@@ -71,6 +71,11 @@ Har bir sessiya tegishli modul bo'limini (+ 2, 5, 6-bo'limlar) o'qib boshlaydi. 
   (`HistoryImmutable`); almashtirilgan asoslash — `superseded_at`, olib tashlangan fayl — `removed_at`.
 - Fayllar `MEDIA_ROOT` da (Docker: `akm_media` volume), bazada faqat havola; `MEDIA_URL` yo'q — fayl faqat qamrov
   tekshiruvidan o'tadigan endpoint orqali beriladi. Tur / hajm / mazmun tekshiruvi — `apps/submissions/files.py`.
+- Xodimlar (`apps/staff`, spetsifikatsiya — `docs/staff-spec.md`): AKM o'z xodimlarini kiritadi, moderatsiya YO'Q;
+  xodim o'chirilmaydi (`dismissed_at`); lavozimlar ma'lumotnomasi — `Position` («Boshqa» nomi umumiy ro'yxatga qo'shiladi).
+  Bajariladigan fayl tekshiruvi tizim bo'ylab YAGONA joyda — `apps/core/uploads.py` (xodim hujjatlari: `inspect_any`).
+- E'lon davri tanlanmaydi (loyiha egasi qarori, 2026-12-04): `period` berilmasa — joriy yil (`YYYY-Y`); bir davrga bir
+  nechta e'lon mumkin (16-invariant yangilangan, `docs/campaigns-spec.md`).
 - Bildirishnoma yozishning yagona yo'li — `apps.notifications.services.notify()` (amal tranzaksiyasida); modullar uni faqat
   o'z `hooks.py` i orqali chaqiradi (`apps/campaigns/hooks.py`, `apps/submissions/hooks.py`). «O'qildi» — har foydalanuvchiga alohida.
 - Ko'rib chiqish (`apps/review` — faqat view'lar) amallari `apps/submissions/transitions.py` da: `accept`, `bulk_accept`,

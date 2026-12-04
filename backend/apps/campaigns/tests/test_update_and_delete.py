@@ -300,21 +300,17 @@ def test_ikkala_sana_birga_surilsa_saqlanadi(manager: APIClient, draft: dict[str
     assert (parse_time(body["opensAt"]), parse_time(body["deadline"])) == (DEADLINE + DAY, DEADLINE + 10 * DAY)
 
 
-def test_band_davrga_otkazib_bolmaydi(manager: APIClient, world: World, draft: dict[str, Any]) -> None:
-    create_published(manager, [world.j1], period="2026-Q2", title="2-chorak egasi")
-    error = refused(manager, draft, {"version": draft["version"], "period": "2026-Q2"})
-    assert "allaqachon mavjud" in text_of(error["errors"]["period"])
+def test_elon_qilingan_davrga_otkazish_mumkin(manager: APIClient, world: World, draft: dict[str, Any]) -> None:
+    """loyiha egasi qarori, 2026-12-04 — «bitta davrga bitta e'lon» bekor qilindi."""
+    create_published(manager, [world.j1], period="2026-Q2", title="2-chorak so'rovi")
+    moved = save(manager, draft, period="2026-Q2")
+    assert moved["period"] == "2026-Q2"
 
 
-def test_band_davrdagi_qoralama_davri_ozgarmaguncha_saqlanmaydi(manager: APIClient, world: World, draft: dict[str, Any]) -> None:
-    """Natijaviy davr band bo'lmasligi kerak — tanada `period` bo'lmasa ham (`errors.period`)."""
-    create_published(manager, [world.j1], title="Davr egasi")  # qoralama bilan bir davrda
-    for fields in ({"title": "Yangi nom"}, {"reminders": [2]}, {"period": draft["period"], "title": "Yangi nom"}):
-        error = refused(manager, draft, {"version": draft["version"], **fields})
-        assert "allaqachon mavjud" in text_of(error["errors"]["period"])
-
-    moved = save(manager, draft, period="2026-Q4", title="Yangi nom")
-    assert (moved["period"], moved["title"]) == ("2026-Q4", "Yangi nom")
+def test_bir_davrdagi_qoralama_saqlanadi(manager: APIClient, world: World, draft: dict[str, Any]) -> None:
+    create_published(manager, [world.j1], title="Birinchi so'rov")  # qoralama bilan bir davrda
+    saved = save(manager, draft, title="Yangi nom", reminders=[2])
+    assert (saved["period"], saved["title"], saved["reminders"]) == (draft["period"], "Yangi nom", [2])
 
 
 # ───────────── PATCH: holat va tekshiruvlar tartibi ─────────────

@@ -53,7 +53,6 @@ from .utils import (
     publish,
     row,
     save,
-    text_of,
     url_of,
     written_by,
 )
@@ -139,14 +138,17 @@ def test_tartib_publish_tana_versiondan_oldin(manager: APIClient, world: World) 
 
 
 def test_tartib_publish_tana_amalning_oz_qoidalaridan_oldin(manager: APIClient, world: World) -> None:
-    """Davr band yoki qamrov bo'sh (o'z qoidalari, `409`) bo'lsa ham, noto'g'ri tana avval ushlanadi (`400`)."""
-    taken = create_draft(manager, [world.j1], period="2026-Q3")
+    """Qamrov bo'sh (o'z qoidasi, `409`) bo'lsa ham, noto'g'ri tana avval ushlanadi (`400`). Band davr endi yo'q
+    (loyiha egasi qarori, 2026-12-04): bir davrdagi ikkinchi qoralama noto'g'ri tana bilan `400`, to'g'ri tana bilan e'lon qilinadi."""
+    same_period = create_draft(manager, [world.j1], period="2026-Q3")
     create_published(manager, [world.j1], period="2026-Q3")
     empty = create_draft(manager, [world.j2], period="2026-Q4", audience={"levels": ["district"]})
-    for draft in (taken, empty):
+    for draft in (same_period, empty):
         assert_error(send(manager, "publish", draft["id"], {"nomalum": 1}), 400, "validation_error")
-        assert_error(send(manager, "publish", draft["id"], {}), 409, "invalid_state")
         assert fetch(manager, draft["id"]) == draft
+    assert_error(send(manager, "publish", empty["id"], {}), 409, "invalid_state")
+    assert fetch(manager, empty["id"]) == empty
+    assert send(manager, "publish", same_period["id"], {}).status_code == 200
 
 
 def test_tartib_close_tana_versiondan_va_tasdiqdan_oldin(manager: APIClient, world: World) -> None:
@@ -178,14 +180,14 @@ def test_tartib_remind_tana_nishonlarni_hisoblashdan_oldin(manager: APIClient, w
 
 @pytest.fixture
 def stuck(manager: APIClient, world: World) -> dict[str, Any]:
-    """Band davrda qolib ketgan qoralama: shu davr uchun boshqa e'lon e'lon qilingan."""
-    draft = create_draft(manager, [world.j1], title="Ortib qolgan qoralama")
-    create_published(manager, [world.j1], title="Davr egasi")
+    """Bir davrdagi qoralama: shu davr uchun boshqa e'lon e'lon qilingan (loyiha egasi qarori, 2026-12-04 — «bitta davrga bitta e'lon» bekor qilindi — davr band emas)."""
+    draft = create_draft(manager, [world.j1], title="Keyingi so'rov")
+    create_published(manager, [world.j1], title="Birinchi so'rov")
     return draft
 
 
-def test_patch_eskirgan_version_va_band_davr_conflict(manager: APIClient, stuck: dict[str, Any]) -> None:
-    """Avval `version`: eskirgan nusxa bilan kelgan so'rov davr bandligi haqida emas, to'qnashuv haqida xabar oladi."""
+def test_patch_eskirgan_version_conflict_joriy_version_bilan_saqlanadi(manager: APIClient, stuck: dict[str, Any]) -> None:
+    """Eskirgan nusxa — `409 conflict`; joriy version bilan — davr to'sqinlik qilmaydi (`200`)."""
     before = database_state()
     stale = stuck["version"] + 5
     for fields in ({"title": "Yangi nom"}, {}, {"period": stuck["period"]}, {"period": "2026-Q4"}):
@@ -193,25 +195,18 @@ def test_patch_eskirgan_version_va_band_davr_conflict(manager: APIClient, stuck:
     assert fetch(manager, stuck["id"]) == stuck
     assert database_state() == before
 
-    # joriy version bilan — endi davr bandligi ko'rinadi
-    error = assert_error(patch(manager, stuck["id"], {"version": stuck["version"], "title": "Yangi nom"}), 400, "validation_error")
-    assert PERIOD_TAKEN in text_of(error["errors"]["period"])
+    saved = save(manager, stuck, title="Yangi nom")
+    assert (saved["title"], saved["period"]) == ("Yangi nom", stuck["period"])
 
 
-def test_patch_ozgarishsiz_tana_va_band_davr_400(manager: APIClient, stuck: dict[str, Any]) -> None:
-    """Davr bandligi o'zgarishni aniqlashdan oldin tekshiriladi: «hech narsa o'zgarmagan → 200» band davrga tegishli emas."""
+def test_patch_ozgarishsiz_tana_bir_davrda_ham_200(manager: APIClient, stuck: dict[str, Any]) -> None:
+    """«Hech narsa o'zgarmagan → 200»: `version` oshmaydi, `updatedAt` o'zgarmaydi — shu davrda boshqa e'lon bo'lsa ham."""
     before = database_state()
     same = {"title": stuck["title"], "period": stuck["period"], "reminders": stuck["reminders"]}
     for fields in ({}, {"title": stuck["title"]}, same):
-        error = assert_error(patch(manager, stuck["id"], {"version": stuck["version"], **fields}), 400, "validation_error")
-        assert PERIOD_TAKEN in text_of(error["errors"]["period"])
-    assert fetch(manager, stuck["id"]) == stuck
+        r = patch(manager, stuck["id"], {"version": stuck["version"], **fields})
+        assert r.status_code == 200 and r.json() == stuck, r.content
     assert database_state() == before
-
-    # davri bo'shatilgach, o'sha o'zgarishsiz tana — 200
-    moved = save(manager, stuck, period="2026-Q4")
-    r = patch(manager, stuck["id"], {"version": moved["version"], "title": moved["title"]})
-    assert r.status_code == 200 and r.json() == moved
 
 
 def test_patch_bitta_sana_bilan_natijaviy_muddat_tekshiruvi_versiondan_keyin(manager: APIClient, world: World) -> None:

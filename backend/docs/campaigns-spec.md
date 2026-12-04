@@ -305,7 +305,7 @@ Tana:
 | Kalit | Majburiy | Qoidalar |
 |---|---|---|
 | `title` | ha | bo'sh emas, ≤ 300 |
-| `period` | ha | davr kaliti; **band bo'lmasligi kerak** (6-bo'lim) |
+| `period` | yo'q | davr kaliti; berilmasa — joriy yil (`YYYY-Y`, Toshkent vaqti). Bir davrga bir nechta e'lon mumkin (16-invariant) |
 | `templateIds` | ha | `[{"templateId": son, "version"?: son}]`, 1…50 ta |
 | `audience` | ha | `{"levels": […], "regionIds"?: […], "orgIds"?: […]}` |
 | `opensAt`, `deadline` | ha | ISO vaqt; `deadline > opensAt` |
@@ -342,8 +342,7 @@ Tekshiruv tartibi: ruxsat → mavjudlik (`404`) → holat (`409 invalid_state`) 
 
 - e'lon qoralama emas → `409 invalid_state` («Faqat qoralama e'lonni tahrirlash mumkin») — 17-invariant;
 - `version` yuborilmasa → `400` (`errors.version`); bazadagidan farq qilsa → `409 conflict` (qiymatlar bir xil bo'lsa ham);
-- natijaviy holat tekshiriladi: `deadline > opensAt` (`400`, `errors.deadline`); natijaviy davr band bo'lmasligi kerak
-  (`400`, `errors.period` — tanada `period` bo'lmasa ham);
+- natijaviy holat tekshiriladi: `deadline > opensAt` (`400`, `errors.deadline`);
 - hech narsa o'zgarmagan bo'lsa → `200`, `version` oshmaydi, audit yozilmaydi.
 
 Natija `200`: e'lon, `version` aynan 1 ga oshgan (faqat shakllar yoki qamrov o'zgargan bo'lsa ham).
@@ -361,10 +360,9 @@ Tana ixtiyoriy: `{"version": n}` — berilsa va bazadagidan farq qilsa → `409 
 
 `409 invalid_state` holatlari (tartibi bilan; `version` tekshiruvi 1-banddan keyin):
 1. e'lon qoralama emas («E'lon allaqachon e'lon qilingan») — **e'lon qilish bir marta bo'ladi** (17-invariant);
-2. shu davr uchun boshqa e'lon qilingan yoki yopilgan e'lon bor («… uchun e'lon allaqachon mavjud: «…»»);
-3. e'londagi shakl versiyalaridan biri endi `published` emas (e'lon saqlangandan keyin arxivlangan) — e'lonni tahrirlab,
+2. e'londagi shakl versiyalaridan biri endi `published` emas (e'lon saqlangandan keyin arxivlangan) — e'lonni tahrirlab,
    amaldagi versiyani tanlash kerak;
-4. qamrovda hisobot yaratiladigan tashkilot yo'q (`plan.reports == 0`) — «Qamrovda hisobot yaratiladigan tashkilot yo'q».
+3. qamrovda hisobot yaratiladigan tashkilot yo'q (`plan.reports == 0`) — «Qamrovda hisobot yaratiladigan tashkilot yo'q».
 
 Muvaffaqiyat `200`, **bitta tranzaksiyada**:
 - `status = "published"`, `publishedAt`, `publishedBy` to'ldiriladi, `version` aynan 1 ga oshadi;
@@ -495,16 +493,17 @@ E'lon o'zgarmaydi (`version` oshmaydi). Audit: `campaign.remind` (`after = {orgI
 
 ## 6. Qoidalar (invariantlar)
 
-**16. Bitta davrga bitta e'lon; e'londa shakl kodlari unikal.**
-- Davr **band** — agar shu davr uchun `published` yoki `closed` e'lon bo'lsa (o'zi bundan mustasno).
-- Band davr uchun qoralama yaratib (`POST`) yoki saqlab (`PATCH`) bo'lmaydi → `400` (`errors.period`, xabarda
-  «allaqachon mavjud»); band davrdagi qoralamani e'lon qilib bo'lmaydi → `409 invalid_state`.
-- Bir davr uchun bir nechta **qoralama** bo'lishi mumkin (prototipdagi kabi); ulardan faqat bittasi e'lon qilinadi,
-  qolganlari davri o'zgartirilmaguncha saqlanmaydi va e'lon qilinmaydi (o'chirish mumkin).
-- Baza darajasida: qisman unikal indeks (`period`, `status != draft`) va `(campaign, code)` unikal cheklovi.
+**16. E'londa shakl kodlari unikal; davr cheklamaydi.**
+- Bir davr uchun istalgancha e'lon (qoralama, e'lon qilingan, yopilgan) bo'lishi mumkin — boshqaruvchi «Hisobot yuborish»
+  so'rovini xohlagan paytda qayta yuborishi mumkin.
+- Baza darajasida: `(campaign, code)` unikal cheklovi.
 
-> **Qaror (reja ↔ prototip):** reja «bitta davr uchun bitta e'lon» deydi, prototip qoralamalarni hisobga olmaydi.
-> Prototipdagi qoida olindi: cheklov hisobotlari bor (e'lon qilingan / yopilgan) e'lonlarga tegishli.
+> **Qaror (loyiha egasi, 2026-12-04):** «Hisobot yuborishda yil va davrlar kerak emas … xohlagan paytda shunday hisobot
+> uchun so'rov yuborishi mumkin». Avvalgi «bitta davrga bitta e'lon» qoidasi (qisman unikal indeks `period`,
+> `status != draft`, `400 errors.period` / `409 invalid_state` «allaqachon mavjud») bekor qilindi
+> (migratsiya `campaigns.0002_campaign_many_per_period`). UI'da davr tanlanmaydi — `period` berilmasa joriy yil (`YYYY-Y`);
+> API davr kalitini hali ham qabul qiladi (eski mijozlar va filtrlar uchun). Bir davrdagi bir nechta e'lon tahlilda —
+> har biri alohida; frontend indeksi esa davr bo'yicha eng to'liq ma'lumotli (teng bo'lsa — kechroq ochilgan) e'londan oladi.
 
 **17. E'lon faqat qoralama holatida tahrirlanadi va o'chiriladi; e'lon qilish bir marta.** `PATCH` / `DELETE` /
 ikkinchi `publish` → `409 invalid_state`; model ham himoyalaydi (2.5).
@@ -566,7 +565,7 @@ Kod va testlar yozilayotganda topilgan noaniq joylar bo'yicha qarorlar.
 mavjudlik (`404`) → holat (`409 invalid_state`) → tana tuzilmasi (`400`) → `version` (`409 conflict`) → amalning o'z
 qoidalari. Masalan, yopilgan e'longa noto'g'ri tanali `extend` / `close` / `remind` → `409` (`400` emas).
 
-**`PATCH` (5.3).** Natijaviy holat tekshiruvlari (`deadline > opensAt`, davr bandligi) bazadagi qiymatlarga tayanadi,
+**`PATCH` (5.3).** Natijaviy holat tekshiruvi (`deadline > opensAt`) bazadagi qiymatlarga tayanadi,
 shuning uchun `version` tekshiruvidan **keyin** bajariladi. Tanada `opensAt` va `deadline` ikkalasi bo'lsa, ularning
 o'zaro tartibi tana tekshiruvida (`version` dan oldin) ushlanadi.
 
@@ -597,8 +596,7 @@ eslatma yo'llanmaydi, monitoringda ko'rinmaydi.
 - `reminders`: «≤ 10 ta» chegarasi takrorlar olib tashlanishidan **oldin** (yuborilgan ro'yxat uzunligi bo'yicha).
 - `latePolicy: null` → `400` (kalit yuborilmasa — standart qiymat); ichida noma'lum kalit → `400`.
 - Bir shakl ikki marta tanlansa ham xabar bir xil: «shaklining bir nechta versiyasi tanlangan».
-- `PATCH`: eskirgan `version` + band davr → `409 conflict` (avval `version`); o'zgarishsiz tana + band davr → `400`
-  (`errors.period` — davr bandligi o'zgarishni aniqlashdan oldin tekshiriladi). O'zgarishsiz saqlashda `updatedAt` o'zgarmaydi.
+- `PATCH`: eskirgan `version` → `409 conflict`. O'zgarishsiz saqlashda `updatedAt` o'zgarmaydi.
 
 **Uzaytirish va eslatma (5.6, 5.9).** Tanada `version` yo'q (yuborilsa — noma'lum kalit, `400`). `reason` chetidagi
 bo'shliqlarsiz saqlanadi. Mavjud bo'lmagan e'lon + noto'g'ri tana → `404`.

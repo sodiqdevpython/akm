@@ -397,6 +397,21 @@ export async function login(loginName: string, password: string, remember = fals
 }
 
 /** Shu tashkilotning shu turdagi oxirgi yuborilgan hisoboti (oldindan to'ldirish uchun) — faqat o'qish, hech narsa yozilmaydi */
+/** Modul API'lari uchun (masalan `services/staff.ts`): JSON so'rov — xatoda `DrfError` */
+export function drfJson<T = J>(method: 'GET' | 'POST' | 'PATCH' | 'PUT' | 'DELETE', path: string, body?: unknown): Promise<T> {
+  return http<T>(method, path, body);
+}
+
+/** `multipart/form-data` so'rov (fayl yuklash) */
+export function drfForm<T = J>(path: string, form: FormData): Promise<T> {
+  return http<T>('POST', path, undefined, { form });
+}
+
+/** Brauzer to'g'ridan-to'g'ri ochadigan manzil (fayl yuklab olish, Excel) */
+export function drfHref(path: string): string {
+  return BASE + path;
+}
+
 export async function fetchPrefillSource(subId: string): Promise<J | null> {
   const j = await http('GET', `/submissions/${N(subId)}/prefill-source`);
   return j.source ?? null;

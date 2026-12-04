@@ -7,13 +7,16 @@ o'tadigan yuklab olish endpointi orqali beriladi — statik `/media/…` yo'li y
 
 from __future__ import annotations
 
-import re
 import zipfile
 from pathlib import PurePosixPath
 from typing import Any
 
 from django.conf import settings
 from rest_framework import serializers
+
+from apps.core.uploads import EXECUTABLE, MAX_NAME, ZIP_FORBIDDEN, clean_name
+
+__all__ = ["ALLOWED", "EXECUTABLE", "MAX_NAME", "clean_name", "inspect", "max_bytes", "max_count"]
 
 _ZIP = (b"PK\x03\x04",)
 _OLE = (b"\xd0\xcf\x11\xe0\xa1\xb1\x1a\xe1",)
@@ -30,25 +33,9 @@ ALLOWED: dict[str, tuple[str, tuple[bytes, ...]]] = {
     "xls": ("application/vnd.ms-excel", _OLE),
     "xlsx": ("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", _ZIP),
 }
-#: bajariladigan fayl boshlari — kengaytmasidan qat'i nazar har doim rad etiladi
-EXECUTABLE: tuple[bytes, ...] = (
-    b"MZ",  # Windows PE: .exe, .dll, .scr, .com
-    b"\x7fELF",  # Linux
-    b"\xfe\xed\xfa\xce",  # Mach-O (macOS)
-    b"\xfe\xed\xfa\xcf",
-    b"\xce\xfa\xed\xfe",
-    b"\xcf\xfa\xed\xfe",
-    b"\xca\xfe\xba\xbe",  # Mach-O universal / Java class
-    b"#!",  # skript
-)
-#: ZIP (docx / xlsx) ichida bo'lmasligi kerak bo'lgan qismlar: bajariladigan fayllar va makroslar
-_ZIP_FORBIDDEN = re.compile(
-    r"(\.(exe|dll|scr|com|bat|cmd|msi|ps1|vbs|vbe|js|jse|wsf|hta|jar|sh|lnk|cpl|apk|app)$|vbaproject\.bin$)",
-    re.IGNORECASE,
-)
+#: bajariladigan fayl imzolari va ZIP ichidagi taqiqlangan qismlar — umumiy joyda (`apps/core/uploads.py`)
+_ZIP_FORBIDDEN = ZIP_FORBIDDEN
 _ZIP_ROOT = {"docx": "word/", "xlsx": "xl/"}
-MAX_NAME = 200
-_CONTROL = re.compile(r"[\x00-\x1f\x7f]")
 _LEADING = b"\xef\xbb\xbf \t\r\n"
 
 
@@ -62,16 +49,6 @@ def max_count() -> int:
 
 def _fail(message: str) -> serializers.ValidationError:
     return serializers.ValidationError({"file": [message]})
-
-
-def clean_name(raw: Any) -> str:
-    """Asl fayl nomi: yo'l qismlarisiz, boshqaruv belgilarisiz, ≤ 200 belgi (kengaytma saqlanadi)."""
-    name = PurePosixPath(str(raw or "").replace("\\", "/")).name
-    name = _CONTROL.sub("", name).strip()
-    if len(name) > MAX_NAME:
-        suffix = PurePosixPath(name).suffix[:20]
-        name = name[: MAX_NAME - len(suffix)] + suffix
-    return name
 
 
 def inspect(upload: Any) -> tuple[str, str]:

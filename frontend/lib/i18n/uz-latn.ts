@@ -18,6 +18,7 @@ export const uzLatn = {
   'nav.leaderDashboard': 'Respublika paneli',
   'nav.compare': 'Taqqoslash',
   'nav.exports': 'Tahliliy hisobotlar',
+  'nav.staff': 'Xodimlar',
   'nav.section.work': 'Ish',
   'nav.section.analytics': 'Tahlil',
   'nav.section.admin': 'Boshqaruv',

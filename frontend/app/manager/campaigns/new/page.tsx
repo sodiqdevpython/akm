@@ -4,7 +4,6 @@
 // ?edit=<id> — qoralamani tahrirlash, ?from=<id> — mavjud e'lon sozlamalaridan nusxa (yangi qoralama).
 
 import { Suspense, useMemo, useState, type ReactNode } from 'react';
-import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { AlertCircle, Bell, Building2, CalendarClock, CalendarRange, Check, ChevronLeft, ChevronRight, ClipboardCheck, Clock, Eye, FileStack, Globe2, Layers, Loader2, MapPinned, Megaphone, Pencil, Save, Search, Users, X } from 'lucide-react';
 import { toast } from 'sonner';
@@ -17,22 +16,20 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { PageHeader } from '@/components/common/PageHeader';
 import { Callout, IconTile, OrgAvatar } from '@/components/common/visual';
 import { ErrorState, IconHalo, PageSkeleton } from '@/components/common/states';
 import { ConfirmDialog } from '@/components/report/dialogs';
 import { ReportGrid } from '@/components/grid/ReportGrid';
-import { useCampaign, useCampaigns, useHydrated, useOrgs, useRegions, useTemplates } from '@/services/hooks';
+import { useCampaign, useHydrated, useOrgs, useRegions, useTemplates } from '@/services/hooks';
 import { useDb } from '@/services/store';
-import { audienceOrgs, campaignsApi, periodCampaign, publishPlan, type CampaignDraft } from '@/services/api';
+import { audienceOrgs, campaignsApi, publishPlan, type CampaignDraft } from '@/services/api';
 import { getModel } from '@/lib/validation/engine';
-import { parsePeriod, periodTitle, suggestCampaignTitle } from '@/lib/periods';
 
-const STEPS = ['Davr va nom', 'Shakllar', 'Qamrov', 'Muddat', "Ko'rib chiqish"];
+const STEPS = ['Nom', 'Shakllar', 'Qamrov', 'Muddat', "Ko'rib chiqish"];
 const STEP_META: { icon: ReactNode; hint: string }[] = [
-  { icon: <CalendarRange />, hint: "Hisobot qaysi davr uchun yig'ilishini tanlang — nom avtomatik taklif qilinadi." },
+  { icon: <CalendarRange />, hint: "Hisobot so'roviga nom bering — davr tanlanmaydi, so'rovni xohlagan paytda qayta yuborish mumkin." },
   { icon: <FileStack />, hint: "AKMlar to'ldiradigan hisobot shakllarini belgilang." },
   { icon: <Users />, hint: "Hisobot qaysi tashkilotlarga yuborilishini aniqlang." },
   { icon: <CalendarClock />, hint: 'Ochilish sanasi, topshirish muddati, eslatmalar va kechikish jarimasi.' },
@@ -50,19 +47,10 @@ const toIso = (local: string) => `${local}:00+05:00`;
 /** "2026-10-24T18:00" → "24.10.2026 18:00" (xulosa va tasdiq oynasi uchun) */
 const showLocal = (local: string) => fmtDateTime(toIso(local));
 
-type PeriodKind = 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'H1' | 'H2' | 'Y';
-const periodOf = (year: number, kind: PeriodKind) => (kind === 'Y' ? `${year}-Y` : `${year}-${kind}`) as PeriodKey;
-function splitPeriod(p: PeriodKey): { year: number; kind: PeriodKind } {
-  const { year, kind, n } = parsePeriod(p);
-  return { year, kind: (kind === 'Y' ? 'Y' : `${kind}${n}`) as PeriodKind };
-}
-/** Shu turdagi keyingi davr (nusxa uchun: odatda keyingi chorak / yarim yil / yil) */
-function nextPeriod(p: PeriodKey): PeriodKey {
-  const { year, kind, n } = parsePeriod(p);
-  if (kind === 'Y') return `${year + 1}-Y` as PeriodKey;
-  const max = kind === 'Q' ? 4 : 2;
-  return (n < max ? `${year}-${kind}${n + 1}` : `${year + 1}-${kind}1`) as PeriodKey;
-}
+/** Davr tanlanmaydi (loyiha egasi qarori, 2026-12-04): yangi so'rov — joriy yil, server ham shunday to'ldiradi */
+const currentYearPeriod = () => `${new Date().getFullYear()}-Y` as PeriodKey;
+/** Standart nom: so'rov sanasi bilan — bir yilda bir nechta so'rov bo'lishi mumkin */
+const defaultTitle = () => `Hisobot so'rovi — ${format(new Date(), 'dd.MM.yyyy')}`;
 
 /** Har bir shakl kodidan eng yuqori versiyasi (ro'yxat tartibi saqlanadi) */
 function latestPerCode(list: ReportTemplate[]): ReportTemplate[] {
@@ -112,35 +100,27 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
   const [busy, setBusy] = useState(false);
   const [preview, setPreview] = useState<ReportTemplate | null>(null);
   const [confirmPublish, setConfirmPublish] = useState(false);
-  const campaigns = useCampaigns();
   const editing = Boolean(editId);
 
-  // boshlang'ich qiymatlar: tahrirlashda — qoralamaning o'zi, nusxada — manba sozlamalari keyingi davr bilan
+  // boshlang'ich qiymatlar: tahrirlashda — qoralamaning o'zi, nusxada — manba sozlamalari
   const [init] = useState(() => {
     if (!source) return null;
-    const p = editing ? source.period : nextPeriod(source.period);
     const aud = source.audience;
     const audMode: 'all' | 'levels' | 'regions' | 'orgs' = aud.orgIds?.length ? 'orgs' : aud.regionIds?.length ? 'regions' : aud.levels.length < 2 ? 'levels' : 'all';
     const all = useDb.getState().templates;
     const codes = new Set(source.templateIds.map((x) => all[x.templateId]?.code).filter(Boolean));
-    return { ...splitPeriod(p), audMode, codes, ids: new Set(source.templateIds.map((x) => x.templateId)) };
+    return { audMode, codes, ids: new Set(source.templateIds.map((x) => x.templateId)) };
   });
 
-  const [year, setYear] = useState(init?.year ?? 2026);
-  const [kind, setKind] = useState<PeriodKind>(init?.kind ?? 'Q3');
-  const period = periodOf(year, kind);
-  const [title, setTitle] = useState(editing ? source!.title : '');
-  const [titleTouched, setTitleTouched] = useState(editing);
-  const shownTitle = titleTouched ? title : suggestCampaignTitle(period);
-  // bir davr uchun bitta faol e'lon: ikkinchisi birinchisini indekslarda yashirib qo'yadi
-  const taken = periodCampaign(campaigns, period, editId);
+  const [period] = useState<PeriodKey>(() => (editing ? source!.period : currentYearPeriod()));
+  const [title, setTitle] = useState(() => (editing ? source!.title : defaultTitle()));
+  const shownTitle = title;
 
   const published = useMemo(() => templates.filter((t) => t.status === 'published').sort((a, b) => a.code.localeCompare(b.code, 'uz', { numeric: true })), [templates]);
-  const periodicity = kind.startsWith('Q') ? 'quarter' : kind.startsWith('H') ? 'half_year' : 'year';
   // nusxa: shu shakl kodlarining hozirgi e'lon qilingan versiyalari; tahrirlash: aynan tanlangan versiyalar
   // bir e'londa har bir shakl (kod) faqat bitta versiyada: hisobot id'si `sub-${e'lon}-${tashkilot}-${kod}`
   const [picked, setPicked] = useState<Set<string> | null>(() => (init ? new Set((editing ? published.filter((t) => init.ids.has(t.id)) : latestPerCode(published.filter((t) => init.codes.has(t.code)))).map((t) => t.id)) : null));
-  const pickedSet = picked ?? new Set(latestPerCode(published.filter((t) => periodicity !== 'quarter' || t.periodicity === 'quarter')).map((t) => t.id));
+  const pickedSet = picked ?? new Set(latestPerCode(published).map((t) => t.id));
 
   const [audMode, setAudMode] = useState<'all' | 'levels' | 'regions' | 'orgs'>(init?.audMode ?? 'all');
   const [levels, setLevels] = useState<OrgLevel[]>(source?.audience.levels ?? ['region', 'district']);
@@ -178,7 +158,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
   const dupCode = duplicateCode(published.filter((t) => pickedSet.has(t.id)));
 
   const stepErrors = [
-    !shownTitle.trim() ? 'Nomni kiriting' : taken ? "Bu davr uchun hisobot yuborish allaqachon mavjud" : null,
+    !shownTitle.trim() ? 'Nomni kiriting' : null,
     draft.templateIds.length === 0 ? 'Kamida bitta shakl tanlang' : dupCode ? `«${dupCode}» shaklining faqat bitta versiyasini tanlang` : null,
     audMode === 'orgs' && orgIds.length === 0
       ? 'Kamida bitta tashkilotni belgilang'
@@ -231,7 +211,7 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
       <PageHeader
         eyebrow={`${step + 1}-qadam / ${STEPS.length}`}
         title={editing ? "Qoralamani tahrirlash" : source ? "Yangi hisobot yuborish (nusxa)" : "Yangi hisobot yuborish"}
-        description={source && !editing ? `«${source.title}» sozlamalaridan nusxa — davr, muddat va qamrovni tekshiring.` : "Besh qadamda: davr va nom, shakllar, qamrov, muddat — so'ng ko'rib chiqib yuboring."}
+        description={source && !editing ? `«${source.title}» sozlamalaridan nusxa — nom, muddat va qamrovni tekshiring.` : "Besh qadamda: nom, shakllar, qamrov, muddat — so'ng ko'rib chiqib yuboring."}
         className="mb-0 pr-14"
       />
 
@@ -282,77 +262,14 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
             <div className="px-6 pt-6 pb-8">
               {step === 0 && (
                 <div className="space-y-6">
-                  <div className="grid gap-5 md:grid-cols-[160px_1fr]">
-                    <div className="space-y-2">
-                      <Label>Yil</Label>
-                      <Select value={String(year)} onValueChange={(v) => setYear(Number(v))}>
-                        <SelectTrigger className="w-full">
-                          <SelectValue />
-                        </SelectTrigger>
-                        <SelectContent>
-                          {[...new Set([2025, 2026, 2027, year])].sort().map((y) => (
-                            <SelectItem key={y} value={String(y)}>
-                              {y}
-                            </SelectItem>
-                          ))}
-                        </SelectContent>
-                      </Select>
-                    </div>
-                    <div className="min-w-0 space-y-2">
-                      <Label>Davr</Label>
-                      <div className="grid grid-cols-2 gap-2 sm:grid-cols-4">
-                        {(['Q1', 'Q2', 'Q3', 'Q4', 'H1', 'H2', 'Y'] as const).map((k) => {
-                          const busyPeriod = periodCampaign(campaigns, periodOf(year, k), editId);
-                          return (
-                            <button
-                              key={k}
-                              type="button"
-                              onClick={() => setKind(k)}
-                              aria-pressed={kind === k}
-                              title={busyPeriod ? `Band: «${busyPeriod.title}»` : undefined}
-                              className={cn(
-                                'flex h-10 items-center justify-between gap-2 rounded-[10px] border px-3 text-left text-[14px] shadow-[var(--shadow-xs)] transition',
-                                kind === k ? (busyPeriod ? 'border-destructive bg-[var(--tone-rose-bg)] text-[var(--tone-rose-fg)] ring-1 ring-destructive' : SELECTED) : 'border-input bg-card hover:bg-secondary',
-                                busyPeriod && kind !== k && 'text-muted-foreground',
-                              )}
-                            >
-                              {k === 'Y' ? 'Yillik' : k.startsWith('Q') ? `${k[1]}-chorak` : `${k[1]}-yarim yil`}
-                              {busyPeriod ? (
-                                <span className="inline-flex h-5 shrink-0 items-center rounded-full bg-[var(--tone-slate-bg)] px-1.5 text-[11px] font-medium text-[var(--tone-slate-fg)]">band</span>
-                              ) : (
-                                kind === k && <Check className="size-4 shrink-0" />
-                              )}
-                            </button>
-                          );
-                        })}
-                      </div>
-                    </div>
-                  </div>
                   <div className="space-y-2">
                     <Label>Hisobot yuborish nomi</Label>
                     <Input
                       value={shownTitle}
-                      onChange={(e) => {
-                        setTitleTouched(true);
-                        setTitle(e.target.value);
-                      }}
+                      onChange={(e) => setTitle(e.target.value)}
                     />
-                    <div className="text-[13px] text-muted-foreground">Davrdan avtomatik taklif qilinadi · {periodTitle(period)}</div>
+                    <div className="text-[13px] text-muted-foreground">Masalan: «Bino holati bo&apos;yicha qo&apos;shimcha so&apos;rov». Shu yil ichida xohlagancha so&apos;rov yuborish mumkin.</div>
                   </div>
-                  {taken && (
-                    <Callout
-                      tone="danger"
-                      title={`${periodTitle(period)} uchun hisobot yuborish allaqachon mavjud`}
-                      action={
-                        <Button asChild variant="outline" size="sm">
-                          <Link href={`/manager/campaigns/${taken.id}`}>Mavjud hisobot yuborishni ochish</Link>
-                        </Button>
-                      }
-                    >
-                      «{taken.title}» ({taken.status === 'closed' ? 'yopilgan' : "yuborilgan"}). Bir davr uchun faqat bitta hisobot yuborish bo&apos;lishi mumkin — aks holda statistikada biri ikkinchisini yashiradi.
-                      Boshqa davrni tanlang yoki muddatni mavjud hisobot yuborishda uzaytiring.
-                    </Callout>
-                  )}
                 </div>
               )}
 
@@ -544,7 +461,6 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
                 <div className="space-y-5">
                   <dl className="grid gap-3 text-[14px] md:grid-cols-2">
                     <Row k="Nomi" v={draft.title} onEdit={() => setStep(0)} />
-                    <Row k="Davr" v={periodTitle(period)} onEdit={() => setStep(0)} />
                     <Row k="Shakllar" v={pickedTemplates.map((t) => `${t.code} (v${t.version})`).join(', ')} onEdit={() => setStep(1)} />
                     <Row k="Qamrov" v={`${audCount} ta tashkilot`} onEdit={() => setStep(2)} />
                     <Row k="Muddat" v={showLocal(deadline)} onEdit={() => setStep(3)} />
@@ -598,9 +514,8 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
               </div>
             </div>
             <ul className="space-y-4 p-5 text-[14px]">
-              <SummaryItem icon={<CalendarRange />} label="Davr va nom" done={step > 0}>
+              <SummaryItem icon={<CalendarRange />} label="Nom" done={step > 0}>
                 <div className="font-medium">{shownTitle || '—'}</div>
-                <div className="text-[13px] text-muted-foreground">{periodTitle(period)}</div>
               </SummaryItem>
               <SummaryItem icon={<FileStack />} label={`Shakllar (${pickedTemplates.length})`} done={step > 1}>
                 {pickedTemplates.length ? (
@@ -646,9 +561,6 @@ function Wizard({ source, editId }: { source?: Campaign; editId?: string }) {
         onConfirm={() => save(true)}
       >
         <ul className="space-y-1.5 rounded-xl border bg-[var(--color-subtle)] px-4 py-3 text-[13px]">
-          <li>
-            <span className="text-muted-foreground">Davr:</span> {periodTitle(period)}
-          </li>
           <li>
             <span className="text-muted-foreground">Shakllar:</span> {pickedTemplates.map((t) => t.code).join(', ')}
           </li>

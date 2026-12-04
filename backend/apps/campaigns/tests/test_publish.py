@@ -165,24 +165,22 @@ def test_elon_qilish_bir_marta_boladi(manager: APIClient, world: World, status: 
     assert audit_actions(campaign["id"]).count("campaign.publish") == 1
 
 
-# ───────────── 409 invalid_state: 2 — davr band ─────────────
+# ───────────── bir davrda bir nechta e'lon (loyiha egasi qarori, 2026-12-04 — «bitta davrga bitta e'lon» bekor qilindi) ─────────────
 
 
 @pytest.mark.parametrize("holder_status", ["published", "closed"])
-def test_band_davrdagi_qoralama_elon_qilinmaydi(manager: APIClient, world: World, holder_status: str) -> None:
-    """Bir davrga ikkita qoralama: biri e'lon qilingach (yoki yopilgach), ikkinchisini e'lon qilib bo'lmaydi."""
-    first = create_draft(manager, [world.j1], title="Birinchi e'lon")
-    second = create_draft(manager, [world.j1], title="Ikkinchi e'lon")
+def test_bir_davrdagi_ikkinchi_qoralama_ham_elon_qilinadi(manager: APIClient, world: World, holder_status: str) -> None:
+    """Bir davrga ikkita qoralama: biri e'lon qilingach (yoki yopilgach) ikkinchisi ham e'lon qilinadi; birinchisiga tegilmaydi."""
+    first = create_draft(manager, [world.j1], title="Birinchi so'rov")
+    second = create_draft(manager, [world.j1], title="Ikkinchi so'rov")
     holder = publish(manager, first["id"])
     if holder_status == "closed":
         holder = close(manager, holder["id"])
-    before = database_state()
 
-    body = assert_error(manager.post(url_of(second["id"], "publish")), 409, "invalid_state")
-    assert PERIOD_TAKEN in body["detail"]
-    assert fetch(manager, second["id"]) == second
+    body = publish(manager, second["id"])
+    assert (body["status"], body["period"]) == ("published", holder["period"])
     assert fetch(manager, holder["id"]) == holder
-    assert database_state() == before
+    assert audit_actions(second["id"]).count("campaign.publish") == 1
 
 
 def test_boshqa_davrdagi_elonlar_bir_biriga_xalaqit_bermaydi(manager: APIClient, world: World) -> None:
@@ -280,13 +278,13 @@ def test_tartib_holat_versiondan_oldin(manager: APIClient, world: World, status:
     assert ALREADY_PUBLISHED in body["detail"]
 
 
-def test_tartib_version_davr_bandligidan_oldin(manager: APIClient, world: World) -> None:
+def test_bir_davrdagi_qoralama_version_tekshiruvidan_keyin_elon_qilinadi(manager: APIClient, world: World) -> None:
     second = create_draft(manager, [world.j1])
     create_published(manager, [world.j1])
     assert_error(post_publish(manager, second["id"], {"version": second["version"] + 5}), 409, "conflict")
-    # to'g'ri version bilan — endi davr bandligi ko'rinadi
-    body = assert_error(post_publish(manager, second["id"], {"version": second["version"]}), 409, "invalid_state")
-    assert PERIOD_TAKEN in body["detail"]
+    # to'g'ri version bilan — davr to'sqinlik qilmaydi
+    r = post_publish(manager, second["id"], {"version": second["version"]})
+    assert r.status_code == 200 and r.json()["status"] == "published", r.content
 
 
 def test_tartib_version_shakl_va_qamrov_tekshiruvidan_oldin(manager: APIClient, world: World) -> None:
@@ -296,20 +294,20 @@ def test_tartib_version_shakl_va_qamrov_tekshiruvidan_oldin(manager: APIClient, 
     assert EMPTY_COVERAGE in body["detail"]
 
 
-def test_tartib_davr_bandligi_shakl_holatidan_oldin(manager: APIClient, world: World) -> None:
+def test_bir_davrdagi_elon_shakl_holati_xatosini_yashirmaydi(manager: APIClient, world: World) -> None:
     second = create_draft(manager, [world.j2])
     create_published(manager, [world.j1])
     archive_template(manager, world.j2.pk)  # J2 faqat qoralama e'londa ishlatilgan
     body = assert_error(manager.post(url_of(second["id"], "publish")), 409, "invalid_state")
-    assert PERIOD_TAKEN in body["detail"]
+    assert PERIOD_TAKEN not in body["detail"] and EMPTY_COVERAGE not in body["detail"]  # sabab — arxivlangan shakl
 
 
-def test_tartib_davr_bandligi_qamrovdan_oldin(manager: APIClient, world: World) -> None:
+def test_bir_davrdagi_elon_qamrov_xatosini_yashirmaydi(manager: APIClient, world: World) -> None:
     second = create_draft(manager, [world.j2], audience={"levels": ["district"]})  # qamrov bo'sh
     create_published(manager, [world.j1])
     body = assert_error(manager.post(url_of(second["id"], "publish")), 409, "invalid_state")
-    assert PERIOD_TAKEN in body["detail"]
-    assert EMPTY_COVERAGE not in body["detail"]
+    assert EMPTY_COVERAGE in body["detail"]
+    assert PERIOD_TAKEN not in body["detail"]
 
 
 def test_tartib_shakl_holati_qamrovdan_oldin(manager: APIClient, world: World) -> None:

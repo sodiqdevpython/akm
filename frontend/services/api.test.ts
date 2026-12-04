@@ -226,9 +226,12 @@ describe("e'lonlar holat mashinasi (Y13, O10, O12, O18)", () => {
     }
   });
 
-  it("Y13: band davr uchun e'lon yaratib bo'lmaydi (qoralama ham)", async () => {
-    await expect(campaignsApi.create(draft('2026-H1'), false)).rejects.toThrow(/allaqachon mavjud/);
-    await expect(campaignsApi.create(draft('2026-Q2'), true)).rejects.toThrow(/allaqachon mavjud/);
+  it("Y13: bir davrga bir nechta hisobot yuborish mumkin (2026-12-04 qarori — davr band bo'lmaydi)", async () => {
+    for (const period of ['2026-H1', '2026-Q2'] as const) {
+      const extra = await campaignsApi.create(draft(period), false);
+      expect(camp(extra).period).toBe(period);
+      await campaignsApi.remove(extra);
+    }
   });
 
   it("O18: qoralama tahrirlanadi, bir marta e'lon qilinadi, e'lon qilingani o'chirilmaydi", async () => {
@@ -248,8 +251,10 @@ describe("e'lonlar holat mashinasi (Y13, O10, O12, O18)", () => {
     expect(sub(subs[0].id).status).toBe('submitted');
     await expect(campaignsApi.remove(id)).rejects.toThrow(/qoralama/);
     await expect(campaignsApi.update(id, draft('2027-Q1'))).rejects.toThrow(/qoralama/);
-    // endi shu davr band — ikkinchi qoralama ham
-    await expect(campaignsApi.create(draft('2027-Q1'), false)).rejects.toThrow(/allaqachon mavjud/);
+    // davr band bo'lmaydi — shu davr uchun yana so'rov yaratish mumkin (2026-12-04 qarori)
+    const again = await campaignsApi.create(draft('2027-Q1'), false);
+    expect(camp(again).period).toBe('2027-Q1');
+    await campaignsApi.remove(again);
 
     const d2 = await campaignsApi.create(draft('2027-Q2'), false);
     await campaignsApi.remove(d2);
