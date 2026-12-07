@@ -17,7 +17,7 @@ from decimal import Decimal
 from typing import Any
 
 from django.conf import settings
-from django.db import IntegrityError, transaction
+from django.db import transaction
 from django.db.models import Max, Q, QuerySet
 from django.utils import timezone
 from rest_framework import serializers
@@ -180,54 +180,25 @@ def update_position(request: Request, pk: int, data: Any) -> Position:
     return position
 
 
-def _resolve_position(
-    request: Request, body: dict[str, Any], current: Position | None, department: Department | None = None
-) -> Position | None:
-    """`positionId` (ro'yxatdan) yoki `positionName` («Boshqa» — yangi nom umumiy ro'yxatga va tanlangan bo'limga
-    qo'shiladi). None — o'zgarmaydi."""
-    has_id = body.get("positionId") is not None
-    name = normalize_name(body.get("positionName") or "")
-    if has_id and name:
-        raise _bad("positionName", "Lavozim ro'yxatdan tanlanadi yoki «Boshqa» deb yoziladi — ikkalasi birga emas")
-    if has_id:
-        position = Position.objects.filter(pk=body["positionId"]).first()
-        if position is None:
-            raise _bad("positionId", "Bunday lavozim yo'q")
-        if not position.is_active and position != current:
-            raise _bad("positionId", "Bu lavozim ro'yxatdan olib tashlangan — boshqasini tanlang")
-        return position
-    if name:
-        existing = Position.objects.filter(name__iexact=name).first()
-        if existing is None:
-            try:
-                with transaction.atomic():
-                    existing = Position.objects.create(name=name, is_management=False, created_by=request.user)
-            except IntegrityError:  # parallel so'rov xuddi shu nomni qo'shib ulgurdi
-                existing = Position.objects.get(name__iexact=name)
-            else:
-                audit.record(
-                    "staff.position_create", request=request, obj=existing, after={**payloads.position(existing), "source": "other"}
-                )
-        if department is not None:
-            _link(request, department, existing)
-        return existing
-    return None
+NO_NEW_POSITIONS = "Lavozim faqat bo'lim ro'yxatidan tanlanadi — kerakli lavozim ro'yxatda bo'lmasa, boshqaruvchiga murojaat qiling"
+
+
+def _resolve_position(request: Request, body: dict[str, Any], current: Position | None) -> Position | None:
+    """`positionId` — faqat ro'yxatdan. «Boshqa» (`positionName`) bilan yangi lavozim qo'shish yopilgan (loyiha egasi,
+    2026-12-07): ro'yxatni boshqaruvchi / admin yuritadi. None — o'zgarmaydi."""
+    if normalize_name(body.get("positionName") or ""):
+        raise _bad("positionName", NO_NEW_POSITIONS)
+    if body.get("positionId") is None:
+        return None
+    position = Position.objects.filter(pk=body["positionId"]).first()
+    if position is None:
+        raise _bad("positionId", "Bunday lavozim yo'q")
+    if not position.is_active and position != current:
+        raise _bad("positionId", "Bu lavozim ro'yxatdan olib tashlangan — boshqasini tanlang")
+    return position
 
 
 # ───────────── bo'limlar ─────────────
-
-
-def _link(request: Request, department: Department, position: Position) -> None:
-    """«Boshqa» deb yozilgan lavozimni bo'lim ro'yxatiga qo'shadi (bor bo'lsa — hech narsa qilmaydi)."""
-    order = (DepartmentPosition.objects.filter(department=department).aggregate(last=Max("order"))["last"] or 0) + 1
-    _, created = DepartmentPosition.objects.get_or_create(department=department, position=position, defaults={"order": order})
-    if created:
-        audit.record(
-            "staff.department_position_add",
-            request=request,
-            obj=department,
-            after={"departmentId": department.pk, "positionId": position.pk, "positionName": position.name, "source": "other"},
-        )
 
 
 def _tree_order(items: list[Department]) -> list[Department]:
@@ -304,7 +275,7 @@ def _check_pair(department: Department | None, position: Position) -> None:
     if not DepartmentPosition.objects.filter(department=department, position=position).exists():
         raise _bad(
             "positionId",
-            f"«{position.name}» lavozimi «{department.name}» bo'limida yo'q — ro'yxatdan tanlang yoki «Boshqa» deb yozing",
+            f"«{position.name}» lavozimi «{department.name}» bo'limida yo'q — shu bo'lim ro'yxatidan tanlang",
         )
 
 
@@ -375,8 +346,9 @@ def employees(request: Request) -> dict[str, Any]:
     page = query.get("page") or 1
     rows = list(qs[(page - 1) * size : page * size])
     docs = _document_counts([e.pk for e in rows])
+    objective = _with_objective([e.pk for e in rows])
     return {
-        "results": [payloads.employee(e, now, docs.get(e.pk, 0)) for e in rows],
+        "results": [payloads.employee(e, now, docs.get(e.pk, 0), e.pk in objective) for e in rows],
         "count": total,
         "page": page,
         "pageSize": size,
@@ -392,11 +364,23 @@ def export_rows(request: Request) -> list[dict[str, Any]]:
     now = today()
     rows = list(qs[:EXPORT_LIMIT])
     docs = _document_counts([e.pk for e in rows])
-    return [{**payloads.employee(e, now, docs.get(e.pk, 0)), "regionName": e.organization.region.short_name} for e in rows]
+    objective = _with_objective([e.pk for e in rows])
+    return [
+        {**payloads.employee(e, now, docs.get(e.pk, 0), e.pk in objective), "regionName": e.organization.region.short_name} for e in rows
+    ]
 
 
 def _document_counts(ids: list[int]) -> Counter[int]:
     return Counter(EmployeeDocument.objects.filter(employee_id__in=ids, removed_at__isnull=True).values_list("employee_id", flat=True))
+
+
+def _with_objective(ids: list[int]) -> set[int]:
+    """Obyektivkasi biriktirilgan xodimlar."""
+    return set(
+        EmployeeDocument.objects.filter(employee_id__in=ids, removed_at__isnull=True, kind=DocumentKind.OBJECTIVE).values_list(
+            "employee_id", flat=True
+        )
+    )
 
 
 def employee_detail(request: Request, pk: int) -> dict[str, Any]:
@@ -408,7 +392,7 @@ def employee_detail(request: Request, pk: int) -> dict[str, Any]:
 def _detail(employee: Employee, scope: Scope) -> dict[str, Any]:
     docs = list(employee.documents.filter(removed_at__isnull=True).order_by("id"))
     return {
-        **payloads.employee(employee, today(), len(docs)),
+        **payloads.employee(employee, today(), len(docs), any(d.kind == DocumentKind.OBJECTIVE for d in docs)),
         "documents": [payloads.document(d) for d in docs],
         "canEdit": can_write(scope, employee.organization_id),
     }
@@ -514,9 +498,9 @@ def create_employee(request: Request, data: Any) -> Employee:
         raise _bad("orgId", "Arxivdagi tashkilotga xodim qo'shib bo'lmaydi")
 
     _, department = _resolve_department(body, organization, None)
-    position = _resolve_position(request, body, None, department)
+    position = _resolve_position(request, body, None)
     if position is None:
-        raise _bad("positionId", "Lavozimni tanlang yoki «Boshqa» deb nomini yozing")
+        raise _bad("positionId", "Lavozimni tanlang")
     _check_pair(department, position)
     employee = Employee(
         organization=organization, department=department, position=position, created_by=request.user, updated_by=request.user
@@ -538,7 +522,7 @@ def update_employee(request: Request, pk: int, data: Any) -> Employee:
         raise VersionConflict()
     before = payloads.employee(employee, today(), 0)
     department_given, department = _resolve_department(body, employee.organization, employee.department)
-    position = _resolve_position(request, body, employee.position, department)
+    position = _resolve_position(request, body, employee.position)
     department_changed = department_given and department != employee.department
     if department_changed or (position is not None and position != employee.position):
         _check_pair(department, position or employee.position)

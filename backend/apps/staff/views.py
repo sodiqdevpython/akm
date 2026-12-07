@@ -117,7 +117,7 @@ class EmployeeListView(NoStoreMixin, APIView):
         operation_id="staff_employees_create",
         tags=[TAG],
         request=EmployeeWriteSerializer,
-        description="Kiritilgan ma'lumot darhol amalda (moderatsiya yo'q). «Boshqa» lavozim (`positionName`) umumiy ro'yxatga qo'shiladi.",
+        description="Kiritilgan ma'lumot darhol amalda (moderatsiya yo'q). Lavozim faqat bo'lim ro'yxatidan (`positionName` — 400).",
         responses={201: OBJECT, 400: VALIDATION_ERROR, 401: NOT_AUTHENTICATED, 403: FORBIDDEN},
     )
     def post(self, request: Request) -> Response:

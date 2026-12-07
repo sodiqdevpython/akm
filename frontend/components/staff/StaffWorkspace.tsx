@@ -5,7 +5,7 @@
 // Qamrov serverda: AKM — o'zi (viloyat AKM — tumanlari ham, faqat o'qish), boshqaruvchi va rahbar — hammasi.
 
 import { useEffect, useMemo, useState } from 'react';
-import { BarChart3, Download, FileText, ListChecks, Plus, UserRound, Users } from 'lucide-react';
+import { BarChart3, Download, FileText, ListChecks, Plus, TriangleAlert, UserRound, Users } from 'lucide-react';
 import type { Organization } from '@/types';
 import { cn } from '@/lib/utils';
 import { fmtDate } from '@/lib/format';
@@ -163,14 +163,22 @@ function Workspace() {
       key: 'docs',
       header: 'Hujjat',
       align: 'center',
-      cell: (r) =>
-        r.documentCount ? (
-          <span className="inline-flex items-center gap-1 text-[13px]">
-            <FileText className="size-3.5" /> {r.documentCount}
-          </span>
-        ) : (
-          <span className="text-muted-foreground">—</span>
-        ),
+      cell: (r) => (
+        <span className="inline-flex items-center gap-1.5 text-[13px]">
+          {r.documentCount ? (
+            <span className="inline-flex items-center gap-1">
+              <FileText className="size-3.5" /> {r.documentCount}
+            </span>
+          ) : (
+            <span className="text-muted-foreground">—</span>
+          )}
+          {!r.hasObjective && (
+            <span title="Obyektivka biriktirilmagan" aria-label="Obyektivka biriktirilmagan" className="text-[var(--tone-amber-fg)]">
+              <TriangleAlert className="size-3.5" />
+            </span>
+          )}
+        </span>
+      ),
       sort: (r) => r.documentCount,
       exportValue: (r) => r.documentCount,
       hideBelow: 'sm',

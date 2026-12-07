@@ -46,6 +46,7 @@ COLUMNS: list[tuple[str, int]] = [
     ("Holati", 12),
     ("Bo'shatilgan sana", 13),
     ("Bo'shatish sababi", 20),
+    ("Obyektivka", 11),
     ("Hujjatlar", 9),
 ]
 
@@ -95,6 +96,7 @@ def workbook(rows: list[dict[str, Any]]) -> bytes:
             "bo'shatilgan" if row["status"] == "dismissed" else "ishlayapti",
             row["dismissedAt"],
             reasons.get(row["dismissalReason"] or "", ""),
+            _yes(row.get("hasObjective")),
             row["documentCount"],
         ]
         for col, value in enumerate(values, start=1):

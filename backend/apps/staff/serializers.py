@@ -63,7 +63,7 @@ class EmployeeWriteSerializer(StrictMixin, UzSerializer):
     )
     positionId = serializers.IntegerField(min_value=1, required=False, allow_null=True, help_text="Ro'yxatdagi lavozim")
     positionName = serializers.CharField(
-        max_length=150, required=False, allow_blank=True, help_text="«Boshqa»: ro'yxatda yo'q lavozim nomi — umumiy ro'yxatga qo'shiladi"
+        max_length=150, required=False, allow_blank=True, help_text="Qabul qilinmaydi (400): lavozim faqat bo'lim ro'yxatidan tanlanadi"
     )
     education = serializers.ChoiceField(choices=Education.choices)
     rate = serializers.DecimalField(max_digits=4, decimal_places=2, min_value=Decimal("0.25"), max_value=Decimal("2"), required=False)

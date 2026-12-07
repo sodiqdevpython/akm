@@ -1,4 +1,4 @@
-"""Xodimlar moduli (docs/staff-spec.md): ruxsatlar, kiritish, «Boshqa» lavozim, bo'shatish, hujjatlar, shtat, statistika."""
+"""Xodimlar moduli (docs/staff-spec.md): ruxsatlar, kiritish, lavozim faqat ro'yxatdan, bo'shatish, hujjatlar, shtat, statistika."""
 
 from __future__ import annotations
 
@@ -93,16 +93,18 @@ def test_lavozimlarni_faqat_boshqaruvchi_boshqaradi(manager: APIClient, district
     assert r.status_code == 400 and "positionId" in r.json()["errors"]
 
 
-def test_boshqa_lavozim_umumiy_royxatga_qoshiladi(district_akm: APIClient, chust_akm: APIClient) -> None:
-    first = create(district_akm, employee_body(positionName="  Ma'naviyat   bo'yicha mas'ul "))
-    position = Position.objects.get(pk=first["positionId"])
-    assert (position.name, position.is_management, position.is_active) == ("Ma'naviyat bo'yicha mas'ul", False, True)
-    assert "Ma'naviyat bo'yicha mas'ul" in {r["name"] for r in chust_akm.get("/api/staff/positions").json()["results"]}
-    # boshqa AKM shu nomni yozsa — yangi yozuv emas, o'sha lavozim
-    second = create(chust_akm, employee_body(positionName="MA'NAVIYAT BO'YICHA MAS'UL"))
-    assert second["positionId"] == position.pk
-    assert Position.objects.filter(name__iexact="ma'naviyat bo'yicha mas'ul").count() == 1
-    assert actions().count("staff.position_create") == 1
+def test_akm_yangi_lavozim_qosha_olmaydi(district_akm: APIClient) -> None:
+    """Loyiha egasi (2026-12-07): «Boshqa…» yopildi — lavozim faqat ro'yxatdan tanlanadi (avval nom umumiy ro'yxatga
+    qo'shilardi; endi 400 va hech narsa yaratilmaydi)."""
+    before = Position.objects.count()
+    r = district_akm.post(URL, employee_body(positionName="  Ma'naviyat   bo'yicha mas'ul "), format="json")
+    assert r.status_code == 400 and "positionName" in r.json()["errors"]
+    # ro'yxatda bor nom yozilsa ham — faqat `positionId` bilan
+    r = district_akm.post(URL, employee_body(positionName="Kutubxonachi"), format="json")
+    assert r.status_code == 400 and "positionName" in r.json()["errors"]
+    assert Position.objects.count() == before
+    assert not Employee.objects.exists()
+    assert "staff.position_create" not in actions()
 
 
 def test_lavozim_tanlanmasa_yoki_ikkalasi_berilsa_400(district_akm: APIClient, librarian: Position) -> None:
@@ -365,3 +367,39 @@ def test_excel_eksport(manager: APIClient, district_akm: APIClient, librarian: P
     assert sheet.cell(row=2, column=4).value == "Karimova Dilnoza Akmalovna"
     assert sheet.max_row == 2
     assert "staff.export" in actions()
+
+
+# ───────────── obyektivka (loyiha egasi, 2026-12-07) ─────────────
+
+
+def test_obyektivka_alohida_hujjat_turi(district_akm: APIClient, librarian: Position) -> None:
+    worker = create(district_akm, employee_body(librarian))
+    assert worker["hasObjective"] is False
+    order = upload(district_akm, worker["id"], "buyruq.pdf", b"%PDF-1.4 buyruq", kind="hire_order", number="15-k")
+    objective = upload(district_akm, worker["id"], "obyektivka.docx", zip_bytes({"word/document.xml": b"<w/>"}), kind="objective")
+    assert order.status_code == 201 and objective.status_code == 201, objective.content
+    assert objective.json()["kind"] == "objective"
+
+    detail = district_akm.get(url_of(worker["id"])).json()
+    assert sorted(d["kind"] for d in detail["documents"]) == ["hire_order", "objective"]
+    assert detail["hasObjective"] is True and detail["documentCount"] == 2
+    listed = district_akm.get(URL).json()["results"]
+    assert [r["hasObjective"] for r in listed] == [True]
+
+    # olib tashlansa — yana yo'q
+    district_akm.delete(url_of(worker["id"], "documents", str(objective.json()["id"])))
+    assert district_akm.get(url_of(worker["id"])).json()["hasObjective"] is False
+
+
+def test_obyektivka_eksportda(district_akm: APIClient, librarian: Position) -> None:
+    worker = create(district_akm, employee_body(librarian))
+    upload(district_akm, worker["id"], "obyektivka.pdf", b"%PDF-1.4 cv", kind="objective")
+    sheet = load_workbook(io.BytesIO(district_akm.get(f"{URL}/export").content)).active
+    header = [c.value for c in sheet[1]]
+    assert sheet.cell(row=2, column=header.index("Obyektivka") + 1).value == "ha"
+
+
+def test_noma_lum_hujjat_turi_400(district_akm: APIClient, librarian: Position) -> None:
+    worker = create(district_akm, employee_body(librarian))
+    r = upload(district_akm, worker["id"], "cv.pdf", b"%PDF-1.4 cv", kind="resume")
+    assert r.status_code == 400 and "kind" in r.json()["errors"]

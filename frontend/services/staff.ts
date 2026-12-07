@@ -12,7 +12,7 @@ export const STAFF_AVAILABLE = DRF_ENABLED;
 export type Gender = 'male' | 'female';
 export type Education = 'higher_specialist' | 'higher_other' | 'secondary_specialist' | 'secondary_other';
 export type DismissalReason = 'own_will' | 'released' | 'other';
-export type DocumentKind = 'hire_order' | 'dismissal_order' | 'other';
+export type DocumentKind = 'hire_order' | 'objective' | 'dismissal_order' | 'other';
 export type EmployeeStatus = 'active' | 'dismissed';
 
 export const GENDER_LABEL: Record<Gender, string> = { male: 'Erkak', female: 'Ayol' };
@@ -29,6 +29,7 @@ export const DISMISSAL_LABEL: Record<DismissalReason, string> = {
 };
 export const DOC_KIND_LABEL: Record<DocumentKind, string> = {
   hire_order: "Ishga qabul qilish buyrug'i",
+  objective: 'Obyektivka',
   dismissal_order: "Ishdan bo'shatish buyrug'i",
   other: 'Boshqa hujjat',
 };
@@ -77,6 +78,8 @@ export interface Employee {
   dismissalReason: DismissalReason | null;
   dismissalNote: string;
   documentCount: number;
+  /** obyektivka biriktirilganmi */
+  hasObjective: boolean;
   version: number;
   createdAt: string | null;
   updatedAt: string | null;
@@ -131,7 +134,6 @@ export interface EmployeeInput {
   gender?: Gender;
   departmentId?: number | null;
   positionId?: number | null;
-  positionName?: string;
   education?: Education;
   rate?: number;
   hiredAt?: string;

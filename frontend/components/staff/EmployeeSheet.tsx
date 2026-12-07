@@ -3,7 +3,7 @@
 // Xodim kartasi (yon panel): ma'lumotlar, hujjatlar (buyruqlar), tahrirlash, ishdan bo'shatish / bekor qilish.
 
 import { useEffect, useState, type ReactNode } from 'react';
-import { Download, FileText, Loader2, Paperclip, Pencil, RotateCcw, Trash2, UserMinus } from 'lucide-react';
+import { Download, FileText, Loader2, Paperclip, Pencil, RotateCcw, Trash2, TriangleAlert, UserMinus } from 'lucide-react';
 import { toast } from 'sonner';
 import { cn } from '@/lib/utils';
 import { fmtDate, fmtDateTime } from '@/lib/format';
@@ -72,7 +72,7 @@ export function EmployeeSheet({
   const [data, setData] = useState<EmployeeDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loadedId, setLoadedId] = useState<number | null>(null);
-  const [kind, setKind] = useState<DocumentKind>('hire_order');
+  const [kind, setKind] = useState<DocumentKind>('objective');
   const [number, setNumber] = useState('');
   const [issuedAt, setIssuedAt] = useState('');
   const [uploading, setUploading] = useState(false);
@@ -230,6 +230,12 @@ export function EmployeeSheet({
 
             <section className="space-y-3">
               <div className="text-[15px] font-semibold">Hujjatlar ({data.documents.length})</div>
+              {!data.hasObjective && (
+                <div className={cn('flex items-center gap-2 rounded-xl px-3 py-2 text-[13px]', TONE.amber)}>
+                  <TriangleAlert className="size-4 shrink-0" /> Obyektivka biriktirilmagan
+                  {data.canEdit && <span className="text-[12px] opacity-80">— quyida «Obyektivka» turini tanlab yuklang</span>}
+                </div>
+              )}
               {data.documents.length === 0 ? (
                 <div className="rounded-xl border border-dashed px-4 py-5 text-center text-[13px] text-muted-foreground">Buyruq yoki boshqa hujjat biriktirilmagan</div>
               ) : (

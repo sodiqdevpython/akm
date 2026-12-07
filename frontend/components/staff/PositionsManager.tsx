@@ -1,7 +1,7 @@
 'use client';
 
 // Lavozimlar ma'lumotnomasi (faqat boshqaruvchi): qo'shish, nomini tuzatish, «boshqaruv xodimi» belgisi, faol / nofaol.
-// AKMlar «Boshqa…» deb yozgan nomlar ham shu yerda paydo bo'ladi. Lavozim o'chirilmaydi — nofaol qilinadi.
+// AKMlar yangi lavozim qo'sha olmaydi — faqat ro'yxatdan tanlaydi. Lavozim o'chirilmaydi — nofaol qilinadi.
 
 import { useEffect, useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
@@ -163,7 +163,7 @@ export function PositionsManager({ positions, onChange }: { positions: Position[
       </div>
       <DataTable
         title="Lavozimlar ro'yxati"
-        description="AKMlar shu ro'yxatdan tanlaydi; «Boshqa…» deb yozilgan yangi nomlar ham shu yerga tushadi. Nofaol lavozim yangi xodimga tanlanmaydi."
+        description="AKMlar faqat bo'lim ro'yxatidan tanlaydi, yangi lavozim qo'sha olmaydi. Yangi lavozimni bo'limga biriktirish — admin panelda («Bo'lim lavozimlari»). Nofaol lavozim yangi xodimga tanlanmaydi."
         rows={positions}
         columns={columns}
         rowKey={(p) => String(p.id)}

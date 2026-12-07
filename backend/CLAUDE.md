@@ -72,7 +72,8 @@ Har bir sessiya tegishli modul bo'limini (+ 2, 5, 6-bo'limlar) o'qib boshlaydi. 
 - Fayllar `MEDIA_ROOT` da (Docker: `akm_media` volume), bazada faqat havola; `MEDIA_URL` yo'q — fayl faqat qamrov
   tekshiruvidan o'tadigan endpoint orqali beriladi. Tur / hajm / mazmun tekshiruvi — `apps/submissions/files.py`.
 - Xodimlar (`apps/staff`, spetsifikatsiya — `docs/staff-spec.md`): AKM o'z xodimlarini kiritadi, moderatsiya YO'Q;
-  xodim o'chirilmaydi (`dismissed_at`); lavozimlar ma'lumotnomasi — `Position` («Boshqa» nomi umumiy ro'yxatga qo'shiladi).
+  xodim o'chirilmaydi (`dismissed_at`); lavozimlar ma'lumotnomasi — `Position` (faqat boshqaruvchi / admin yuritadi; AKM yangi lavozim qo'sha olmaydi,
+  «Boshqa…» 2026-12-07 da yopildi). Hujjat turlari: ishga qabul buyrug'i, obyektivka (`objective`) — alohida.
   Xodimda avval bo'lim (`Department`, ro'yxat tashkilot darajasiga qarab: `region` / `district`), so'ng shu bo'limdagi
   lavozim (`DepartmentPosition`) tanlanadi; boshlang'ich tuzilma — `0004_seed_departments` (loyiha egasi, 2026-12-07).
   Bajariladigan fayl tekshiruvi tizim bo'ylab YAGONA joyda — `apps/core/uploads.py` (xodim hujjatlari: `inspect_any`).

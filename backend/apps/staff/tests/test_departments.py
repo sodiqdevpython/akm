@@ -186,24 +186,16 @@ def test_boshqaruvchi_tanlagan_tashkilot_darajasi_boyicha(manager: APIClient, tr
     assert r.status_code == 400 and "departmentId" in r.json()["errors"]
 
 
-def test_boshqa_lavozim_bolimga_ham_qoshiladi(district_akm: APIClient, chust_akm: APIClient) -> None:
+def test_boshqa_lavozim_bolimga_ham_qoshilmaydi(district_akm: APIClient) -> None:
+    """Loyiha egasi (2026-12-07): ro'yxatda yo'q lavozimni qo'shib bo'lmaydi — faqat bo'lim ro'yxatidan tanlanadi."""
     tech = dept("district", TECH)
-    first = create(district_akm, employee_body(departmentId=tech.pk, positionName="Liftchi"))
-    position = Position.objects.get(pk=first["positionId"])
-    assert DepartmentPosition.objects.filter(department=tech, position=position).exists()
-    listed = next(d for d in chust_akm.get(DEPTS).json()["results"] if d["id"] == tech.pk)
-    assert "Liftchi" in [p["name"] for p in listed["positions"]]
-    # ikkinchi marta — takroriy bog'lanish yo'q
-    create(chust_akm, employee_body(departmentId=tech.pk, positionName="LIFTCHI"))
-    assert DepartmentPosition.objects.filter(department=tech, position=position).count() == 1
-    assert AuditLog.objects.filter(action="staff.department_position_add").count() == 1
-
-
-def test_boshqa_nomi_bor_lavozim_bolimga_bog_lanadi(district_akm: APIClient) -> None:
-    tech = dept("district", TECH)
-    body = create(district_akm, employee_body(departmentId=tech.pk, positionName="kutubxonachi"))
-    assert body["positionId"] == pos("Kutubxonachi").pk
-    assert DepartmentPosition.objects.filter(department=tech, position=pos("Kutubxonachi")).exists()
+    links = DepartmentPosition.objects.filter(department=tech).count()
+    for name in ("Liftchi", "kutubxonachi"):
+        r = district_akm.post(URL, employee_body(departmentId=tech.pk, positionName=name), format="json")
+        assert r.status_code == 400 and "positionName" in r.json()["errors"]
+    assert DepartmentPosition.objects.filter(department=tech).count() == links
+    assert not Position.objects.filter(name__iexact="Liftchi").exists()
+    assert not AuditLog.objects.filter(action__in=["staff.position_create", "staff.department_position_add"]).exists()
 
 
 def test_bolimsiz_kiritish_eski_yozuvlar_uchun_ruxsat(district_akm: APIClient, librarian: Position) -> None:

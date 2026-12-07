@@ -78,7 +78,7 @@ def department(d: Department, positions: list[Position], employees: int | None =
     return data
 
 
-def employee(e: Employee, today: date, documents: int) -> dict[str, Any]:
+def employee(e: Employee, today: date, documents: int, has_objective: bool = False) -> dict[str, Any]:
     dismissed = e.dismissed_at is not None and e.dismissed_at <= today
     return {
         "id": e.pk,
@@ -119,6 +119,7 @@ def employee(e: Employee, today: date, documents: int) -> dict[str, Any]:
         "dismissalReason": e.dismissal_reason or None,
         "dismissalNote": e.dismissal_note,
         "documentCount": documents,
+        "hasObjective": has_objective,
         "version": e.version,
         "createdAt": timezone.localtime(e.created_at).isoformat() if e.created_at else None,
         "updatedAt": timezone.localtime(e.updated_at).isoformat() if e.updated_at else None,

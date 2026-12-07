@@ -1,8 +1,8 @@
 'use client';
 
 // Xodim kiritish / tahrirlash oynasi. Avval bo'lim (ro'yxat tashkilot darajasiga qarab: viloyat yoki tuman AKM), so'ng
-// shu bo'limdagi lavozim yoki «Boshqa…» (yozilgan nom umumiy ro'yxatga va shu bo'limga qo'shiladi).
-// Yangi xodimda ishga qabul buyrug'i(lari)ni darhol biriktirish mumkin.
+// shu bo'limdagi lavozim — faqat ro'yxatdan (yangi lavozimni boshqaruvchi qo'shadi).
+// Yangi xodimda ishga qabul buyrug'i va obyektivka alohida-alohida biriktiriladi (obyektivka majburiy).
 
 import { useEffect, useState, type ReactNode } from 'react';
 import { Loader2, Paperclip, Save, X } from 'lucide-react';
@@ -15,7 +15,7 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   createEmployee,
@@ -33,8 +33,13 @@ import {
   type Skills,
 } from '@/services/staff';
 
-const OTHER = '__other__';
 const RATES = ['1', '0.75', '0.5', '0.25'];
+type UploadKind = 'hire_order' | 'objective';
+const ANY_FILE = 'Word, PDF, rasm — istalgan tur (dastur fayllaridan tashqari)';
+const UPLOADS: { kind: UploadKind; title: string; hint: string; required: boolean }[] = [
+  { kind: 'objective', title: 'Obyektivka', hint: `${ANY_FILE}; majburiy`, required: true },
+  { kind: 'hire_order', title: "Ishga qabul qilish buyrug'i", hint: `${ANY_FILE}; bir nechta bo'lishi mumkin`, required: false },
+];
 const SKILL_LABEL: Record<keyof Skills, string> = {
   librarySystems: 'Avtomatlashtirilgan kutubxona tizimlarida ishlay oladi',
   excel: "Excel'da ishlay oladi",
@@ -49,7 +54,6 @@ interface FormState {
   gender: Gender | '';
   departmentId: string;
   positionId: string;
-  positionName: string;
   education: Education | '';
   rate: string;
   hiredAt: string;
@@ -71,7 +75,6 @@ function initial(employee: EmployeeDetail | null, orgId: string): FormState {
     gender: employee?.gender ?? '',
     departmentId: employee?.departmentId ? String(employee.departmentId) : '',
     positionId: employee ? String(employee.positionId) : '',
-    positionName: '',
     education: employee?.education ?? '',
     rate: employee ? String(employee.rate) : '1',
     hiredAt: employee?.hiredAt ?? '',
@@ -114,7 +117,7 @@ export function EmployeeForm({
   onSaved: (saved: EmployeeDetail) => void;
 }) {
   const [f, setF] = useState<FormState>(() => initial(employee, defaultOrgId));
-  const [files, setFiles] = useState<File[]>([]);
+  const [files, setFiles] = useState<Record<UploadKind, File[]>>({ hire_order: [], objective: [] });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setF((s) => ({ ...s, [key]: value }));
@@ -161,11 +164,11 @@ export function EmployeeForm({
   const pickDepartment = (value: string) =>
     setF((s) => {
       const next = departments?.find((d) => String(d.id) === value);
-      const keep = s.positionId === OTHER || (next?.positions.some((p) => String(p.id) === s.positionId) ?? false);
+      const keep = next?.positions.some((p) => String(p.id) === s.positionId) ?? false;
       return { ...s, departmentId: value, positionId: keep ? s.positionId : '' };
     });
 
-  const pickFiles = async (list: FileList | null) => {
+  const pickFiles = async (kind: UploadKind, list: FileList | null) => {
     const picked = Array.from(list ?? []);
     const good: File[] = [];
     for (const file of picked) {
@@ -173,7 +176,8 @@ export function EmployeeForm({
       if (problem) toast.error(problem);
       else good.push(file);
     }
-    setFiles((cur) => [...cur, ...good]);
+    setFiles((cur) => ({ ...cur, [kind]: [...cur[kind], ...good] }));
+    if (good.length) setErrors((cur) => ({ ...cur, [kind]: '' }));
   };
 
   const body = (): EmployeeInput => {
@@ -191,8 +195,7 @@ export function EmployeeForm({
       note: f.note.trim(),
     };
     input.departmentId = f.departmentId ? Number(f.departmentId) : null;
-    if (f.positionId === OTHER) input.positionName = f.positionName.trim();
-    else input.positionId = f.positionId ? Number(f.positionId) : null;
+    input.positionId = f.positionId ? Number(f.positionId) : null;
     if (!editing && orgs.length) input.orgId = Number(f.orgId);
     return input;
   };
@@ -205,9 +208,9 @@ export function EmployeeForm({
     if (!f.gender) e.gender = 'Jinsini tanlang';
     if (!f.departmentId) e.departmentId = "Bo'limni tanlang";
     if (!f.positionId) e.positionId = 'Lavozimni tanlang';
-    if (f.positionId === OTHER && !f.positionName.trim()) e.positionName = 'Lavozim nomini yozing';
     if (!f.education) e.education = "Ma'lumotini tanlang";
     if (!f.hiredAt) e.hiredAt = 'Ishga qabul qilingan sanani kiriting';
+    if (!editing && files.objective.length === 0) e.objective = 'Obyektivkani biriktiring';
     return e;
   };
 
@@ -219,15 +222,16 @@ export function EmployeeForm({
     try {
       let saved = editing ? await updateEmployee(employee.id, employee.version, body()) : await createEmployee(body());
       let failed = 0;
-      for (const file of files) {
+      const queue = UPLOADS.flatMap(({ kind }) => files[kind].map((file) => ({ kind, file })));
+      for (const { kind, file } of queue) {
         try {
-          await uploadDocument(saved.id, file, { kind: 'hire_order' });
+          await uploadDocument(saved.id, file, { kind });
         } catch (e) {
           failed++;
           toast.error(`«${file.name}»: ${(e as Error).message}`);
         }
       }
-      if (files.length) saved = { ...saved, documentCount: saved.documentCount + files.length - failed };
+      if (queue.length) saved = { ...saved, documentCount: saved.documentCount + queue.length - failed };
       toast.success(editing ? "O'zgarishlar saqlandi" : `${saved.fullName} qo'shildi`);
       onSaved(saved);
       onOpenChange(false);
@@ -254,7 +258,7 @@ export function EmployeeForm({
           <section className="grid gap-4 sm:grid-cols-2">
             {!editing && orgs.length > 0 && (
               <Field label="Tashkilot" error={errors.orgId} className="sm:col-span-2">
-                <Select value={f.orgId} onValueChange={(v) => setF((s) => ({ ...s, orgId: v, departmentId: '', positionId: s.positionId === OTHER ? OTHER : '' }))}>
+                <Select value={f.orgId} onValueChange={(v) => setF((s) => ({ ...s, orgId: v, departmentId: '', positionId: '' }))}>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Tashkilotni tanlang" />
                   </SelectTrigger>
@@ -318,8 +322,6 @@ export function EmployeeForm({
                       {p.name}
                     </SelectItem>
                   ))}
-                  {deptPositions.length > 0 && <SelectSeparator />}
-                  <SelectItem value={OTHER}>Boshqa… (ro&apos;yxatda yo&apos;q)</SelectItem>
                 </SelectContent>
               </Select>
             </Field>
@@ -337,11 +339,6 @@ export function EmployeeForm({
                 </SelectContent>
               </Select>
             </Field>
-            {f.positionId === OTHER && (
-              <Field label="Lavozim nomi" error={errors.positionName} hint={`Yangi nom umumiy ro'yxatga va «${department?.name ?? "tanlangan bo'lim"}» bo'limiga qo'shiladi`} className="sm:col-span-2">
-                <Input value={f.positionName} onChange={(e) => set('positionName', e.target.value)} placeholder="Masalan: Ma'naviyat bo'yicha mas'ul" />
-              </Field>
-            )}
             <Field label="Ma'lumoti" error={errors.education} className="sm:col-span-2">
               <Select value={f.education} onValueChange={(v) => set('education', v as Education)}>
                 <SelectTrigger className="w-full">
@@ -407,32 +404,45 @@ export function EmployeeForm({
           </Field>
 
           {!editing && (
-            <section className="space-y-2 rounded-xl border border-dashed p-4">
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div>
-                  <div className="text-[14px] font-semibold">Ishga qabul qilish buyrug&apos;i</div>
-                  <div className="text-[12px] text-muted-foreground">Word, Excel, PDF, rasm — istalgan tur (dastur fayllaridan tashqari), bir nechta bo&apos;lishi mumkin</div>
-                </div>
-                <Button variant="outline" size="sm" asChild>
-                  <label className="cursor-pointer">
-                    <Paperclip /> Fayl tanlash
-                    <input type="file" multiple className="sr-only" onChange={(e) => (pickFiles(e.target.files), (e.target.value = ''))} />
-                  </label>
-                </Button>
-              </div>
-              {files.length > 0 && (
-                <ul className="space-y-1">
-                  {files.map((file, i) => (
-                    <li key={`${file.name}-${i}`} className="flex items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-1.5 text-[13px]">
-                      <span className="truncate">{file.name}</span>
-                      <button type="button" aria-label="Olib tashlash" className="text-muted-foreground hover:text-foreground" onClick={() => setFiles(files.filter((_, j) => j !== i))}>
-                        <X className="size-4" />
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </section>
+            <div className="grid gap-3 sm:grid-cols-2">
+              {UPLOADS.map(({ kind, title, hint, required }) => (
+                <section key={kind} className={cn('space-y-2 rounded-xl border border-dashed p-4', errors[kind] && 'border-destructive')}>
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
+                      <div className="text-[14px] font-semibold">
+                        {title}
+                        {required && <span className="text-destructive"> *</span>}
+                      </div>
+                      <div className="text-[12px] text-muted-foreground">{hint}</div>
+                    </div>
+                    <Button variant="outline" size="sm" asChild>
+                      <label className="cursor-pointer">
+                        <Paperclip /> Fayl tanlash
+                        <input type="file" multiple className="sr-only" onChange={(e) => (pickFiles(kind, e.target.files), (e.target.value = ''))} />
+                      </label>
+                    </Button>
+                  </div>
+                  {files[kind].length > 0 && (
+                    <ul className="space-y-1">
+                      {files[kind].map((file, i) => (
+                        <li key={`${file.name}-${i}`} className="flex items-center justify-between gap-2 rounded-lg bg-secondary px-3 py-1.5 text-[13px]">
+                          <span className="truncate">{file.name}</span>
+                          <button
+                            type="button"
+                            aria-label="Olib tashlash"
+                            className="text-muted-foreground hover:text-foreground"
+                            onClick={() => setFiles((cur) => ({ ...cur, [kind]: cur[kind].filter((_, j) => j !== i) }))}
+                          >
+                            <X className="size-4" />
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  {errors[kind] && <div className="text-[12px] text-destructive">{errors[kind]}</div>}
+                </section>
+              ))}
+            </div>
           )}
         </div>
 

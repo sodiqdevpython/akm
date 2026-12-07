@@ -43,7 +43,7 @@ class NeverDeletedMixin(models.Model):
 
 
 class Position(NeverDeletedMixin, BaseModel):
-    """Lavozim. Boshqaruvchi (va admin) boshqaradi; AKM «Boshqa» tanlab yozgan yangi nom ham shu ro'yxatga qo'shiladi."""
+    """Lavozim. Faqat boshqaruvchi (va admin) boshqaradi; AKM faqat bo'lim ro'yxatidan tanlaydi (loyiha egasi, 2026-12-07)."""
 
     name = models.CharField("nomi", max_length=150)
     is_management = models.BooleanField("boshqaruv xodimi", default=False)
@@ -111,7 +111,7 @@ class Department(NeverDeletedMixin, BaseModel):
 
 
 class DepartmentPosition(models.Model):
-    """Bo'limda tanlanadigan lavozim (tartibi bilan). AKM «Boshqa» deb yozgan nom ham shu bo'limga qo'shiladi."""
+    """Bo'limda tanlanadigan lavozim (tartibi bilan). Ro'yxat admin'da boshqariladi; AKM yangi lavozim qo'sha olmaydi."""
 
     department = models.ForeignKey(Department, verbose_name="bo'lim", on_delete=models.CASCADE, related_name="links")
     position = models.ForeignKey(Position, verbose_name="lavozim", on_delete=models.PROTECT, related_name="department_links")
@@ -245,6 +245,7 @@ class Employee(NeverDeletedMixin, BaseModel):
 
 class DocumentKind(models.TextChoices):
     HIRE_ORDER = "hire_order", "Ishga qabul qilish buyrug'i"
+    OBJECTIVE = "objective", "Obyektivka"
     DISMISSAL_ORDER = "dismissal_order", "Ishdan bo'shatish buyrug'i"
     OTHER = "other", "Boshqa hujjat"
 
