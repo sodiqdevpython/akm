@@ -7,6 +7,7 @@ from . import views
 urlpatterns = [
     path("staff/positions", views.PositionListView.as_view(), name="staff-positions"),
     path("staff/positions/<int:pk>", views.PositionDetailView.as_view(), name="staff-position"),
+    path("staff/departments", views.DepartmentListView.as_view(), name="staff-departments"),
     path("staff/employees", views.EmployeeListView.as_view(), name="staff-employees"),
     path("staff/employees/export", views.EmployeeExportView.as_view(), name="staff-employees-export"),
     path("staff/employees/<int:pk>", views.EmployeeDetailView.as_view(), name="staff-employee"),

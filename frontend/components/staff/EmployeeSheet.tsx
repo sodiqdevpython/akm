@@ -201,6 +201,8 @@ export function EmployeeSheet({
             )}
 
             <dl className="grid grid-cols-2 gap-x-4 gap-y-3">
+              <Info k="Bo'limi" v={data.departmentName ?? "ko'rsatilmagan"} />
+              <Info k="Lavozimi" v={data.positionName} />
               <Info k="Tug'ilgan sana" v={`${fmtDate(data.birthDate)} (${data.age ?? '—'} yosh)`} />
               <Info k="Jinsi" v={GENDER_LABEL[data.gender]} />
               <Info k="Ma'lumoti" v={EDUCATION_LABEL[data.education]} />

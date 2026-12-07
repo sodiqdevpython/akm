@@ -3,7 +3,7 @@
 // Lavozimlar ma'lumotnomasi (faqat boshqaruvchi): qo'shish, nomini tuzatish, «boshqaruv xodimi» belgisi, faol / nofaol.
 // AKMlar «Boshqa…» deb yozgan nomlar ham shu yerda paydo bo'ladi. Lavozim o'chirilmaydi — nofaol qilinadi.
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -11,7 +11,73 @@ import { Input } from '@/components/ui/input';
 import { Switch } from '@/components/ui/switch';
 import { Checkbox } from '@/components/ui/checkbox';
 import { DataTable, type Column } from '@/components/common/DataTable';
-import { createPosition, fieldErrors, updatePosition, type Position } from '@/services/staff';
+import { FilterTabs } from '@/components/common/FilterTabs';
+import { Section } from '@/components/common/PageHeader';
+import { cn } from '@/lib/utils';
+import { createPosition, fieldErrors, listDepartments, updatePosition, type Department, type Position } from '@/services/staff';
+
+type Level = Department['level'];
+
+/** Bo'limlar tuzilmasi (faqat ko'rish): AKM xodim kiritganda avval bo'lim, so'ng shu bo'limdagi lavozimni tanlaydi. */
+function DepartmentsOverview() {
+  const [level, setLevel] = useState<Level>('region');
+  const [loaded, setLoaded] = useState<{ level: Level; list: Department[] } | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  useEffect(() => {
+    let alive = true;
+    listDepartments({ level })
+      .then((list) => alive && (setLoaded({ level, list }), setError(null)))
+      .catch((e) => alive && setError((e as Error).message));
+    return () => {
+      alive = false;
+    };
+  }, [level]);
+  const list = loaded?.level === level ? loaded.list : null;
+
+  return (
+    <Section
+      title="Bo'limlar tuzilmasi"
+      description="Xodim kiritishda avval bo'lim, so'ng shu bo'limdagi lavozim tanlanadi. Ro'yxat tashkilot darajasiga qarab almashadi. Bo'lim va undagi lavozimlarni o'zgartirish — admin panelda («Bo'limlar», «Bo'lim lavozimlari»)."
+      actions={
+        <FilterTabs<Level>
+          label="Daraja"
+          value={level}
+          onValueChange={setLevel}
+          options={[
+            { value: 'region', label: 'Viloyat AKM' },
+            { value: 'district', label: 'Tuman (shahar) AKM' },
+          ]}
+        />
+      }
+    >
+      {error ? (
+        <div className="p-5 text-[13px] text-destructive">{error}</div>
+      ) : !list ? (
+        <div className="flex justify-center p-8 text-muted-foreground">
+          <Loader2 className="animate-spin" />
+        </div>
+      ) : (
+        <ol className="divide-y">
+          {list.map((d) => (
+            <li key={d.id} className={cn('space-y-2 px-5 py-3', d.parentId !== null && 'bg-secondary/40 pl-10')}>
+              <div className="flex items-baseline justify-between gap-3">
+                <span className={cn('text-[14px]', d.parentId === null ? 'font-semibold' : 'font-medium')}>{d.parentId !== null ? `↳ ${d.name}` : d.name}</span>
+                <span className="shrink-0 text-[12px] text-muted-foreground">{d.employees ?? 0} xodim</span>
+              </div>
+              <div className="flex flex-wrap gap-1.5">
+                {d.positions.map((p) => (
+                  <span key={p.id} className={cn('rounded-full border px-2 py-0.5 text-[12px]', p.isManagement && 'border-violet-300 bg-violet-50 text-violet-800 dark:bg-violet-950/40 dark:text-violet-200')}>
+                    {p.name}
+                  </span>
+                ))}
+              </div>
+            </li>
+          ))}
+        </ol>
+      )}
+    </Section>
+  );
+}
 
 function NameCell({ p, onSaved }: { p: Position; onSaved: (p: Position) => void }) {
   const [value, setValue] = useState(p.name);
@@ -106,6 +172,7 @@ export function PositionsManager({ positions, onChange }: { positions: Position[
         initialSort={{ key: 'mgmt', dir: 'asc' }}
         pageSize={50}
       />
+      <DepartmentsOverview />
     </div>
   );
 }

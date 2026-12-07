@@ -8,7 +8,7 @@ from typing import Any
 
 from django.utils import timezone
 
-from .models import Employee, EmployeeDocument, Position
+from .models import Department, Employee, EmployeeDocument, Position
 
 #: «3 yildan ortiq vaqt davomida malaka oshirish kursini tugatmagan» chegarasi
 COURSE_YEARS = 3
@@ -61,6 +61,23 @@ def position(p: Position, employees: int | None = None) -> dict[str, Any]:
     return data
 
 
+def department(d: Department, positions: list[Position], employees: int | None = None) -> dict[str, Any]:
+    """Bo'lim (sektor bo'lsa — `parentId`) va unda tanlanadigan lavozimlar (bo'limdagi tartib bilan)."""
+    data: dict[str, Any] = {
+        "id": d.pk,
+        "name": d.name,
+        "path": d.path,
+        "level": d.level,
+        "parentId": d.parent_id,
+        "order": d.position,
+        "isActive": d.is_active,
+        "positions": [{"id": p.pk, "name": p.name, "isManagement": p.is_management} for p in positions],
+    }
+    if employees is not None:
+        data["employees"] = employees
+    return data
+
+
 def employee(e: Employee, today: date, documents: int) -> dict[str, Any]:
     dismissed = e.dismissed_at is not None and e.dismissed_at <= today
     return {
@@ -72,6 +89,8 @@ def employee(e: Employee, today: date, documents: int) -> dict[str, Any]:
         "birthDate": _iso(e.birth_date),
         "age": age(e.birth_date, today) if e.birth_date else None,
         "gender": e.gender,
+        "departmentId": e.department_id,
+        "departmentName": e.department.path if e.department_id and e.department else None,
         "positionId": e.position_id,
         "positionName": e.position.name if e.position_id else None,
         "isManagement": bool(e.position_id and e.position.is_management),

@@ -86,6 +86,7 @@ INVENTORY: dict[str, dict[str, object]] = {
     # xodimlar (docs/staff-spec.md): o'qish — qamrov bo'yicha; yozish — AKM o'ziniki, boshqaruvchi hammasi
     "api/staff/positions": {"get": ANY_ROLE, "post": MANAGER},
     "api/staff/positions/<int:pk>": {"patch": MANAGER},
+    "api/staff/departments": {"get": ANY_ROLE},
     "api/staff/employees": {"get": ANY_ROLE, "post": AKM_OR_MANAGER},
     "api/staff/employees/export": {"get": ANY_ROLE},
     "api/staff/employees/<int:pk>": {"get": ANY_ROLE, "patch": AKM_OR_MANAGER},

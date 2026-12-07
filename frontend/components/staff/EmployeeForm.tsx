@@ -1,9 +1,10 @@
 'use client';
 
-// Xodim kiritish / tahrirlash oynasi. Lavozim — ro'yxatdan yoki «Boshqa…» (yozilgan nom umumiy ro'yxatga qo'shiladi).
+// Xodim kiritish / tahrirlash oynasi. Avval bo'lim (ro'yxat tashkilot darajasiga qarab: viloyat yoki tuman AKM), so'ng
+// shu bo'limdagi lavozim yoki «Boshqa…» (yozilgan nom umumiy ro'yxatga va shu bo'limga qo'shiladi).
 // Yangi xodimda ishga qabul buyrug'i(lari)ni darhol biriktirish mumkin.
 
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 import { Loader2, Paperclip, Save, X } from 'lucide-react';
 import { toast } from 'sonner';
 import type { Organization } from '@/types';
@@ -14,20 +15,21 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Textarea } from '@/components/ui/textarea';
-import { Select, SelectContent, SelectGroup, SelectItem, SelectLabel, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Select, SelectContent, SelectItem, SelectSeparator, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import {
   createEmployee,
   EDUCATION_LABEL,
   fieldErrors,
   GENDER_LABEL,
+  listDepartments,
   updateEmployee,
   uploadDocument,
+  type Department,
   type Education,
   type EmployeeDetail,
   type EmployeeInput,
   type Gender,
-  type Position,
   type Skills,
 } from '@/services/staff';
 
@@ -45,6 +47,7 @@ interface FormState {
   fullName: string;
   birthDate: string;
   gender: Gender | '';
+  departmentId: string;
   positionId: string;
   positionName: string;
   education: Education | '';
@@ -66,6 +69,7 @@ function initial(employee: EmployeeDetail | null, orgId: string): FormState {
     fullName: employee?.fullName ?? '',
     birthDate: employee?.birthDate ?? '',
     gender: employee?.gender ?? '',
+    departmentId: employee?.departmentId ? String(employee.departmentId) : '',
     positionId: employee ? String(employee.positionId) : '',
     positionName: '',
     education: employee?.education ?? '',
@@ -96,7 +100,6 @@ export function EmployeeForm({
   open,
   onOpenChange,
   employee,
-  positions,
   orgs,
   defaultOrgId,
   onSaved,
@@ -105,7 +108,6 @@ export function EmployeeForm({
   onOpenChange: (open: boolean) => void;
   /** null — yangi xodim */
   employee: EmployeeDetail | null;
-  positions: Position[];
   /** boshqaruvchi uchun: tashkilot tanlash (AKM uchun bo'sh — o'z tashkiloti) */
   orgs: Organization[];
   defaultOrgId: string;
@@ -117,9 +119,51 @@ export function EmployeeForm({
   const [busy, setBusy] = useState(false);
   const set = <K extends keyof FormState>(key: K, value: FormState[K]) => setF((s) => ({ ...s, [key]: value }));
   const editing = employee !== null;
-  const active = positions.filter((p) => p.isActive || String(p.id) === f.positionId);
-  const management = active.filter((p) => p.isManagement);
-  const others = active.filter((p) => !p.isManagement);
+
+  // Bo'limlar ro'yxati tashkilot darajasiga qarab: tahrirda — xodim tashkiloti, boshqaruvchida — tanlangan tashkilot,
+  // AKMda — o'z tashkiloti (server o'zi aniqlaydi).
+  const deptKey = editing ? String(employee.orgId) : orgs.length ? f.orgId : 'own';
+  const [loaded, setLoaded] = useState<{ key: string; list: Department[] } | null>(null);
+  const [deptError, setDeptError] = useState<string | null>(null);
+  useEffect(() => {
+    if (!deptKey) return;
+    let alive = true;
+    listDepartments(deptKey === 'own' ? {} : { orgId: deptKey })
+      .then((list) => alive && (setLoaded({ key: deptKey, list }), setDeptError(null)))
+      .catch((e) => alive && setDeptError((e as Error).message));
+    return () => {
+      alive = false;
+    };
+  }, [deptKey]);
+  const fetched = loaded?.key === deptKey ? loaded.list : null;
+  // tahrirda: nofaol bo'lib qolgan joriy bo'lim ham ko'rinib tursin
+  const departments: Department[] | null =
+    fetched && editing && employee.departmentId && !fetched.some((d) => d.id === employee.departmentId)
+      ? [
+          ...fetched,
+          {
+            id: employee.departmentId,
+            name: employee.departmentName ?? "Joriy bo'lim",
+            path: employee.departmentName ?? '',
+            level: 'district',
+            parentId: null,
+            order: 9999,
+            isActive: false,
+            positions: [{ id: employee.positionId, name: employee.positionName ?? '', isManagement: employee.isManagement }],
+          },
+        ]
+      : fetched;
+  const department = departments?.find((d) => String(d.id) === f.departmentId) ?? null;
+  const deptPositions = department ? [...department.positions] : [];
+  if (department && editing && String(employee.departmentId) === f.departmentId && !deptPositions.some((p) => p.id === employee.positionId)) {
+    deptPositions.push({ id: employee.positionId, name: employee.positionName ?? '', isManagement: employee.isManagement });
+  }
+  const pickDepartment = (value: string) =>
+    setF((s) => {
+      const next = departments?.find((d) => String(d.id) === value);
+      const keep = s.positionId === OTHER || (next?.positions.some((p) => String(p.id) === s.positionId) ?? false);
+      return { ...s, departmentId: value, positionId: keep ? s.positionId : '' };
+    });
 
   const pickFiles = async (list: FileList | null) => {
     const picked = Array.from(list ?? []);
@@ -146,6 +190,7 @@ export function EmployeeForm({
       skills: f.skills,
       note: f.note.trim(),
     };
+    input.departmentId = f.departmentId ? Number(f.departmentId) : null;
     if (f.positionId === OTHER) input.positionName = f.positionName.trim();
     else input.positionId = f.positionId ? Number(f.positionId) : null;
     if (!editing && orgs.length) input.orgId = Number(f.orgId);
@@ -158,6 +203,7 @@ export function EmployeeForm({
     if (!f.fullName.trim()) e.fullName = 'F.I.Sh. ni kiriting';
     if (!f.birthDate) e.birthDate = "Tug'ilgan sanani kiriting";
     if (!f.gender) e.gender = 'Jinsini tanlang';
+    if (!f.departmentId) e.departmentId = "Bo'limni tanlang";
     if (!f.positionId) e.positionId = 'Lavozimni tanlang';
     if (f.positionId === OTHER && !f.positionName.trim()) e.positionName = 'Lavozim nomini yozing';
     if (!f.education) e.education = "Ma'lumotini tanlang";
@@ -208,7 +254,7 @@ export function EmployeeForm({
           <section className="grid gap-4 sm:grid-cols-2">
             {!editing && orgs.length > 0 && (
               <Field label="Tashkilot" error={errors.orgId} className="sm:col-span-2">
-                <Select value={f.orgId} onValueChange={(v) => set('orgId', v)}>
+                <Select value={f.orgId} onValueChange={(v) => setF((s) => ({ ...s, orgId: v, departmentId: '', positionId: s.positionId === OTHER ? OTHER : '' }))}>
                   <SelectTrigger className="w-full">
                     <SelectValue placeholder="Tashkilotni tanlang" />
                   </SelectTrigger>
@@ -242,33 +288,37 @@ export function EmployeeForm({
                 </SelectContent>
               </Select>
             </Field>
-            <Field label="Lavozimi" error={errors.positionId}>
-              <Select value={f.positionId} onValueChange={(v) => set('positionId', v)}>
+            <Field
+              label="Bo'limi"
+              error={errors.departmentId ?? deptError ?? undefined}
+              hint={!deptKey ? 'Avval tashkilotni tanlang' : "Bo'limlar tashkilot darajasiga qarab (viloyat yoki tuman AKM)"}
+              className="sm:col-span-2"
+            >
+              <Select value={f.departmentId} onValueChange={pickDepartment} disabled={!deptKey || !departments}>
                 <SelectTrigger className="w-full">
-                  <SelectValue placeholder="Ro'yxatdan tanlang" />
+                  <SelectValue placeholder={!deptKey ? 'Tashkilot tanlanmagan' : departments ? "Bo'limni tanlang" : 'Yuklanmoqda…'} />
                 </SelectTrigger>
                 <SelectContent>
-                  {management.length > 0 && (
-                    <SelectGroup>
-                      <SelectLabel>Boshqaruv xodimlari</SelectLabel>
-                      {management.map((p) => (
-                        <SelectItem key={p.id} value={String(p.id)}>
-                          {p.name}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  )}
-                  {others.length > 0 && (
-                    <SelectGroup>
-                      <SelectLabel>Boshqa lavozimlar</SelectLabel>
-                      {others.map((p) => (
-                        <SelectItem key={p.id} value={String(p.id)}>
-                          {p.name}
-                        </SelectItem>
-                      ))}
-                    </SelectGroup>
-                  )}
-                  <SelectSeparator />
+                  {(departments ?? []).map((d) => (
+                    <SelectItem key={d.id} value={String(d.id)} className={cn(d.parentId !== null && 'pl-7 text-[13px]')}>
+                      {d.parentId !== null ? `↳ ${d.name}` : d.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </Field>
+            <Field label="Lavozimi" error={errors.positionId} hint={department ? undefined : "Avval bo'limni tanlang"}>
+              <Select value={f.positionId} onValueChange={(v) => set('positionId', v)} disabled={!department}>
+                <SelectTrigger className="w-full">
+                  <SelectValue placeholder="Bo'limdagi lavozimlardan tanlang" />
+                </SelectTrigger>
+                <SelectContent>
+                  {deptPositions.map((p) => (
+                    <SelectItem key={p.id} value={String(p.id)}>
+                      {p.name}
+                    </SelectItem>
+                  ))}
+                  {deptPositions.length > 0 && <SelectSeparator />}
                   <SelectItem value={OTHER}>Boshqa… (ro&apos;yxatda yo&apos;q)</SelectItem>
                 </SelectContent>
               </Select>
@@ -288,7 +338,7 @@ export function EmployeeForm({
               </Select>
             </Field>
             {f.positionId === OTHER && (
-              <Field label="Lavozim nomi" error={errors.positionName} hint="Yangi nom umumiy ro'yxatga qo'shiladi" className="sm:col-span-2">
+              <Field label="Lavozim nomi" error={errors.positionName} hint={`Yangi nom umumiy ro'yxatga va «${department?.name ?? "tanlangan bo'lim"}» bo'limiga qo'shiladi`} className="sm:col-span-2">
                 <Input value={f.positionName} onChange={(e) => set('positionName', e.target.value)} placeholder="Masalan: Ma'naviyat bo'yicha mas'ul" />
               </Field>
             )}

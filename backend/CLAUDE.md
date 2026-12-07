@@ -73,6 +73,8 @@ Har bir sessiya tegishli modul bo'limini (+ 2, 5, 6-bo'limlar) o'qib boshlaydi. 
   tekshiruvidan o'tadigan endpoint orqali beriladi. Tur / hajm / mazmun tekshiruvi — `apps/submissions/files.py`.
 - Xodimlar (`apps/staff`, spetsifikatsiya — `docs/staff-spec.md`): AKM o'z xodimlarini kiritadi, moderatsiya YO'Q;
   xodim o'chirilmaydi (`dismissed_at`); lavozimlar ma'lumotnomasi — `Position` («Boshqa» nomi umumiy ro'yxatga qo'shiladi).
+  Xodimda avval bo'lim (`Department`, ro'yxat tashkilot darajasiga qarab: `region` / `district`), so'ng shu bo'limdagi
+  lavozim (`DepartmentPosition`) tanlanadi; boshlang'ich tuzilma — `0004_seed_departments` (loyiha egasi, 2026-12-07).
   Bajariladigan fayl tekshiruvi tizim bo'ylab YAGONA joyda — `apps/core/uploads.py` (xodim hujjatlari: `inspect_any`).
 - E'lon davri tanlanmaydi (loyiha egasi qarori, 2026-12-04): `period` berilmasa — joriy yil (`YYYY-Y`); bir davrga bir
   nechta e'lon mumkin (16-invariant yangilangan, `docs/campaigns-spec.md`).

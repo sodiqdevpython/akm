@@ -27,7 +27,7 @@ function Breakdown({ title, rows, total }: { title: string; rows: [string, numbe
         {rows.map(([label, value]) => (
           <li key={label} className="space-y-1">
             <div className="flex items-baseline justify-between gap-3 text-[14px]">
-              <span className="min-w-0 truncate">{label}</span>
+              <span className="min-w-0 truncate" title={label}>{label}</span>
               <span className="tabular font-medium">
                 {value}
                 <span className="ml-1.5 text-[12px] font-normal text-muted-foreground">{total ? Math.round((value / total) * 100) : 0}%</span>
@@ -208,6 +208,11 @@ export function StaffStats({
             ]}
           />
           <Breakdown title={`Boshqaruv xodimlari · ${data.management}`} total={data.management} rows={data.positions.filter((p) => p.isManagement).map((p) => [p.name, p.count])} />
+          <Breakdown
+            title="Bo'limlar"
+            total={total}
+            rows={data.departments.slice(0, 16).map((d) => [d.name ?? "Bo'lim ko'rsatilmagan", d.count])}
+          />
           <Breakdown title="Lavozimlar" total={total} rows={data.positions.filter((p) => !p.isManagement).slice(0, 12).map((p) => [p.name, p.count])} />
           <Breakdown
             title={`Ishdan bo'shatish sabablari · ${s.dismissed}`}

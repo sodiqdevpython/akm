@@ -65,6 +65,73 @@ class Position(NeverDeletedMixin, BaseModel):
         return self.name
 
 
+# ───────────── bo'limlar (tashkiliy tuzilma) ─────────────
+
+
+class DepartmentLevel(models.TextChoices):
+    """Bo'limlar ro'yxati tashkilot darajasiga qarab: viloyat (Qoraqalpog'iston, Toshkent sh.) AKM va tuman (shahar) AKM."""
+
+    REGION = "region", "Viloyat AKM"
+    DISTRICT = "district", "Tuman (shahar) AKM"
+
+
+class Department(NeverDeletedMixin, BaseModel):
+    """Bo'lim (xizmat) yoki uning ichidagi sektor (`parent`). Har bo'limda tanlanadigan lavozimlar — `DepartmentPosition`.
+
+    Boshlang'ich tuzilma — «АКМ бўлимлари.docx» va «Туман АКМ бўлимлари.docx» (`0004_seed_departments`).
+    """
+
+    level = models.CharField("tashkilot darajasi", max_length=16, choices=DepartmentLevel.choices)
+    name = models.CharField("nomi", max_length=200)
+    parent = models.ForeignKey(
+        "self", verbose_name="yuqori bo'lim", null=True, blank=True, on_delete=models.PROTECT, related_name="children"
+    )
+    position = models.PositiveSmallIntegerField("tartib", default=100)
+    is_active = models.BooleanField("faol", default=True, help_text="Nofaol bo'lim yangi xodimga tanlanmaydi")
+    positions = models.ManyToManyField(Position, through="DepartmentPosition", related_name="departments", verbose_name="lavozimlar")
+
+    objects = NeverDeletedQuerySet.as_manager()
+
+    class Meta:
+        verbose_name = "bo'lim"
+        verbose_name_plural = "bo'limlar"
+        ordering = ["level", "position", "name"]
+        constraints = [
+            models.UniqueConstraint("level", Lower("name"), name="staff_department_name_unique_ci"),
+            models.CheckConstraint(condition=models.Q(level__in=["region", "district"]), name="staff_department_level_known"),
+        ]
+
+    def __str__(self) -> str:
+        prefix = f"{self.parent.name} › " if self.parent_id and self.parent else ""
+        return f"{prefix}{self.name} ({self.get_level_display()})"
+
+    @property
+    def path(self) -> str:
+        return f"{self.parent.name} › {self.name}" if self.parent_id and self.parent else self.name
+
+
+class DepartmentPosition(models.Model):
+    """Bo'limda tanlanadigan lavozim (tartibi bilan). AKM «Boshqa» deb yozgan nom ham shu bo'limga qo'shiladi."""
+
+    department = models.ForeignKey(Department, verbose_name="bo'lim", on_delete=models.CASCADE, related_name="links")
+    position = models.ForeignKey(Position, verbose_name="lavozim", on_delete=models.PROTECT, related_name="department_links")
+    order = models.PositiveSmallIntegerField("tartib", default=100)
+
+    class Meta:
+        verbose_name = "bo'lim lavozimi"
+        verbose_name_plural = "bo'lim lavozimlari"
+        ordering = ["department", "order", "id"]
+        constraints = [models.UniqueConstraint(fields=["department", "position"], name="staff_department_position_unique")]
+
+    def __str__(self) -> str:
+        return f"{self.department.name}: {self.position.name}"
+
+
+def department_level(org_level: str) -> str:
+    """Tashkilot darajasi → bo'limlar ro'yxati. Respublika darajasi viloyat AKM tuzilmasidan foydalanadi."""
+    return "district" if org_level == "district" else "region"
+
+
 # ───────────── tasdiqlangan shtat birligi ─────────────
 
 
@@ -115,6 +182,15 @@ class Employee(NeverDeletedMixin, BaseModel):
     full_name = models.CharField("F.I.Sh.", max_length=200)
     birth_date = models.DateField("tug'ilgan sana")
     gender = models.CharField("jinsi", max_length=8, choices=Gender.choices)
+    department = models.ForeignKey(
+        Department,
+        verbose_name="bo'limi",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="employees",
+        help_text="Bo'lim (sektor); lavozim shu bo'lim ro'yxatidan tanlanadi",
+    )
     position = models.ForeignKey(Position, verbose_name="lavozimi", on_delete=models.PROTECT, related_name="employees")
     education = models.CharField("ma'lumoti", max_length=24, choices=Education.choices)
     rate = models.DecimalField("stavka", max_digits=4, decimal_places=2, default=1, help_text="1 — to'liq stavka, 0.5 — yarim")

@@ -147,6 +147,14 @@ function Workspace() {
       sort: (r) => r.positionName ?? '',
       exportValue: (r) => r.positionName ?? '',
     },
+    {
+      key: 'department',
+      header: "Bo'limi",
+      cell: (r) => <span className="line-clamp-2 text-[13px] text-muted-foreground">{r.departmentName ?? '—'}</span>,
+      sort: (r) => r.departmentName ?? '',
+      exportValue: (r) => r.departmentName ?? '',
+      hideBelow: 'lg',
+    },
     { key: 'age', header: 'Yoshi', align: 'right', cell: (r) => r.age ?? '—', sort: (r) => r.age ?? 0, exportValue: (r) => r.age, hideBelow: 'lg' },
     { key: 'education', header: "Ma'lumoti", cell: (r) => EDUCATION_LABEL[r.education], sort: (r) => r.education, exportValue: (r) => EDUCATION_LABEL[r.education], hideBelow: 'xl' },
     { key: 'hired', header: 'Ishga kirgan', cell: (r) => fmtDate(r.hiredAt), sort: (r) => r.hiredAt, exportValue: (r) => r.hiredAt, hideBelow: 'md' },
@@ -269,8 +277,8 @@ function Workspace() {
               loading={rows === null}
               columns={columns}
               rowKey={(r) => String(r.id)}
-              searchText={(r) => `${r.fullName} ${r.positionName ?? ''} ${r.orgName ?? ''} ${r.phone}`}
-              searchPlaceholder="F.I.Sh., lavozim…"
+              searchText={(r) => `${r.fullName} ${r.positionName ?? ''} ${r.departmentName ?? ''} ${r.orgName ?? ''} ${r.phone}`}
+              searchPlaceholder="F.I.Sh., lavozim, bo'lim…"
               onRowClick={(r) => setOpenId(r.id)}
               rowLabel={(r) => r.fullName}
               exportName="xodimlar"
@@ -306,7 +314,6 @@ function Workspace() {
           open
           onOpenChange={(o) => !o && setForm(null)}
           employee={form.employee}
-          positions={positions}
           orgs={isManager ? visibleOrgs : []}
           defaultOrgId={orgId !== ALL ? orgId : ''}
           onSaved={saved}

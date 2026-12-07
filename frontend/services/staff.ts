@@ -56,6 +56,10 @@ export interface Employee {
   birthDate: string;
   age: number | null;
   gender: Gender;
+  /** null — bo'limsiz (bo'limlar kiritilishidan oldingi yozuv) */
+  departmentId: number | null;
+  /** sektor uchun «Bo'lim › Sektor» */
+  departmentName: string | null;
   positionId: number;
   positionName: string | null;
   isManagement: boolean;
@@ -106,12 +110,26 @@ export interface Position {
   employees?: number;
 }
 
+/** Bo'lim (yoki sektor — `parentId`) va unda tanlanadigan lavozimlar. Ro'yxat tashkilot darajasiga qarab: viloyat / tuman AKM */
+export interface Department {
+  id: number;
+  name: string;
+  path: string;
+  level: 'region' | 'district';
+  parentId: number | null;
+  order: number;
+  isActive: boolean;
+  employees?: number;
+  positions: { id: number; name: string; isManagement: boolean }[];
+}
+
 /** Yaratish / tahrirlash tanasi (`PATCH` da qisman) */
 export interface EmployeeInput {
   orgId?: number;
   fullName?: string;
   birthDate?: string;
   gender?: Gender;
+  departmentId?: number | null;
   positionId?: number | null;
   positionName?: string;
   education?: Education;
@@ -169,6 +187,7 @@ export interface StaffStats {
   dismissalReasons: Record<DismissalReason, number>;
   management: number;
   positions: { positionId: number; name: string; isManagement: boolean; count: number }[];
+  departments: { departmentId: number | null; name: string | null; count: number }[];
   byOrg: OrgStaffRow[];
 }
 
@@ -207,6 +226,11 @@ export function uploadDocument(id: number, file: File, meta: { kind: DocumentKin
 export const removeDocument = (id: number, docId: number) => drfJson<void>('DELETE', `/staff/employees/${id}/documents/${docId}`);
 export const documentHref = (id: number, docId: number) => drfHref(`/staff/employees/${id}/documents/${docId}/download`);
 export const exportHref = (filters: EmployeeFilters) => drfHref(`/staff/employees/export${query({ ...filters })}`);
+
+/** Bo'limlar: `orgId` — o'sha tashkilot darajasi; berilmasa `level`, u ham bo'lmasa — o'z tashkilotingiz darajasi */
+export async function listDepartments(params: { orgId?: string | number; level?: 'region' | 'district' } = {}): Promise<Department[]> {
+  return (await drfJson<{ results: Department[] }>('GET', `/staff/departments${query(params)}`)).results;
+}
 
 export async function listPositions(includeInactive = false): Promise<Position[]> {
   return (await drfJson<{ results: Position[] }>('GET', `/staff/positions${includeInactive ? '?includeInactive=true' : ''}`)).results;

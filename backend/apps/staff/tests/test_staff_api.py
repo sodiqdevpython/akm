@@ -59,7 +59,20 @@ def zip_bytes(members: dict[str, bytes]) -> bytes:
 def test_boshlangich_lavozimlar_boshqaruv_xodimlari_bilan(district_akm: APIClient) -> None:
     rows = district_akm.get("/api/staff/positions").json()["results"]
     management = [r["name"] for r in rows if r["isManagement"]]
-    assert len(management) == 6 and management[0] == "Direktor"
+    # 0002 dagi 6 ta + «АКМ бўлимлари.docx» dagi 2 ta direktor o'rinbosari (0004, loyiha egasi 2026-12-07)
+    initial = {
+        "Direktor",
+        "Direktor o'rinbosari",
+        "Bosh hisobchi",
+        "Yuriskonsult",
+        "Komplaens nazorati bo'yicha mas'ul",
+        "Kadrlar bo'yicha inspektor",
+    }
+    deputies = {
+        "Axborot-kutubxona ishlari bo'yicha direktor o'rinbosari",
+        "Axborot texnologiyalari va innovatsiyalarni joriy etish bo'yicha direktor o'rinbosari",
+    }
+    assert set(management) == initial | deputies and management[0] == "Direktor"
     assert "Kutubxonachi" in {r["name"] for r in rows}
 
 

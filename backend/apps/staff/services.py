@@ -33,8 +33,19 @@ from apps.core.uploads import inspect_any
 from apps.organizations.models import Organization, OrgStatus
 
 from . import payloads
-from .models import DismissalReason, DocumentKind, Employee, EmployeeDocument, Position, StaffUnits
+from .models import (
+    Department,
+    DepartmentPosition,
+    DismissalReason,
+    DocumentKind,
+    Employee,
+    EmployeeDocument,
+    Position,
+    StaffUnits,
+    department_level,
+)
 from .serializers import (
+    DepartmentQuerySerializer,
     DocumentFormSerializer,
     EmployeePatchSerializer,
     EmployeeQuerySerializer,
@@ -169,8 +180,11 @@ def update_position(request: Request, pk: int, data: Any) -> Position:
     return position
 
 
-def _resolve_position(request: Request, body: dict[str, Any], current: Position | None) -> Position | None:
-    """`positionId` (ro'yxatdan) yoki `positionName` («Boshqa» — yangi nom umumiy ro'yxatga qo'shiladi). None — o'zgarmaydi."""
+def _resolve_position(
+    request: Request, body: dict[str, Any], current: Position | None, department: Department | None = None
+) -> Position | None:
+    """`positionId` (ro'yxatdan) yoki `positionName` («Boshqa» — yangi nom umumiy ro'yxatga va tanlangan bo'limga
+    qo'shiladi). None — o'zgarmaydi."""
     has_id = body.get("positionId") is not None
     name = normalize_name(body.get("positionName") or "")
     if has_id and name:
@@ -184,23 +198,123 @@ def _resolve_position(request: Request, body: dict[str, Any], current: Position 
         return position
     if name:
         existing = Position.objects.filter(name__iexact=name).first()
-        if existing is not None:
-            return existing
-        try:
-            with transaction.atomic():
-                created = Position.objects.create(name=name, is_management=False, created_by=request.user)
-        except IntegrityError:  # parallel so'rov xuddi shu nomni qo'shib ulgurdi
-            return Position.objects.get(name__iexact=name)
-        audit.record("staff.position_create", request=request, obj=created, after={**payloads.position(created), "source": "other"})
-        return created
+        if existing is None:
+            try:
+                with transaction.atomic():
+                    existing = Position.objects.create(name=name, is_management=False, created_by=request.user)
+            except IntegrityError:  # parallel so'rov xuddi shu nomni qo'shib ulgurdi
+                existing = Position.objects.get(name__iexact=name)
+            else:
+                audit.record(
+                    "staff.position_create", request=request, obj=existing, after={**payloads.position(existing), "source": "other"}
+                )
+        if department is not None:
+            _link(request, department, existing)
+        return existing
     return None
+
+
+# ───────────── bo'limlar ─────────────
+
+
+def _link(request: Request, department: Department, position: Position) -> None:
+    """«Boshqa» deb yozilgan lavozimni bo'lim ro'yxatiga qo'shadi (bor bo'lsa — hech narsa qilmaydi)."""
+    order = (DepartmentPosition.objects.filter(department=department).aggregate(last=Max("order"))["last"] or 0) + 1
+    _, created = DepartmentPosition.objects.get_or_create(department=department, position=position, defaults={"order": order})
+    if created:
+        audit.record(
+            "staff.department_position_add",
+            request=request,
+            obj=department,
+            after={"departmentId": department.pk, "positionId": position.pk, "positionName": position.name, "source": "other"},
+        )
+
+
+def _tree_order(items: list[Department]) -> list[Department]:
+    """Bo'lim, so'ng uning sektorlari (tartib bo'yicha)."""
+    key = lambda d: (d.position, d.name.lower())  # noqa: E731
+    children: dict[int, list[Department]] = defaultdict(list)
+    for d in items:
+        if d.parent_id is not None:
+            children[d.parent_id].append(d)
+    result: list[Department] = []
+    for top in sorted((d for d in items if d.parent_id is None), key=key):
+        result.append(top)
+        result.extend(sorted(children.get(top.pk, []), key=key))
+    seen = {d.pk for d in result}
+    result.extend(d for d in items if d.pk not in seen)
+    return result
+
+
+def departments(request: Request) -> dict[str, Any]:
+    """Tashkilot darajasiga mos bo'limlar va ulardagi lavozimlar: `orgId` berilsa — o'sha tashkilot darajasi, aks holda
+    `level`, u ham bo'lmasa — foydalanuvchining o'z tashkiloti darajasi (tashkilotsiz rol — hammasi)."""
+    scope = current_scope(request)
+    query = _query(DepartmentQuerySerializer, request)
+    level = query.get("level")
+    org_id = query.get("orgId")
+    if org_id is None and level is None:
+        org_id = scope.org_id
+    if org_id is not None:
+        organization = Organization.objects.filter(pk=org_id).first()
+        if organization is None or not scope.can_read_org(org_id):
+            raise NotFound()
+        level = department_level(organization.level)
+    qs = Department.objects.filter(is_active=True).exclude(parent__is_active=False).select_related("parent")
+    if level:
+        qs = qs.filter(level=level)
+    items = list(qs)
+    by_department: dict[int, list[Position]] = defaultdict(list)
+    links = (
+        DepartmentPosition.objects.filter(department__in=items, position__is_active=True).select_related("position").order_by("order", "id")
+    )
+    for link in links:
+        by_department[link.department_id].append(link.position)
+    counts = Counter(
+        Employee.objects.filter(scope.org_q("organization_id"), dismissed_at__isnull=True, department__isnull=False).values_list(
+            "department_id", flat=True
+        )
+    )
+    return {
+        "level": level,
+        "results": [payloads.department(d, by_department.get(d.pk, []), counts.get(d.pk, 0)) for d in _tree_order(items)],
+    }
+
+
+def _resolve_department(body: dict[str, Any], organization: Organization, current: Department | None) -> tuple[bool, Department | None]:
+    """(berilganmi, bo'lim). Bo'lim tashkilot darajasiga mos bo'lishi shart (viloyat va tuman AKM ro'yxatlari alohida)."""
+    if "departmentId" not in body:
+        return False, current
+    if body["departmentId"] is None:
+        return True, None
+    department = Department.objects.select_related("parent").filter(pk=body["departmentId"]).first()
+    if department is None:
+        raise _bad("departmentId", "Bunday bo'lim yo'q")
+    if department.level != department_level(organization.level):
+        raise _bad("departmentId", "Bu bo'lim tashkilot darajasiga mos emas (viloyat va tuman AKM bo'limlari alohida)")
+    inactive = not department.is_active or (department.parent is not None and not department.parent.is_active)
+    if inactive and department != current:
+        raise _bad("departmentId", "Bu bo'lim ro'yxatdan olib tashlangan — boshqasini tanlang")
+    return True, department
+
+
+def _check_pair(department: Department | None, position: Position) -> None:
+    if department is None:
+        return
+    if not DepartmentPosition.objects.filter(department=department, position=position).exists():
+        raise _bad(
+            "positionId",
+            f"«{position.name}» lavozimi «{department.name}» bo'limida yo'q — ro'yxatdan tanlang yoki «Boshqa» deb yozing",
+        )
 
 
 # ───────────── xodimlar: o'qish ─────────────
 
 
 def visible(scope: Scope) -> QuerySet[Employee]:
-    return Employee.objects.filter(scope.org_q("organization_id")).select_related("position", "organization", "organization__region")
+    return Employee.objects.filter(scope.org_q("organization_id")).select_related(
+        "position", "department", "department__parent", "organization", "organization__region"
+    )
 
 
 def readable(scope: Scope, pk: int) -> Employee:
@@ -242,6 +356,8 @@ def _filtered(request: Request) -> tuple[QuerySet[Employee], dict[str, Any]]:
         qs = qs.filter(dismissed_at__lte=now)
     if query.get("positionId") is not None:
         qs = qs.filter(position_id=query["positionId"])
+    if query.get("departmentId") is not None:
+        qs = qs.filter(department_id=query["departmentId"])
     if query.get("management") is not None:
         qs = qs.filter(position__is_management=query["management"])
     text = normalize_name(query.get("q") or "")
@@ -397,10 +513,14 @@ def create_employee(request: Request, data: Any) -> Employee:
     if organization.status != OrgStatus.ACTIVE:
         raise _bad("orgId", "Arxivdagi tashkilotga xodim qo'shib bo'lmaydi")
 
-    position = _resolve_position(request, body, None)
+    _, department = _resolve_department(body, organization, None)
+    position = _resolve_position(request, body, None, department)
     if position is None:
         raise _bad("positionId", "Lavozimni tanlang yoki «Boshqa» deb nomini yozing")
-    employee = Employee(organization=organization, position=position, created_by=request.user, updated_by=request.user)
+    _check_pair(department, position)
+    employee = Employee(
+        organization=organization, department=department, position=position, created_by=request.user, updated_by=request.user
+    )
     _apply(employee, body)
     _check(employee)
     employee.save()
@@ -417,7 +537,12 @@ def update_employee(request: Request, pk: int, data: Any) -> Employee:
     if body["version"] != employee.version:
         raise VersionConflict()
     before = payloads.employee(employee, today(), 0)
-    position = _resolve_position(request, body, employee.position)
+    department_given, department = _resolve_department(body, employee.organization, employee.department)
+    position = _resolve_position(request, body, employee.position, department)
+    department_changed = department_given and department != employee.department
+    if department_changed or (position is not None and position != employee.position):
+        _check_pair(department, position or employee.position)
+    employee.department = department
     if position is not None:
         employee.position = position
     _apply(employee, body)
@@ -618,6 +743,7 @@ def stats(request: Request) -> dict[str, Any]:
     unit_values = [units[o.pk] for o in org_list if o.pk in units]
     reasons = Counter(e.dismissal_reason for e in everyone if e.dismissed_at is not None and window.start <= e.dismissed_at <= window.end)
     positions_count = Counter((e.position_id, e.position.name, e.position.is_management) for e in active)
+    departments_count = Counter((e.department_id, e.department.path if e.department else None) for e in active)
     return {
         "dateFrom": window.start.isoformat(),
         "dateTo": window.end.isoformat(),
@@ -651,6 +777,10 @@ def stats(request: Request) -> dict[str, Any]:
         "positions": [
             {"positionId": pid, "name": name, "isManagement": mgmt, "count": count}
             for (pid, name, mgmt), count in sorted(positions_count.items(), key=lambda item: (not item[0][2], -item[1], item[0][1]))
+        ],
+        "departments": [
+            {"departmentId": did, "name": name, "count": count}
+            for (did, name), count in sorted(departments_count.items(), key=lambda item: (item[0][0] is None, -item[1], item[0][1] or ""))
         ],
         "byOrg": by_org,
     }

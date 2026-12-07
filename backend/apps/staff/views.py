@@ -19,6 +19,7 @@ from apps.core.schema import NOT_AUTHENTICATED, VALIDATION_ERROR, error
 
 from . import export, payloads, services
 from .serializers import (
+    DepartmentQuerySerializer,
     EmployeePatchSerializer,
     EmployeeQuerySerializer,
     EmployeeWriteSerializer,
@@ -77,6 +78,24 @@ class PositionDetailView(NoStoreMixin, APIView):
     )
     def patch(self, request: Request, pk: int) -> Response:
         return Response(payloads.position(services.update_position(request, pk, request.data)))
+
+
+class DepartmentListView(NoStoreMixin, APIView):
+    """Bo'limlar (sektorlar) va ularda tanlanadigan lavozimlar — tashkilot darajasiga qarab."""
+
+    @extend_schema(
+        operation_id="staff_departments_list",
+        tags=[TAG],
+        parameters=[DepartmentQuerySerializer],
+        description=(
+            "Viloyat (Qoraqalpog'iston, Toshkent sh.) AKM va tuman (shahar) AKM bo'limlari alohida. `orgId` — o'sha tashkilot "
+            "darajasi; berilmasa `level`, u ham bo'lmasa — o'z tashkilotingiz darajasi. Sektorda `parentId` bor; "
+            "ro'yxat tartibi: bo'lim, so'ng uning sektorlari."
+        ),
+        responses={200: OBJECT, 400: VALIDATION_ERROR, 401: NOT_AUTHENTICATED, 403: ROLE_REQUIRED, 404: NOT_FOUND},
+    )
+    def get(self, request: Request) -> Response:
+        return Response(services.departments(request))
 
 
 class EmployeeListView(NoStoreMixin, APIView):

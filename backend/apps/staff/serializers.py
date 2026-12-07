@@ -10,7 +10,7 @@ from rest_framework import serializers
 
 from apps.core.serializers import UzSerializer
 
-from .models import DismissalReason, DocumentKind, Education, Gender
+from .models import DepartmentLevel, DismissalReason, DocumentKind, Education, Gender
 
 UNKNOWN_FIELD = "Noma'lum maydon"
 
@@ -58,6 +58,9 @@ class EmployeeWriteSerializer(StrictMixin, UzSerializer):
     fullName = serializers.CharField(max_length=200, help_text="Familiya, ism, otasining ismi")
     birthDate = serializers.DateField(help_text="YYYY-MM-DD")
     gender = serializers.ChoiceField(choices=Gender.choices)
+    departmentId = serializers.IntegerField(
+        min_value=1, required=False, allow_null=True, help_text="Bo'lim (sektor) — tashkilot darajasiga mos; lavozim shu bo'lim ro'yxatidan"
+    )
     positionId = serializers.IntegerField(min_value=1, required=False, allow_null=True, help_text="Ro'yxatdagi lavozim")
     positionName = serializers.CharField(
         max_length=150, required=False, allow_blank=True, help_text="«Boshqa»: ro'yxatda yo'q lavozim nomi — umumiy ro'yxatga qo'shiladi"
@@ -87,6 +90,7 @@ class EmployeePatchSerializer(EmployeeWriteSerializer):
 class EmployeeQuerySerializer(StrictMixin, UzSerializer):
     orgId = serializers.IntegerField(min_value=1, required=False)
     regionId = serializers.IntegerField(min_value=1, required=False)
+    departmentId = serializers.IntegerField(min_value=1, required=False)
     positionId = serializers.IntegerField(min_value=1, required=False)
     status = serializers.ChoiceField(choices=[("active", "ishlayapti"), ("dismissed", "bo'shatilgan"), ("all", "hammasi")], required=False)
     management = serializers.BooleanField(required=False, help_text="Faqat boshqaruv xodimlari")
@@ -118,6 +122,11 @@ class PositionPatchSerializer(PositionWriteSerializer):
 
 class PositionQuerySerializer(StrictMixin, UzSerializer):
     includeInactive = serializers.BooleanField(required=False)
+
+
+class DepartmentQuerySerializer(StrictMixin, UzSerializer):
+    orgId = serializers.IntegerField(min_value=1, required=False, help_text="Shu tashkilot darajasidagi bo'limlar")
+    level = serializers.ChoiceField(choices=DepartmentLevel.choices, required=False, help_text="Daraja bo'yicha (orgId berilmasa)")
 
 
 class UnitsWriteSerializer(StrictMixin, UzSerializer):
