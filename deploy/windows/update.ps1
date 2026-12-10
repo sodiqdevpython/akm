@@ -22,6 +22,7 @@ Invoke-Manage $cfg @('collectstatic', '--noinput', '-v', '0')
 Invoke-Manage $cfg @('remove_legacy_templates', '--yes')
 Invoke-Manage $cfg @('open_published_campaigns', '--yes')
 Invoke-Manage $cfg @('seed_forms')
+Invoke-Manage $cfg @('upgrade_forms')
 
 Build-Frontend
 Register-AkmServices $cfg

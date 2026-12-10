@@ -361,6 +361,7 @@ avtosaqlash, ball, ko'rib chiqish — boshqa shakllar bilan bir xil; frontend `k
 ```powershell
 .venv\Scripts\python.exe scripts\build_forms.py      # fixtures/forms.json ni qayta yaratadi (formalar manbasi — shu skript)
 .venv\Scripts\python.exe manage.py seed_forms        # bazaga kiritadi (idempotent, e'lon qilingan holatda, davriylik — yil)
+.venv\Scripts\python.exe manage.py upgrade_forms     # bazadagi formaga keyin qo'shilgan qatorlar — yangi versiya (idempotent)
 ```
 
 | Kod | Nomi | Mazmuni |

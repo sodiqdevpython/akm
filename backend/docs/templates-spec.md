@@ -230,6 +230,22 @@ Rad etilgan amal (4xx) audit yozuvini qoldirmaydi.
   qolgan 8 shakl `related`, J3 uchun `sub_periods = [2026-Q2]`) shakl ballari: J1 100, J2 97, J3 95, J4 100, J5 96,
   J6 40, J9 100, J10 100, IR 84.
 
+### 7.1. Yillik formalarga qator qo'shish (`upgrade_forms`)
+
+`seed_forms` bazada bor formaga tegmaydi. Loyiha egasi e'lon qilingan yillik formaga yangi qator so'rasa (masalan
+2026-12-09: FOND «2.3 Majburiy nusxa»), qator avval `scripts/build_forms.py` ga yoziladi (yangi bazalar uni `seed_forms`
+orqali darhol oladi), so'ng `upgrade_forms.PATCHES` ga `(kod, qator kodi)` qo'shiladi. `python manage.py upgrade_forms`
+(deploy'da `seed_forms` dan keyin):
+
+- qator va uning yopiq kataklari (`disabledCells`) `fixtures/forms.json` dan olinadi;
+- amaldagi (`published`) versiyada shu kodli qator bo'lsa — hech narsa qilinmaydi (idempotent);
+- bo'lmasa — `transitions.new_version` → qator ota-qatoriga, fixture'dagi oldingi qatordan keyin qo'yiladi (qolgan
+  qatorlar, jumladan konstruktorda qilingan o'zgarishlar, saqlanadi) → `transitions.publish` (eski versiya arxivga;
+  e'lon qilingan e'lonlar o'z versiyasida qoladi — mazmuni o'zgarmaydi). Audit: `template.new_version`,
+  `template.upgrade` (`addedRows`), `template.archive`, `template.publish`;
+- oilada qoralama bo'lsa (boshqaruvchi konstruktorda ishlayapti) yoki ota-qator topilmasa — tegilmaydi, ogohlantiriladi;
+- e'lon oldi tekshiruvidan o'tmasa — hech narsa saqlanmaydi (buyruq xato bilan tugaydi).
+
 ## 8. Aniqlashtirishlar
 
 Testlar yozilayotganda topilgan noaniq joylar bo'yicha qarorlar.

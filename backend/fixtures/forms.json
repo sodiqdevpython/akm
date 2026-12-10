@@ -1024,6 +1024,11 @@
               "code": "2.2",
               "label": "Sotib olingan",
               "note": "Mablag' bilan solishtirilib 1 mln so'mga o'rtacha nechta kitob olingani hisoblanadi"
+            },
+            {
+              "code": "2.3",
+              "label": "Majburiy nusxa",
+              "note": "Nashriyotlardan majburiy nusxa sifatida kelib tushgan nashrlar soni"
             }
           ],
           "childrenRelation": "none"
@@ -1173,6 +1178,10 @@
         "2.2/nusxada",
         "2.2/komplekt",
         "2.2/mablag",
+        "2.3/nomda",
+        "2.3/nusxada",
+        "2.3/komplekt",
+        "2.3/mablag",
         "3/nomda",
         "3/nusxada",
         "3/komplekt",

@@ -362,6 +362,8 @@ fond_rows = [
             row(
                 "2.2", "Sotib olingan", ["soni"], note="Mablag' bilan solishtirilib 1 mln so'mga o'rtacha nechta kitob olingani hisoblanadi"
             ),
+            # loyiha egasi (2026-12-09): «Sotib olingan»dan keyin — majburiy nusxa (faqat soni, fayl emas)
+            row("2.3", "Majburiy nusxa", ["soni"], note="Nashriyotlardan majburiy nusxa sifatida kelib tushgan nashrlar soni"),
         ],
     ),
     row(

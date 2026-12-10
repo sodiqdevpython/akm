@@ -18,7 +18,9 @@ Har bir sessiya tegishli modul bo'limini (+ 2, 5, 6-bo'limlar) o'qib boshlaydi. 
   qolganlari `manage.py remove_legacy_templates --yes` bilan o'chiriladi (deploy.sh / Windows skriptlari o'zi chaqiradi).
   `fixtures/report-templates.json` faqat dvigatel testlari va golden moslik uchun qoladi
 - UI'da hisobot kampaniyasi (`Campaign`) «Hisobot yuborish» deb ataladi («e'lon» emas); shaklni nashr qilish — «e'lon qilish»
-- Yillik formalar («Модуллар.docx», `kind = form`): `.venv\Scripts\python.exe scripts\build_forms.py` → `fixtures/forms.json`, so'ng `manage.py seed_forms` (idempotent; BINO, MTB, FOND, KADR, FOYD, XIZMAT, KOCHMA). Formalar tuzilmasi faqat `build_forms.py` da o'zgartiriladi
+- Yillik formalar («Модуллар.docx», `kind = form`): `.venv\Scripts\python.exe scripts\build_forms.py` → `fixtures/forms.json`, so'ng `manage.py seed_forms` (idempotent; BINO, MTB, FOND, KADR, FOYD, XIZMAT, KOCHMA). Formalar tuzilmasi faqat `build_forms.py` da o'zgartiriladi;
+  bazada e'lon qilingan formaga yangi qator — `upgrade_forms.PATCHES` ga ham yoziladi, `manage.py upgrade_forms` yangi versiya
+  qilib e'lon qiladi (deploy o'zi chaqiradi; `docs/templates-spec.md` 7.1)
 - Golden fayllarni frontenddan olish: `.venv\Scripts\python.exe scripts\sync_fixtures.py` (`--check` — faqat tekshirish)
 - Migratsiya tekshiruvi: `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`
 

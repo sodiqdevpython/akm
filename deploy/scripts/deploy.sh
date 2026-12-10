@@ -36,6 +36,8 @@ dc run --rm --no-deps backend python manage.py collectstatic --noinput -v 0
 
 say "Hisobot formalari (idempotent: bor formalarga tegilmaydi)"
 dc run --rm --no-deps backend python manage.py seed_forms
+# e'lon qilingan formalarga keyin qo'shilgan qatorlar (masalan FOND 2.3) — yangi versiya sifatida (idempotent)
+dc run --rm --no-deps backend python manage.py upgrade_forms
 # J1–J10, IR jadval shakllari tizimda yo'q (2026-12-04 qarori) — qolgan bo'lsa o'chiriladi (e'longa bog'langani qoladi)
 dc run --rm --no-deps backend python manage.py remove_legacy_templates --yes
 # hisobot yuborilgan paytdan ochiq (2026-12-04 qarori) — oldin rejalashtirilganlari darhol ochiladi
