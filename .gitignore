@@ -32,6 +32,8 @@ backend/media/
 backups/
 *.dump
 akm-release-*.tgz
+# hududlardan kelgan manba hujjatlar (bino savolnomalari: shaxsiy ma'lumot, suratlar) — faqat lokal
+/resources/
 
 # ── loglar, OS va muharrir fayllari ──────────────────────────────────────────
 *.log
