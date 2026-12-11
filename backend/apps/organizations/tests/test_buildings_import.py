@@ -603,3 +603,74 @@ def test_profil_saqlanganda_fayl_saqlanib_qoladi(prepared: Path, coded: Tree, ma
     photo = photo_of(coded.kosonsoy)
     assert photo.caption == "Yangi izoh" and photo.file
     assert manager.get(photo.url).status_code == 200
+
+
+def test_extract_bir_xil_skeletli_boshqa_soz_joy_emas(coded: Tree, tmp_path: Path) -> None:
+    """«ochist» skeleti «Chust» bilan bir xil (chst), lekin birinchi harfi boshqa — joy deb olinmaydi."""
+    src = tmp_path / "src"
+    src.mkdir()
+    make_docx(
+        src / "savolnoma.docx",
+        "Izoh: bino ochist holatda",
+        {"Кадастр маълумотлари": [("Тўлиқ номланиши", "Косонсой туман ахборот-кутубхона маркази")]},
+    )
+    extract(src, tmp_path / "out")
+    [entry] = manifest(tmp_path / "out")["organizations"]
+    assert entry["org"] == "d-nm-01"
+
+
+def test_extract_kochirilgan_sarlavha_qolgan_maydonlarni_bosmaydi(coded: Tree, tmp_path: Path) -> None:
+    """Sarlavha boshqa tuman faylidan ko'chirilgan («Чуст туман АКМ … ЖАДВАЛ»), qolgan hamma joyda — Kosonsoy."""
+    src = tmp_path / "src"
+    src.mkdir()
+    make_docx(
+        src / "15Косонсой_туман_Саволномага_2_илова.docx",
+        "Чуст туман АКМ Бино ва иншоотлар ҳолатини ўрганиш бўйича ЖАДВАЛ",
+        {
+            "Кадастр маълумотлари": [
+                ("Тўлиқ номланиши", "Косонсой туман ахборот-кутубхона маркази"),
+                ("Туман", "Косонсой тумани"),
+                ("Қисқа номланиши", "Косонсой ТАКМ"),
+            ]
+        },
+    )
+    extract(src, tmp_path / "out")
+    [entry] = manifest(tmp_path / "out")["organizations"]
+    assert entry["org"] == "d-nm-01"
+    assert entry["profile"]["profile.fullName"] == "Kosonsoy tuman axborot-kutubxona markazi"
+
+
+def test_extract_respublika_akm_viloyat_akm_deb_olinadi(coded: Tree, tmp_path: Path) -> None:
+    """Qoraqalpog'iston: «… Respublikasi Axborot-kutubxona markazi» / «QR AKM» — hudud AKM; bino joyi («Kosonsoy tumani»)
+    tashkilotni belgilamaydi."""
+    src = tmp_path / "src"
+    src.mkdir()
+    make_docx(
+        src / "QR AKM_ BINO.docx",
+        "Бино ва иншоотлар ҳолатини ўрганиш бўйича ЖАДВАЛ",
+        {
+            "Кадастр маълумотлари": [
+                ("Тўлиқ номланиши", "Қорақалпоғистон Республикаси Ахборот-кутубхона маркази"),
+                ("Туман", "Косонсой тумани"),
+                ("Қисқа номланиши", "QR AKM"),
+            ]
+        },
+    )
+    extract(src, tmp_path / "out")
+    [entry] = manifest(tmp_path / "out")["organizations"]
+    assert entry["org"] == "r-nm"
+    assert entry["profile"]["profile.fullName"] == "Qoraqalpog'iston Respublikasi axborot-kutubxona markazi"
+
+
+def test_extract_yuqori_tashkilot_nomi_viloyat_akm_emas(coded: Tree, tmp_path: Path) -> None:
+    """«… Respublikasi Axborot-kutubxona markaziga qarashli Kosonsoy tumani …» — Kosonsoy TAKM, hudud AKM emas."""
+    src = tmp_path / "src"
+    src.mkdir()
+    make_docx(
+        src / "savolnoma.docx",
+        "Қорақалпоғистон Республикаси Ахборот-кутубхона марказига қарашли Косонсой тумани Ахборот-кутубхона маркази",
+        {"Кадастр маълумотлари": [("Туман", "Косонсой тумани")]},
+    )
+    extract(src, tmp_path / "out")
+    [entry] = manifest(tmp_path / "out")["organizations"]
+    assert entry["org"] == "d-nm-01"

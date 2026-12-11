@@ -29,10 +29,15 @@ Bazaga yozmaydi. Papkadagi `.docx` savolnomalarni o'qiydi (`.doc` — avval Word
 - tashkilot (`building_docs.identify`). Matnlar shu tartibda ko'riladi: sarlavha qatorlari, kadastr / kampus / bino
   dagi «Тўлиқ номланиши», kadastrdagi «Туман», «Қисқа номланиши», fayl nomi (fayl nomi ko'pincha faqat raqam —
   «10_Саволномага…», ishonchsiz):
-  - «… вилояти/вилоят ахборот…» yoki «… вилояти АКМ» — viloyat AKM;
-  - aks holda hududdagi tuman/shahar AKM joy nomi (lotinga o'girilgan nom undoshlari, `q→k`, `x→h`; bir yoki ikki
-    so'z — «Sharof Rashidov») matnda qidiriladi; ortidan «вилояти» kelsa — bu hudud nomi, o'tkaziladi. Turi —
-    ortidagi «туман» / «шаҳар», yozilmagan bo'lsa tuman AKM afzal;
+  - «… вилояти/вилоят ахборот…», «… вилояти АКМ», Qoraqalpog'istonda «… Республикаси Ахборот…» yoki «QR AKM» —
+    viloyat (respublika) AKM. «… Ахборот-кутубхона марказига қарашли X тумани …» — yuqori tashkilot tilga olingan,
+    viloyat AKM emas;
+  - aks holda hududdagi tuman/shahar AKM joy nomi (lotinga o'girilgan nom undoshlari, `q→k`, `x→h`, birinchi harfi
+    ham mos — «o'quv» ≠ «Quva»; bir yoki ikki so'z — «Sharof Rashidov») matnda qidiriladi; ortidan «вилояти» kelsa —
+    bu hudud nomi, o'tkaziladi. Har matndagi birinchi topilgan joy — bitta «ovoz»; ko'p uchragani olinadi (teng bo'lsa
+    — oldin uchragani): boshqa tuman faylidan ko'chirilgan sarlavha («Китоб туман АКМ … ЖАДВАЛ» — Ko'kdala faylida)
+    nom / «Туман» / qisqa nom / fayl nomini bosmaydi. Turi — ortidagi «туман» / «шаҳар», yozilmagan bo'lsa tuman AKM
+    afzal;
   - reestrda yo'q joy — «<Nom> туман/шаҳар» ko'rinishidan; topilsa — `create` (`Shahar AKM` yoki `Tuman AKM`, kod
     `d-<hudud>-NN` — bo'sh birinchi raqam). Nomi mos, turi boshqa (Kogon tuman bor, fayl — Kogon shahar) — ham `create`;
   - hech biri bo'lmasa — `org` va `create` bo'sh, izoh «aniqlanmadi»; import uni o'tkazib yuboradi (manifestda `org`
@@ -70,12 +75,12 @@ Bazaga yozmaydi. Papkadagi `.docx` savolnomalarni o'qiydi (`.doc` — avval Word
 
 | Profil | Savolnoma | Qoida |
 |---|---|---|
-| `fullName` | sarlavha, so'ng «Тўлиқ номланиши» (kadastr / kampus / bino) | «… ахборот-кутубхона маркази» — faqat ichida shu tashkilotning joy nomi va turi («туман» / «шаҳар»; viloyat AKM — «вилоят») bo'lsa; «Жиззах вилояти» kabi old qism olib tashlanadi. Boshqa tashkilot binosi («музей»), turisiz («Галлаорол АКМ») yoki umumiy («Туман АКМ») nom — yozilmaydi |
+| `fullName` | sarlavha, so'ng «Тўлиқ номланиши» (kadastr / kampus / bino) | «… ахборот-кутубхона маркази» — faqat ichida shu tashkilotning joy nomi va turi («туман» / «шаҳар»; viloyat AKM — «вилоят») bo'lsa; «Жиззах вилояти» / «Қорақалпоғистон Республикаси» kabi old qism va yuqori tashkilot («Алишер Навоий номидаги Миллий кутубхона тасарруфидаги …», «… марказига қарашли …») olib tashlanadi. Boshqa tashkilot binosi («музей»), turisiz («Галлаорол АКМ») yoki umumiy («Туман АКМ») nom — yozilmaydi |
 | `address.region` | — | tashkilot hududining nomi |
 | `address.district` | — | tuman — «X tumani», shahar — «X shahri»; viloyat AKM — savolnomadagi «Туман» |
 | `address.street` | Кадастр → «Манзил» | lotinga, ortiqcha bo'shliqlarsiz |
 | `foundedYear` | «Ташкил этилган йили» | matndagi birinchi 1900…joriy yil oralig'idagi yil |
-| `building.areaM2` | Бино → «Умумий майдон» (bo'lmasa Кадастр) | butun songa yaxlitlanadi; gektarda («га») bo'lsa — m² ga o'giriladi; 0 — yozilmaydi |
+| `building.areaM2` | Бино → «Умумий майдон» (bo'lmasa Кадастр) | butun songa yaxlitlanadi; gektarda («га») bo'lsa — m² ga o'giriladi; 0 — yozilmaydi. Noaniq son — kasr («157/1 m²») yoki nuqta / verguldan keyin roppa-rosa 3 raqam («1.252 m²»: 1252 mi, 1,252 mi) — olinmaydi. «Бино»dagi qiymat noaniq yoki 1 m² dan kichik («0.1086 m²» — birlik xatosi) bo'lsa, «Кадастр»dagi umumiy maydon olinadi |
 | `building.seats` | Хона → «Хона қуввати (ўрин сони)» (bo'lmasa Бино → «Бино қуввати (ўрин сони)») | son bo'lsa |
 | `building.wifi` | «Интернет тури» | «wifi» yozilgan bo'lsa — `true`, «мавжуд эмас» — `false`, boshqasi — yozilmaydi |
 

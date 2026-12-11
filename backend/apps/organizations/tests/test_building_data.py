@@ -66,6 +66,66 @@ def test_kasrli_maydon_olinmaydi() -> None:
     assert docs.area_number("346.29 m²") == 346.29
 
 
+def test_ming_ajratgichli_maydon_noaniq() -> None:
+    """«1.252 m²» — 1252 mi, 1,252 mi, hujjatdan aniq emas: olinmaydi. 2 yoki 4 xonali kasr — oddiy son."""
+    assert docs.area_number("1.252 m²") is None
+    assert docs.area_number("1,252 м2") is None
+    assert docs.area_number("1085,78 m²") == 1085.78
+    assert docs.area_number("0.1086 m²") == 0.1086
+
+
+def test_bino_maydoni_birlik_xatosi_bolsa_kadastrdagisi(tmp_path: Path) -> None:
+    """«Бино»da «0.1086 m²» (1 m² dan kichik — birlik xatosi) — «Кадастр»dagi umumiy maydon olinadi."""
+    q = docs.read(
+        make_docx(
+            tmp_path / "a.docx",
+            "Косонсой туман ахборот-кутубхона маркази",
+            {
+                "Кадастр маълумотлари": [("Умумий майдон", "1085,78 m²")],
+                "Бино маълумотлари": [("Умумий майдон", "0.1086 m²")],
+            },
+        )
+    )
+    assert docs.building_area(q) == 1085.78
+
+
+def test_bino_va_kadastr_maydoni_noaniq_bolsa_bosh(tmp_path: Path) -> None:
+    q = docs.read(
+        make_docx(
+            tmp_path / "a.docx",
+            "Косонсой туман ахборот-кутубхона маркази",
+            {
+                "Кадастр маълумотлари": [("Умумий майдон", "1.252 m²")],
+                "Бино маълумотлари": [("Умумий майдон", "1.252 m²")],
+            },
+        )
+    )
+    assert docs.building_area(q) is None
+
+
+def test_toliq_nomdan_yuqori_tashkilot_olib_tashlanadi(coded: Tree, tmp_path: Path) -> None:  # noqa: F811
+    """«Alisher Navoiy nomidagi Milliy kutubxona tasarrufidagi … Respublikasi Kosonsoy tumani …» → «Kosonsoy tuman …»."""
+    src = tmp_path / "src"
+    src.mkdir()
+    make_docx(
+        src / "a.docx",
+        "Бино ва иншоотлар ҳолатини ўрганиш бўйича ЖАДВАЛ",
+        {
+            "Кадастр маълумотлари": [
+                (
+                    "Тўлиқ номланиши",
+                    "Алишер Навоий номидаги Миллий кутубхона тасарруфидаги Қорақалпоғистон Республикаси "
+                    "Косонсой тумани Ахборот-кутубхона маркази",
+                ),
+            ]
+        },
+    )
+    extract(src, tmp_path / "out")
+    [entry] = manifest(tmp_path / "out")["organizations"]
+    assert entry["org"] == "d-nm-01"
+    assert entry["profile"]["profile.fullName"] == "Kosonsoy tuman axborot-kutubxona markazi"
+
+
 # ───────────── import ─────────────
 
 

@@ -45,7 +45,7 @@ savolnomalar shu tartibga o'tkaziladi.
 | `3.1` / `son` — Bino qurilgan yil | Бино маълумотлари → «Қурилган йили» | matnda bitta yil bo'lsa; oraliq («1961-1966») — yozilmaydi |
 | `3.2` / `son` — Oxirgi ta'mirlangan yil | «Охирги таъмирланган йил» | xuddi shunday |
 | `5` / `moslashgan` | «Бино ташкилот фаолиятига мос келиши» | «мос келади», «ҳа» → «Moslashgan»; «мос келмайди», «йўқ» → «Moslashmagan» (bo'shliq va imlo xatosi farq qilmaydi); «қисман» — yozilmaydi |
-| `7.1` / `maydon` — Binoning umumiy maydoni | Бино → «Умумий майдон» (bo'lmasa Кадастр) | `profile.building.areaM2` qoidasi, 1 kasr xonasigacha; kasr ko'rinishi («157/1 m²») — noaniq, yozilmaydi |
+| `7.1` / `maydon` — Binoning umumiy maydoni | Бино → «Умумий майдон» (bo'lmasa Кадастр) | `profile.building.areaM2` qoidasi, 1 kasr xonasigacha; noaniq son («157/1 m²», «1.252 m²») — yozilmaydi |
 
 Bino holati baholari (`10.x`) savolnomadagi «яхши / ўрта» bilan mos kelmaydi (shakl — 4 bosqichli baho), shuning uchun
 olinmaydi. Ular hujjat jadvalida (1.2) ko'rinadi. Bir tashkilotda bir nechta fayl bo'lsa, shakl qiymatlari profil kabi
