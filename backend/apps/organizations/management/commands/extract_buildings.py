@@ -64,7 +64,7 @@ class Command(BaseCommand):
         manifest = {"region": region.code, "source": str(folder), "organizations": entries}
         (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
         for e in entries:
-            target = e["org"] or f"YANGI {e['create']['code']} ({e['create']['name']})"
+            target = e["org"] or (f"YANGI {e['create']['code']} ({e['create']['name']})" if e["create"] else "ANIQLANMADI")
             photos = len([p for p in e["photos"] if not p.get("skip")])
             self.stdout.write(f"{e['source']} -> {target}; profil: {len(e['profile'])} maydon; suratlar: {photos}")
             for note in e["notes"]:
@@ -75,44 +75,51 @@ class Command(BaseCommand):
 
     def _entry(self, path: Path, region: Region, orgs: list[Organization], taken: set[str], out: Path) -> dict[str, Any]:
         q = docs.read(path)
-        place, kind = docs.place(q)
         notes: list[str] = []
         org: Organization | None = None
         create: dict[str, Any] | None = None
-        if kind == "region":
+        districts = [o for o in orgs if o.level == OrgLevel.DISTRICT]
+        known = {docs.skeleton(org_place(o)): org_place(o) for o in districts}
+        who = docs.identify(q, known)
+        if who.kind == "region":
             org = next((o for o in orgs if o.level == OrgLevel.REGION and o.status == "active"), None)
             if org is None:
                 notes.append("hududda faol viloyat AKM yo'q — avval uni yarating")
+        elif who.kind is None and not who.known:
+            notes.append("tashkilot aniqlanmadi — manifestda `org` ni qo'lda ko'rsating (aks holda import o'tkazib yuboradi)")
         else:
-            wanted_type = OrgType.CITY if kind == "city" else OrgType.DISTRICT
-            same = [o for o in orgs if o.level == OrgLevel.DISTRICT and docs.skeleton(org_place(o)) == docs.skeleton(place)]
-            found = [o for o in same if o.type == wanted_type]  # «Andijon tuman» ≠ «Andijon shahar»
-            if not found and same:
-                notes.append(f"nomi mos, turi boshqa: {', '.join(f'{o.code or o.pk} ({o.type})' for o in same)} — yangisi yaratiladi")
+            same = [o for o in districts if docs.skeleton(org_place(o)) == docs.skeleton(who.place)]
+            if who.kind is None:  # «X ТАКМ», «X АКМ» — turi yozilmagan: tuman AKM afzal
+                found = [o for o in same if o.type == OrgType.DISTRICT] or same
+            else:
+                wanted_type = OrgType.CITY if who.kind == "city" else OrgType.DISTRICT
+                found = [o for o in same if o.type == wanted_type]  # «Andijon tuman» ≠ «Andijon shahar»
+                if not found and same:
+                    notes.append(f"nomi mos, turi boshqa: {', '.join(f'{o.code or o.pk} ({o.type})' for o in same)} — yangisi yaratiladi")
             if len(found) > 1:
                 notes.append(f"bir nechta mos tashkilot: {', '.join(o.code or str(o.pk) for o in found)} — birinchisi olindi")
             org = found[0] if found else None
             if org is None:
-                name = docs.latin(place)
-                word, short = ("shahar", "SHAKM") if kind == "city" else ("tuman", "TAKM")
+                word, short = ("shahar", "SHAKM") if who.kind == "city" else ("tuman", "TAKM")
                 create = {
                     "code": next_code(region, taken),
-                    "name": f"{name} {word} axborot-kutubxona markazi",
-                    "shortName": f"{name} {short}",
-                    "type": str(wanted_type),
+                    "name": f"{who.place} {word} axborot-kutubxona markazi",
+                    "shortName": f"{who.place} {short}",
+                    "type": str(OrgType.CITY if who.kind == "city" else OrgType.DISTRICT),
                 }
 
-        values = docs.profile_values(q)
-        values["profile.address.region"] = region.name
-        if org is not None and org.level == OrgLevel.REGION:
-            district = q.value("Туман", "Кадастр")
-            if district:
-                values["profile.address.district"] = re.sub(r"шаҳар$", "шаҳри", district, flags=re.IGNORECASE)
-                values["profile.address.district"] = docs.latin(values["profile.address.district"])
-        else:
-            values["profile.address.district"] = docs.district_label(place, kind)
+        values = docs.profile_values(q, who) if (org is not None or create is not None) else {}
+        if values:
+            values["profile.address.region"] = region.name
+            if who.kind == "region":
+                district = q.value("Туман", "Кадастр")
+                if district:
+                    values["profile.address.district"] = re.sub(r"shahar$", "shahri", docs.latin(district), flags=re.IGNORECASE)
+            else:
+                kind = "city" if (org is not None and org.type == OrgType.CITY) or who.kind == "city" else "district"
+                values["profile.address.district"] = docs.district_label(org_place(org) if org is not None else who.place, kind)
 
-        key = (org.code if org is not None else None) or (create["code"] if create else path.stem)
+        key = (org.code if org is not None else None) or (create["code"] if create else re.sub(r"\W+", "-", path.stem)[:40])
         photos: list[dict[str, Any]] = []
         for n, image in enumerate(q.images, start=1):
             ext = docs.image_extension(image.data)

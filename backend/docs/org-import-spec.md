@@ -3,7 +3,7 @@
 Loyiha egasi (2026-12-11): hududlardan kelgan «ЕРП маданият» bino savolnomalaridagi (`resources/<hudud>/…docx`,
 «Маданият ва санъат ташкилотлари … саволномасига 2-илова — Бино ва иншоотлар») ma'lumotlarni tizimga kiritish:
 tizimda maydoni bor ma'lumotlar yoziladi, yo'g'i tashlab ketiladi, rasmlar tashkilot suratlariga joylanadi, tizimda yo'q
-AKM yaratiladi. Birinchi hudud — Andijon.
+AKM yaratiladi. Birinchi hudud — Andijon; so'ng Buxoro, Jizzax, Navoiy.
 
 ## 1. Tashkilot surati — serverdagi fayl
 
@@ -26,9 +26,17 @@ Shu paytgacha surat fayli brauzer omborida (`idb:<id>`), bazada faqat havola edi
 Bazaga yozmaydi. Papkadagi `.docx` savolnomalarni o'qiydi (`.doc` — avval Word bilan `.docx` ga o'giriladi) va
 `<out>/manifest.json` + `<out>/images/*` yozadi. Har bir fayl uchun:
 
-- tashkilot: viloyat AKM (fayl nomida «вилоят») yoki nomi bo'yicha (lotinga o'girilgan nom undoshlari, `q→k`, `x→h`)
-  hududdagi tuman/shahar AKM; topilmasa — `create` (shahar/tuman nomi, `Shahar AKM` yoki `Tuman AKM`, kod
-  `d-<hudud>-NN` — bo'sh birinchi raqam);
+- tashkilot (`building_docs.identify`). Matnlar shu tartibda ko'riladi: sarlavha qatorlari, kadastr / kampus / bino
+  dagi «Тўлиқ номланиши», kadastrdagi «Туман», «Қисқа номланиши», fayl nomi (fayl nomi ko'pincha faqat raqam —
+  «10_Саволномага…», ishonchsiz):
+  - «… вилояти/вилоят ахборот…» yoki «… вилояти АКМ» — viloyat AKM;
+  - aks holda hududdagi tuman/shahar AKM joy nomi (lotinga o'girilgan nom undoshlari, `q→k`, `x→h`; bir yoki ikki
+    so'z — «Sharof Rashidov») matnda qidiriladi; ortidan «вилояти» kelsa — bu hudud nomi, o'tkaziladi. Turi —
+    ortidagi «туман» / «шаҳар», yozilmagan bo'lsa tuman AKM afzal;
+  - reestrda yo'q joy — «<Nom> туман/шаҳар» ko'rinishidan; topilsa — `create` (`Shahar AKM` yoki `Tuman AKM`, kod
+    `d-<hudud>-NN` — bo'sh birinchi raqam). Nomi mos, turi boshqa (Kogon tuman bor, fayl — Kogon shahar) — ham `create`;
+  - hech biri bo'lmasa — `org` va `create` bo'sh, izoh «aniqlanmadi»; import uni o'tkazib yuboradi (manifestda `org`
+    qo'lda yozilishi mumkin);
 - profil qiymatlari (kirilldan lotinga): `profile.fullName`, `profile.address.region` / `district` / `street`,
   `profile.foundedYear`, `profile.building.areaM2`, `profile.building.seats`, `profile.building.wifi` (3-bo'lim);
 - suratlar: «Бино ҳолатидан фотолавҳалар» qatoridagilar — `exterior`, qolganlari — `interior` (taxmin; manifest
@@ -50,12 +58,12 @@ Bazaga yozmaydi. Papkadagi `.docx` savolnomalarni o'qiydi (`.doc` — avval Word
 
 | Profil | Savolnoma | Qoida |
 |---|---|---|
-| `fullName` | Кадастр → «Тўлиқ номланиши» | «кутубхона» so'zi bo'lmasa (boshqa tashkilot binosi) — sarlavhadagi «(… маркази …)» |
+| `fullName` | sarlavha, so'ng «Тўлиқ номланиши» (kadastr / kampus / bino) | «… ахборот-кутубхона маркази» — faqat ichida shu tashkilotning joy nomi va turi («туман» / «шаҳар»; viloyat AKM — «вилоят») bo'lsa; «Жиззах вилояти» kabi old qism olib tashlanadi. Boshqa tashkilot binosi («музей»), turisiz («Галлаорол АКМ») yoki umumiy («Туман АКМ») nom — yozilmaydi |
 | `address.region` | — | tashkilot hududining nomi |
 | `address.district` | — | tuman — «X tumani», shahar — «X shahri»; viloyat AKM — savolnomadagi «Туман» |
 | `address.street` | Кадастр → «Манзил» | lotinga, ortiqcha bo'shliqlarsiz |
 | `foundedYear` | «Ташкил этилган йили» | matndagi birinchi 1900…joriy yil oralig'idagi yil |
-| `building.areaM2` | Бино → «Умумий майдон» (bo'lmasa Кадастр) | butun songa yaxlitlanadi |
+| `building.areaM2` | Бино → «Умумий майдон» (bo'lmasa Кадастр) | butun songa yaxlitlanadi; gektarda («га») bo'lsa yoki 0 — yozilmaydi |
 | `building.seats` | Хона → «Хона қуввати (ўрин сони)» (bo'lmasa Бино → «Бино қуввати (ўрин сони)») | son bo'lsa |
 | `building.wifi` | «Интернет тури» | «wifi» yozilgan bo'lsa — `true`, «мавжуд эмас» — `false`, boshqasi — yozilmaydi |
 

@@ -141,33 +141,106 @@ def read(path: Path) -> Questionnaire:
     return q
 
 
+# ───────────── tashkilotni aniqlash ─────────────
+
+_REGION = re.compile(r"\bviloyat(i)?\s+(axborot|akm\b)", re.IGNORECASE)
+_NAME = re.compile(r"(?P<pre>[^()\"«»“”\n]*?)\baxborot[\s\-–]*kutubxona\s+markaz(i|ining)\b", re.IGNORECASE)
+_PLACE_BEFORE_KIND = re.compile(r"(?P<words>(?:[A-Za-z'][A-Za-z']*\s+){1,2})(?P<kind>tuman|shahar)\b", re.IGNORECASE)
+_LOWER_WORDS = {"tuman", "tumani", "shahar", "shahri", "viloyat", "viloyati", "nomidagi"}
+_NOT_PLACE = {"viloyati", "viloyat", "va", "bino", "inshoot", "inshootlar", "jadval", "akm", "takm", "savolnomaga"}
+
+
+@dataclass
+class Identity:
+    """Savolnoma kimniki: viloyat AKM yoki joy (lotin) + turi. `kind` — `region` / `district` / `city` / None (noma'lum)."""
+
+    kind: str | None
+    place: str = ""
+    known: bool = False  # joy hududdagi mavjud tashkilotlardan topildimi
+
+
+def texts(q: Questionnaire) -> list[str]:
+    """Tashkilot nomi uchrashi mumkin bo'lgan matnlar (lotinda), ishonchliligi bo'yicha tartibda."""
+    raw = [
+        *q.title,
+        q.value("Тўлиқ номланиши", "Кадастр"),
+        q.value("Тўлиқ номланиши", "Кампус"),
+        q.value("Тўлиқ номланиши", "Бино"),
+        q.value("Туман", "Кадастр"),
+        q.value("Қисқа номланиши"),
+        re.sub(r"[_]+", " ", q.path.stem),
+    ]
+    return [latin(t) for t in raw if t]
+
+
+def _words(text: str) -> list[str]:
+    return re.findall(r"[a-z']+", text.lower())
+
+
+def _kind_after(words: list[str], index: int) -> str | None:
+    nxt = words[index] if index < len(words) else ""
+    if nxt.startswith("shah"):
+        return "city"
+    if nxt.startswith("tuman"):
+        return "district"
+    return None
+
+
+def identify(q: Questionnaire, known: dict[str, str]) -> Identity:
+    """Viloyat AKMmi, yoki qaysi tuman / shahar. `known` — hududdagi joylar: `skeleton(nom)` → nom (lotin).
+
+    Avval reestrdagi joy nomi qidiriladi (sarlavha, kadastrdagi nom va «Туман», qisqa nom, fayl nomi); «X viloyati» dagi
+    X — joy emas. Topilmasa — «<Nom> tuman / shahar» ko'rinishidagi yangi joy; u ham bo'lmasa — noma'lum."""
+    all_texts = texts(q)
+    if any(_REGION.search(t) for t in all_texts):
+        return Identity("region")
+    for text in all_texts:
+        words = _words(text)
+        for i in range(len(words)):
+            for n in (2, 1):
+                window = words[i : i + n]
+                if len(window) < n or any(w in _NOT_PLACE for w in window):
+                    continue
+                joined = " ".join(window)
+                name = known.get(skeleton(joined))
+                if name is None or abs(len(joined.replace("'", "")) - len(name.replace("'", ""))) > 3:
+                    continue
+                if (words[i + n] if i + n < len(words) else "").startswith("viloyat"):
+                    continue  # «Jizzax viloyati …» — hudud nomi
+                return Identity(_kind_after(words, i + n), name, known=True)
+    for text in all_texts:
+        for m in _PLACE_BEFORE_KIND.finditer(text):
+            words = [w for w in m.group("words").split() if w.lower() not in _NOT_PLACE and not w.isdigit()]
+            words = words[-2:] if len(words) == 2 and all(w[0].isupper() for w in words) else words[-1:]
+            if words and len(words[0]) > 2:
+                place = " ".join(w.capitalize() if w.isupper() else w for w in words)
+                return Identity("city" if m.group("kind").lower() == "shahar" else "district", place)
+    return Identity(None)
+
+
+def full_name(q: Questionnaire, who: Identity) -> str:
+    """To'liq nom (lotin): «… axborot-kutubxona markazi» — faqat ichida shu joy (viloyat AKM — «viloyat») nomi bo'lsa."""
+    for text in texts(q)[: len(q.title) + 3]:  # sarlavha va kadastr / kampus / bino dagi to'liq nom
+        for m in _NAME.finditer(text):
+            pre = clean(m.group("pre")).strip(" ,.-–")
+            if who.kind == "region":
+                if not re.search(r"viloyat", pre, re.IGNORECASE):
+                    continue
+            else:
+                if not who.place or skeleton(who.place) not in skeleton(pre):
+                    continue
+                if not re.search(r"\b(tuman|tumani|shahar|shahri)\b", pre, re.IGNORECASE):
+                    continue  # «Gallaorol axborot-kutubxona markazi» — turi yo'q, reestrdagi nom qoladi
+                pre = re.sub(r"^.*?\bviloyati\s+(?=.*\b(tuman|shahar))", "", pre, flags=re.IGNORECASE)
+            if pre.isupper():
+                pre = pre.title().replace("'S", "'s")
+            pre = " ".join(w.lower() if w.lower() in _LOWER_WORDS else w for w in pre.split())
+            pre = re.sub(r"\b(tuman|shahar)i$", r"\1", pre)  # «Qorovulbozor tumani axborot…» → «… tuman axborot…»
+            return f"{pre} axborot-kutubxona markazi"
+    return ""
+
+
 # ───────────── qiymatlar ─────────────
-
-_ORG_NAME = re.compile(r"\(\s*(?P<name>[^()]*?ахборот[\s\-–]*кутубхона\s+маркази)", re.IGNORECASE)
-_PLACE = re.compile(r"^(?P<place>.+?)\s+(?P<kind>туман|шаҳар|вилояти|вилоят)\b", re.IGNORECASE)
-
-
-def _library_name(text: str) -> str:
-    return clean(re.sub(r"ахборот[\s\-–]*кутубхона", "ахборот-кутубхона", text, flags=re.IGNORECASE))
-
-
-def organization_name(q: Questionnaire) -> str:
-    """Tashkilotning to'liq nomi (kirill): sarlavhadagi «(… маркази …)», bo'lmasa kadastrdagi «Тўлиқ номланиши»."""
-    for line in q.title:
-        if m := _ORG_NAME.search(line):
-            return _library_name(m.group("name"))
-    cadastre = q.value("Тўлиқ номланиши", "Кадастр")
-    return _library_name(cadastre) if "кутубхона" in cadastre.lower() else ""
-
-
-def place(q: Questionnaire) -> tuple[str, str]:
-    """(joy nomi, turi): turi — `region` / `district` / `city`. Nomdan, bo'lmasa fayl nomidan."""
-    name = re.sub(r"^.*?номидаги\s+", "", organization_name(q), flags=re.IGNORECASE)
-    if m := _PLACE.match(name):
-        kind = m.group("kind").lower()
-        return clean(m.group("place")), "city" if kind == "шаҳар" else "region" if kind.startswith("вилоят") else "district"
-    stem = re.split(r"[_\s(]", q.path.stem, maxsplit=1)[0]
-    return stem, "region" if "вилоят" in q.path.stem.lower() else "district"
 
 
 def _number(text: str) -> float | None:
@@ -194,17 +267,18 @@ def wifi(text: str) -> bool | None:
     return None
 
 
-def profile_values(q: Questionnaire) -> dict[str, Any]:
+def profile_values(q: Questionnaire, who: Identity) -> dict[str, Any]:
     """Profil yo'li → qiymat (faqat aniqlanganlari). Hudud va tuman nomi bazadagi tashkilotdan qo'yiladi (buyruqda)."""
     values: dict[str, Any] = {}
-    if name := organization_name(q):
-        values["profile.fullName"] = latin(name)
+    if name := full_name(q, who):
+        values["profile.fullName"] = name
     if street := q.value("Манзил", "Кадастр"):
         values["profile.address.street"] = re.sub(r"(\d)-\s+(?=\w)", r"\1-", latin(street)).rstrip(" .,")
     if (year := founded_year(q.value("Ташкил этилган йили"))) is not None:
         values["profile.foundedYear"] = year
-    area = _number(q.value("Умумий майдон", "Бино") or q.value("Умумий майдон", "Кадастр"))
-    if area:
+    area_text = q.value("Умумий майдон", "Бино") or q.value("Умумий майдон", "Кадастр")
+    area = None if re.search(r"\bга\b|гектар", area_text, re.IGNORECASE) else _number(area_text)  # гектар — yer, bino emas
+    if area and round(area) > 0:
         values["profile.building.areaM2"] = round(area)
     seats = _count(q.value("Хона қуввати (ўрин сони)"))
     if seats is None:
@@ -218,7 +292,7 @@ def profile_values(q: Questionnaire) -> dict[str, Any]:
 
 def district_label(place_name: str, kind: str) -> str:
     """Profildagi «tuman» qatori: «X tumani» / «X shahri»."""
-    return f"{latin(place_name)} {'shahri' if kind == 'city' else 'tumani'}"
+    return f"{place_name} {'shahri' if kind == 'city' else 'tumani'}"
 
 
 def image_extension(data: bytes) -> str | None:

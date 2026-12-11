@@ -235,6 +235,60 @@ def test_extract_viloyat_akm_fayli(coded: Tree, tmp_path: Path) -> None:
     assert entry["profile"]["profile.address.district"] == "Namangan shahri"
 
 
+def test_extract_qavssiz_sarlavha_va_raqamli_fayl_nomi(coded: Tree, tmp_path: Path) -> None:
+    """Fayl nomi «10_Саволнома…» — joy sarlavhadan; «Наманган вилояти» — hudud, tashkilot emas."""
+    src = tmp_path / "src"
+    src.mkdir()
+    make_docx(
+        src / "10_Саволномага_2_илова.docx",
+        "Наманган вилояти Чуст туман ахборот-кутубхона маркази бино ва иншоотлар ҳолатини ўрганиш бўйича ЖАДВАЛ",
+        {"Кадастр маълумотлари": [("Тўлиқ номланиши", "Туман ахборот-кутубхона маркази"), ("Манзил", "1-уй")]},
+    )
+    extract(src, tmp_path / "out")
+    [entry] = manifest(tmp_path / "out")["organizations"]
+    assert (entry["org"], entry["create"]) == ("d-nm-02", None)
+    assert entry["profile"]["profile.fullName"] == "Chust tuman axborot-kutubxona markazi"
+    assert entry["profile"]["profile.address.district"] == "Chust tumani"
+
+
+def test_extract_joy_kadastrdan_turi_yozilmagan_nom_olinmaydi(coded: Tree, tmp_path: Path) -> None:
+    """Sarlavha umumiy; joy — kadastrdagi «Туман» dan. «Косонсой Ахборот кутубхона маркази» (turi yo'q) to'liq nom emas.
+    Maydon gektarda bo'lsa (yer maydoni) — bino maydoni yozilmaydi."""
+    src = tmp_path / "src"
+    src.mkdir()
+    make_docx(
+        src / "3_Саволномага_2_илова.docx",
+        "",
+        {
+            "Кадастр маълумотлари": [
+                ("Тўлиқ номланиши", "Косонсой Ахборот кутубхона маркази"),
+                ("Туман", "Косонсой тумани"),
+                ("Умумий майдон", "0.2 га"),
+            ],
+            "Бино маълумотлари": [("Умумий майдон", "0.2 га"), ("Бино қуввати (ўрин сони)", "56")],
+        },
+    )
+    extract(src, tmp_path / "out")
+    [entry] = manifest(tmp_path / "out")["organizations"]
+    assert (entry["org"], entry["create"]) == ("d-nm-01", None)
+    assert "profile.fullName" not in entry["profile"]
+    assert "profile.building.areaM2" not in entry["profile"]
+    assert entry["profile"]["profile.building.seats"] == 56
+
+
+def test_extract_aniqlanmagan_fayl_import_qilinmaydi(coded: Tree, tmp_path: Path) -> None:
+    src = tmp_path / "src"
+    src.mkdir()
+    make_docx(src / "9_Саволномага.docx", "", {"Кадастр маълумотлари": [("Манзил", "1-уй")]}, {docs.BUILDING_PHOTO_ROW: [JPEG]})
+    output = extract(src, tmp_path / "out")
+    [entry] = manifest(tmp_path / "out")["organizations"]
+    assert (entry["org"], entry["create"], entry["profile"]) == (None, None, {})
+    assert "ANIQLANMADI" in output and any("aniqlanmadi" in note for note in entry["notes"])
+    before = (Organization.objects.count(), OrganizationPhoto.objects.count())
+    assert "o'tkazib yuborildi" in run_import(tmp_path / "out")
+    assert (Organization.objects.count(), OrganizationPhoto.objects.count()) == before
+
+
 def test_extract_nomalum_hudud(tmp_path: Path, tree: Tree) -> None:
     with pytest.raises(CommandError):
         extract(tmp_path, tmp_path / "out", region="zz")
