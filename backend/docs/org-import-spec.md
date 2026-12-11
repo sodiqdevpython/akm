@@ -3,7 +3,7 @@
 Loyiha egasi (2026-12-11): hududlardan kelgan «ЕРП маданият» bino savolnomalaridagi (`resources/<hudud>/…docx`,
 «Маданият ва санъат ташкилотлари … саволномасига 2-илова — Бино ва иншоотлар») ma'lumotlarni tizimga kiritish:
 tizimda maydoni bor ma'lumotlar yoziladi, yo'g'i tashlab ketiladi, rasmlar tashkilot suratlariga joylanadi, tizimda yo'q
-AKM yaratiladi. Birinchi hudud — Andijon; so'ng Buxoro, Jizzax, Navoiy.
+AKM yaratiladi. Birinchi hudud — Andijon; so'ng Buxoro, Jizzax, Navoiy, Samarqand, Sirdaryo, Surxondaryo, Toshkent viloyati, Toshkent shahri.
 
 ## 1. Tashkilot surati — serverdagi fayl
 
@@ -40,7 +40,13 @@ Bazaga yozmaydi. Papkadagi `.docx` savolnomalarni o'qiydi (`.doc` — avval Word
 - profil qiymatlari (kirilldan lotinga): `profile.fullName`, `profile.address.region` / `district` / `street`,
   `profile.foundedYear`, `profile.building.areaM2`, `profile.building.seats`, `profile.building.wifi` (3-bo'lim);
 - suratlar: «Бино ҳолатидан фотолавҳалар» qatoridagilar — `exterior`, qolganlari — `interior` (taxmin; manifest
-  qo'lda tuzatiladi, `"skip": true` — olinmaydi).
+  qo'lda tuzatiladi, `"skip": true` — olinmaydi). Loyiha egasi (2026-12-11): hujjatda nima bo'lsa, o'sha kiritiladi —
+  «boshqa tashkilotning surati / ko'chirilgan qiymat» deb taxmin qilib tashlab ketilmaydi va qiymat almashtirilmaydi
+  (faqat surat turi — tashqi / ichki — ko'rinishiga qarab tuzatiladi). Havolasi faylda yo'q rasm («NULL») olinmaydi, izoh yoziladi;
+- bir tashkilotga bir nechta fayl (bir nechta bino): rasm fayl nomlari to'qnashmaydi (`<kod>-f2-1.jpg`); profil —
+  nomida «2 бино», «иккинчи», «Filial» bo'lmagan yagona fayldan, qolganlaridan faqat suratlar. Asosiysi aniq
+  bo'lmasa — hammasi qoladi va izoh yoziladi (manifestda qo'lda tuzatiladi). Yo'q joyning ikkinchi fayli o'sha `create`
+  kodini oladi — tashkilot bir marta yaratiladi.
 
 ### 2.2. `manage.py import_buildings <papka> [--dry-run]`
 
@@ -63,7 +69,7 @@ Bazaga yozmaydi. Papkadagi `.docx` savolnomalarni o'qiydi (`.doc` — avval Word
 | `address.district` | — | tuman — «X tumani», shahar — «X shahri»; viloyat AKM — savolnomadagi «Туман» |
 | `address.street` | Кадастр → «Манзил» | lotinga, ortiqcha bo'shliqlarsiz |
 | `foundedYear` | «Ташкил этилган йили» | matndagi birinchi 1900…joriy yil oralig'idagi yil |
-| `building.areaM2` | Бино → «Умумий майдон» (bo'lmasa Кадастр) | butun songa yaxlitlanadi; gektarda («га») bo'lsa yoki 0 — yozilmaydi |
+| `building.areaM2` | Бино → «Умумий майдон» (bo'lmasa Кадастр) | butun songa yaxlitlanadi; gektarda («га») bo'lsa — m² ga o'giriladi; 0 — yozilmaydi |
 | `building.seats` | Хона → «Хона қуввати (ўрин сони)» (bo'lmasa Бино → «Бино қуввати (ўрин сони)») | son bo'lsa |
 | `building.wifi` | «Интернет тури» | «wifi» yozilgan bo'lsa — `true`, «мавжуд эмас» — `false`, boshqasi — yozilmaydi |
 

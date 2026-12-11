@@ -58,8 +58,11 @@ class Command(BaseCommand):
         orgs = list(Organization.objects.filter(region=region).order_by("id"))
         taken = set(Organization.objects.exclude(code=None).values_list("code", flat=True))
         entries: list[dict[str, Any]] = []
+        self.planned: dict[tuple[str, str], dict[str, Any]] = {}  # bir yugurishda bir joy ikki marta yaratilmaydi
+        self.seen: dict[str, list[str]] = {}  # tashkilot kodi → shu yugurishdagi fayllar
         for path in files:
             entries.append(self._entry(path, region, orgs, taken, out))
+        self._several_buildings(entries)
 
         manifest = {"region": region.code, "source": str(folder), "organizations": entries}
         (out / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2), encoding="utf-8")
@@ -72,6 +75,29 @@ class Command(BaseCommand):
         if skipped_doc:
             self.stdout.write(f"O'qilmadi (.doc — avval .docx ga o'giring): {', '.join(skipped_doc)}")
         self.stdout.write(f"Manifest: {out / 'manifest.json'}")
+
+    @staticmethod
+    def _several_buildings(entries: list[dict[str, Any]]) -> None:
+        """Bir tashkilotga bir nechta fayl (bino): profil faqat asosiy binodan — nomida «2 бино», «иккинчи», «Filial»
+        yo'q yagona fayldan. Asosiysi aniq bo'lmasa — hammasi qoladi va izoh yoziladi (keyingisi ustiga yozadi)."""
+        groups: dict[str, list[dict[str, Any]]] = {}
+        for e in entries:
+            if code := e["org"] or (e["create"] or {}).get("code"):
+                groups.setdefault(code, []).append(e)
+        for group in (g for g in groups.values() if len(g) > 1):
+            main = [e for e in group if not docs.secondary_building(Path(e["source"]))]
+            names = ", ".join(e["source"] for e in group)
+            for e in group:
+                if len(main) == 1 and e is not main[0]:
+                    if e["profile"]:
+                        e["profile"] = {}
+                        e["notes"].append(f"qo'shimcha bino — profil asosiy binodan ({main[0]['source']}), bundan faqat suratlar")
+                elif len(main) != 1:
+                    e["notes"].append(f"bir tashkilotga {len(group)} ta fayl ({names}) — asosiysi aniqlanmadi, profilni tekshiring")
+            if len(main) != 1:  # har maydonni faqat oxirgi fayl yozadi — qayta import hech narsani o'zgartirmaydi
+                for i, e in enumerate(group):
+                    later = {path for other in group[i + 1 :] for path in other["profile"]}
+                    e["profile"] = {path: value for path, value in e["profile"].items() if path not in later}
 
     def _entry(self, path: Path, region: Region, orgs: list[Organization], taken: set[str], out: Path) -> dict[str, Any]:
         q = docs.read(path)
@@ -99,9 +125,12 @@ class Command(BaseCommand):
             if len(found) > 1:
                 notes.append(f"bir nechta mos tashkilot: {', '.join(o.code or str(o.pk) for o in found)} — birinchisi olindi")
             org = found[0] if found else None
-            if org is None:
+            planned_key = (docs.skeleton(who.place), who.kind or "district")
+            if org is None and planned_key in self.planned:
+                create = dict(self.planned[planned_key])
+            elif org is None:
                 word, short = ("shahar", "SHAKM") if who.kind == "city" else ("tuman", "TAKM")
-                create = {
+                create = self.planned[planned_key] = {
                     "code": next_code(region, taken),
                     "name": f"{who.place} {word} axborot-kutubxona markazi",
                     "shortName": f"{who.place} {short}",
@@ -120,13 +149,18 @@ class Command(BaseCommand):
                 values["profile.address.district"] = docs.district_label(org_place(org) if org is not None else who.place, kind)
 
         key = (org.code if org is not None else None) or (create["code"] if create else re.sub(r"\W+", "-", path.stem)[:40])
+        earlier = self.seen.setdefault(key, [])
+        earlier.append(path.name)
+        prefix = key if len(earlier) == 1 else f"{key}-f{len(earlier)}"  # rasm nomlari fayllar orasida to'qnashmaydi
+        if q.broken_images:
+            notes.append(f"{q.broken_images} ta rasm havolasi buzilgan (faylda yo'q) — olinmadi")
         photos: list[dict[str, Any]] = []
         for n, image in enumerate(q.images, start=1):
             ext = docs.image_extension(image.data)
             if ext is None:
                 notes.append(f"{n}-rasm JPEG/PNG emas — olinmadi")
                 continue
-            name = f"images/{key}-{n}{ext}"
+            name = f"images/{prefix}-{n}{ext}"
             (out / name).write_bytes(image.data)
             kind_guess = "exterior" if image.building else "interior"
             photos.append({"file": name, "kind": kind_guess, "row": image.row, "skip": False})

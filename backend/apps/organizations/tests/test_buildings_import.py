@@ -173,6 +173,34 @@ def test_yil_va_wifi_qoidalari() -> None:
     assert docs.wifi("Кабель (оптик/мис)") is None
 
 
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("443,6 м²", 443.6),
+        ("18a-уй 1210 м2 (2 та бино)", 1210),  # uy raqami maydon emas
+        ("12-уй 493 м2 14-уй 590 м2", 1083),  # ikki bino — yig'indi
+        ("945,20 квм", 945.2),
+        ("5757", 5757),
+        ("", None),
+    ],
+)
+def test_maydon_qoidasi(text: str, expected: float | None) -> None:
+    assert docs.area_number(text) == pytest.approx(expected) if expected is not None else docs.area_number(text) is None
+
+
+def test_izoh_qoshimchasi_nomga_kirmaydi(coded: Tree, tmp_path: Path) -> None:
+    src = tmp_path / "src"
+    src.mkdir()
+    make_docx(
+        src / "Чуст.docx",
+        "Изоҳ: Чуст туман ахборот-кутубхона маркази мактабнинг 3 та хонасида туради",
+        {"Кадастр маълумотлари": [("Манзил", "1-уй")]},
+    )
+    extract(src, tmp_path / "out")
+    [entry] = manifest(tmp_path / "out")["organizations"]
+    assert entry["profile"]["profile.fullName"] == "Chust tuman axborot-kutubxona markazi"
+
+
 # ───────────── extract_buildings ─────────────
 
 
@@ -251,9 +279,9 @@ def test_extract_qavssiz_sarlavha_va_raqamli_fayl_nomi(coded: Tree, tmp_path: Pa
     assert entry["profile"]["profile.address.district"] == "Chust tumani"
 
 
-def test_extract_joy_kadastrdan_turi_yozilmagan_nom_olinmaydi(coded: Tree, tmp_path: Path) -> None:
+def test_extract_joy_kadastrdan_turi_yozilmagan_nom_olinmaydi_gektar(coded: Tree, tmp_path: Path) -> None:
     """Sarlavha umumiy; joy — kadastrdagi «Туман» dan. «Косонсой Ахборот кутубхона маркази» (turi yo'q) to'liq nom emas.
-    Maydon gektarda bo'lsa (yer maydoni) — bino maydoni yozilmaydi."""
+    Maydon gektarda bo'lsa — m² ga o'giriladi (hujjatda nima bo'lsa, o'sha yoziladi)."""
     src = tmp_path / "src"
     src.mkdir()
     make_docx(
@@ -272,7 +300,7 @@ def test_extract_joy_kadastrdan_turi_yozilmagan_nom_olinmaydi(coded: Tree, tmp_p
     [entry] = manifest(tmp_path / "out")["organizations"]
     assert (entry["org"], entry["create"]) == ("d-nm-01", None)
     assert "profile.fullName" not in entry["profile"]
-    assert "profile.building.areaM2" not in entry["profile"]
+    assert entry["profile"]["profile.building.areaM2"] == 2000  # 0.2 га — hujjatdagidek, m² da
     assert entry["profile"]["profile.building.seats"] == 56
 
 
@@ -287,6 +315,111 @@ def test_extract_aniqlanmagan_fayl_import_qilinmaydi(coded: Tree, tmp_path: Path
     before = (Organization.objects.count(), OrganizationPhoto.objects.count())
     assert "o'tkazib yuborildi" in run_import(tmp_path / "out")
     assert (Organization.objects.count(), OrganizationPhoto.objects.count()) == before
+
+
+def test_extract_bir_tashkilotga_bir_nechta_bino(coded: Tree, tmp_path: Path) -> None:
+    """Asosiy bino + «2 бино»: profil asosiysidan, suratlar ikkalasidan (fayl nomlari to'qnashmaydi).
+    Yo'q joyning ikkinchi binosi ikkinchi marta yaratilmaydi."""
+    src = tmp_path / "src"
+    src.mkdir()
+    title = "(Чуст туман ахборот-кутубхона маркази)"
+    make_docx(
+        src / "Чуст_2_бино.docx",
+        title,
+        {"Кадастр маълумотлари": [("Манзил", "Иккинчи кўча, 2-уй"), (docs.BUILDING_PHOTO_ROW, "")]},
+        {docs.BUILDING_PHOTO_ROW: [PNG + b"b2"]},
+    )
+    make_docx(
+        src / "Чуст_асосий.docx",
+        title,
+        {"Кадастр маълумотлари": [("Манзил", "Асосий кўча, 1-уй"), (docs.BUILDING_PHOTO_ROW, "")]},
+        {docs.BUILDING_PHOTO_ROW: [JPEG + b"b1"]},
+    )
+    city = "(Косонсой шаҳар ахборот-кутубхона маркази)"
+    make_docx(src / "Косонсой_шаҳар.docx", city, {"Кадастр маълумотлари": [("Манзил", "1-уй")]})
+    make_docx(src / "Косонсой_шаҳар_иккинчи_биноси.docx", city, {"Кадастр маълумотлари": [("Манзил", "2-уй")]})
+    extract(src, tmp_path / "out")
+    by_source = {e["source"]: e for e in manifest(tmp_path / "out")["organizations"]}
+
+    main, second = by_source["Чуст_асосий.docx"], by_source["Чуст_2_бино.docx"]
+    assert main["org"] == second["org"] == "d-nm-02"
+    assert main["profile"]["profile.address.street"] == "Asosiy ko'cha, 1-uy"
+    assert second["profile"] == {} and any("qo'shimcha bino" in n for n in second["notes"])
+    files = [p["file"] for e in (main, second) for p in e["photos"]]
+    assert len(set(files)) == 2
+
+    first, other = by_source["Косонсой_шаҳар.docx"], by_source["Косонсой_шаҳар_иккинчи_биноси.docx"]
+    assert first["create"]["code"] == other["create"]["code"] == "d-nm-03"
+    run_import(tmp_path / "out")
+    assert Organization.objects.filter(code="d-nm-03").count() == 1
+    assert Organization.objects.filter(name="Kosonsoy shahar axborot-kutubxona markazi").count() == 1
+    org = Organization.objects.get(pk=coded.chust.pk)
+    assert org.address_street == "Asosiy ko'cha, 1-uy"
+    assert OrganizationPhoto.objects.filter(organization=org).count() == 2
+
+
+def test_extract_asosiysi_aniqlanmagan_ikki_fayl_qayta_importda_ozgarmaydi(coded: Tree, tmp_path: Path) -> None:
+    """Bitta hujjatning ikki nusxasi («(2)», «(3)»): har maydonni oxirgi fayl yozadi, qayta import — o'zgarishsiz."""
+    src = tmp_path / "src"
+    src.mkdir()
+    title = "(Чуст туман ахборот-кутубхона маркази)"
+    for name, area in (("Чуст (2).docx", "370.35 м²"), ("Чуст (3).docx", "298.49 м²")):
+        make_docx(src / name, title, {"Кадастр маълумотлари": [("Манзил", "1-уй"), ("Умумий майдон", area)]})
+    extract(src, tmp_path / "out")
+    entries = manifest(tmp_path / "out")["organizations"]
+    assert all(any("asosiysi aniqlanmadi" in n for n in e["notes"]) for e in entries)
+    assert "profile.building.areaM2" not in entries[0]["profile"]
+    run_import(tmp_path / "out")
+    assert Organization.objects.get(pk=coded.chust.pk).area_m2 == 298
+    before = AuditLog.objects.count()
+    assert "o'zgarish yo'q" in run_import(tmp_path / "out")
+    assert AuditLog.objects.count() == before
+
+
+def test_extract_lotin_yozuvidagi_savolnoma(coded: Tree, tmp_path: Path) -> None:
+    """Bo'lim va qator nomlari lotinda («Kadastr ma’lumotlari», «To‘liq nomlanishi») — kirillchadagidek o'qiladi."""
+    src = tmp_path / "src"
+    src.mkdir()
+    make_docx(
+        src / "Chust_tuman_AKM.docx",
+        "Bino va inshootlar holatini o‘rganish bo‘yicha JADVAL",
+        {
+            "Kadastr ma’lumotlari": [("To‘liq nomlanishi", "Chust tuman axborot-kutubxona markazi"), ("Manzil", "Navoiy ko‘chasi, 5-uy")],
+            "Bino pasporti": [("Tashkil etilgan yili", "2019-yil")],
+            "Bino ma’lumotlari": [("Umumiy maydon", "250 m²"), ("Bino holatidan fotolavhalar", "")],
+            "Xona ma’lumotlari": [("Xona quvvati (o‘rin soni)", "30")],
+        },
+        {"Bino holatidan fotolavhalar": [JPEG]},
+    )
+    extract(src, tmp_path / "out")
+    [entry] = manifest(tmp_path / "out")["organizations"]
+    assert entry["org"] == "d-nm-02"
+    profile = entry["profile"]
+    assert profile["profile.fullName"] == "Chust tuman axborot-kutubxona markazi"
+    assert (profile["profile.foundedYear"], profile["profile.building.areaM2"], profile["profile.building.seats"]) == (2019, 250, 30)
+    assert profile["profile.address.street"].startswith("Navoiy ko")
+    assert [p["kind"] for p in entry["photos"]] == ["exterior"]
+
+
+def test_extract_buzilgan_rasm_havolasi(coded: Tree, tmp_path: Path) -> None:
+    src = tmp_path / "src"
+    src.mkdir()
+    path = make_docx(
+        src / "Чуст.docx",
+        "(Чуст туман ахборот-кутубхона маркази)",
+        {"Кадастр маълумотлари": [("Манзил", "1-уй"), (docs.BUILDING_PHOTO_ROW, "")]},
+        {docs.BUILDING_PHOTO_ROW: [JPEG]},
+    )
+    with zipfile.ZipFile(path) as z:
+        parts = {n: z.read(n) for n in z.namelist()}
+    parts["word/_rels/document.xml.rels"] = parts["word/_rels/document.xml.rels"].replace(b"media/image1.jpeg", b"NULL")
+    with zipfile.ZipFile(path, "w") as z:
+        for name, data in parts.items():
+            z.writestr(name, data)
+    extract(src, tmp_path / "out")
+    [entry] = manifest(tmp_path / "out")["organizations"]
+    assert entry["org"] == "d-nm-02" and entry["photos"] == []
+    assert any("buzilgan" in n for n in entry["notes"])
 
 
 def test_extract_nomalum_hudud(tmp_path: Path, tree: Tree) -> None:

@@ -65,6 +65,12 @@ def skeleton(name: str) -> str:
     return "".join(c for i, c in enumerate(letters) if i == 0 or c != letters[i - 1])
 
 
+def label_key(text: str) -> str:
+    """Qator / bo'lim nomini solishtirish kaliti: yozuvdan (kirill / lotin), katta-kichik harf, tutuq belgisi va
+    bo'shliqlardan qat'i nazar. «Кадастр маълумотлари» = «Kadastr ma’lumotlari»."""
+    return re.sub(r"[\W_]+", "", latin(text).lower())
+
+
 # ───────────── docx o'qish ─────────────
 
 
@@ -75,7 +81,7 @@ class Image:
 
     @property
     def building(self) -> bool:
-        return self.row.endswith(BUILDING_PHOTO_ROW)
+        return label_key(self.row).endswith(label_key(BUILDING_PHOTO_ROW))
 
 
 @dataclass
@@ -84,15 +90,18 @@ class Questionnaire:
     title: list[str] = field(default_factory=list)
     sections: dict[str, dict[str, str]] = field(default_factory=dict)
     images: list[Image] = field(default_factory=list)
+    broken_images: int = 0  # havolasi bor, lekin faylda yo'q rasmlar («NULL» va h.k.)
 
     def value(self, label: str, section: str | None = None) -> str:
-        """Qator qiymati (bo'lim nomi bo'shliqlarsiz solishtiriladi). Bo'sh bo'lsa — keyingi bo'limdagi shu nomli qator."""
+        """Qator qiymati (nomlar `label_key` bilan — kirill yoki lotin savolnoma). Bo'sh bo'lsa — keyingi bo'limdagi
+        shu nomli qator."""
+        want, part = label_key(label), label_key(section or "")
         for name, rows in self.sections.items():
-            if section and section not in name.replace(" ", ""):
+            if part and part not in label_key(name):
                 continue
-            found = clean(rows.get(label, ""))
-            if found:
-                return found
+            for row_label, row_value in rows.items():
+                if label_key(row_label) == want and (found := clean(row_value)):
+                    return found
         return ""
 
 
@@ -117,14 +126,23 @@ def read(path: Path) -> Questionnaire:
         body = ET.fromstring(z.read("word/document.xml")).find(W + "body")
         section = ""
 
-        def media(rid: str) -> bytes:
-            return z.read("word/" + str(rels[rid]).lstrip("/").removeprefix("word/"))
+        names = set(z.namelist())
+
+        def pictures(rids: list[str], row: str) -> list[Image]:
+            found = []
+            for rid in rids:
+                name = "word/" + str(rels.get(rid, "")).lstrip("/").removeprefix("word/")
+                if name in names and name != "word/":
+                    found.append(Image(z.read(name), row))
+                else:
+                    q.broken_images += 1
+            return found
 
         for el in body if body is not None else []:
             if el.tag == W + "p":
                 if text := _text(el):
                     q.title.append(clean(text))
-                q.images.extend(Image(media(rid), "") for rid in _images(el))
+                q.images.extend(pictures(_images(el), ""))
             elif el.tag == W + "tbl":
                 for row in el.iter(W + "tr"):
                     cells = row.findall(W + "tc")
@@ -137,7 +155,7 @@ def read(path: Path) -> Questionnaire:
                     label = clean(values[1] if len(values) > 1 else values[0])
                     if label:
                         q.sections.setdefault(section, {}).setdefault(label, values[3] if len(values) > 3 else "")
-                    q.images.extend(Image(media(rid), f"{section} / {label}") for rid in rids)
+                    q.images.extend(pictures(rids, f"{section} / {label}"))
     return q
 
 
@@ -222,7 +240,7 @@ def full_name(q: Questionnaire, who: Identity) -> str:
     """To'liq nom (lotin): «… axborot-kutubxona markazi» — faqat ichida shu joy (viloyat AKM — «viloyat») nomi bo'lsa."""
     for text in texts(q)[: len(q.title) + 3]:  # sarlavha va kadastr / kampus / bino dagi to'liq nom
         for m in _NAME.finditer(text):
-            pre = clean(m.group("pre")).strip(" ,.-–")
+            pre = clean(m.group("pre").rsplit(":", 1)[-1]).strip(" ,.-–")  # «Изоҳ: Сирдарё туман …» → «Сирдарё туман …»
             if who.kind == "region":
                 if not re.search(r"viloyat", pre, re.IGNORECASE):
                     continue
@@ -246,6 +264,19 @@ def full_name(q: Questionnaire, who: Identity) -> str:
 def _number(text: str) -> float | None:
     m = re.search(r"\d+(?:[.,]\d+)?", text.replace(" ", ""))
     return float(m.group().replace(",", ".")) if m else None
+
+
+_AREA = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:м2|м²|кв\.?\s*м|квм|m2|m²|кв\.?\s*метр)", re.IGNORECASE)
+_HOUSE = re.compile(r"\d+\s*[a-zа-я]?\s*-?\s*(?:уй|uy)\b", re.IGNORECASE)
+
+
+def area_number(text: str) -> float | None:
+    """Maydon: «м2» bilan yozilgan son(lar) — bir nechta bino bo'lsa yig'indisi («12-уй 493 м2 14-уй 590 м2» → 1083);
+    birligi yozilmagan bo'lsa — uy raqamidan («18a-уй») boshqa birinchi son."""
+    found = [float(x.replace(",", ".")) for x in _AREA.findall(text.replace(" ", " "))]
+    if found:
+        return sum(found)
+    return _number(_HOUSE.sub(" ", text))
 
 
 def _count(text: str) -> int | None:
@@ -277,7 +308,9 @@ def profile_values(q: Questionnaire, who: Identity) -> dict[str, Any]:
     if (year := founded_year(q.value("Ташкил этилган йили"))) is not None:
         values["profile.foundedYear"] = year
     area_text = q.value("Умумий майдон", "Бино") or q.value("Умумий майдон", "Кадастр")
-    area = None if re.search(r"\bга\b|гектар", area_text, re.IGNORECASE) else _number(area_text)  # гектар — yer, bino emas
+    area = area_number(area_text)
+    if area and re.search(r"(?<![а-яё])га(?![а-яё])|гектар", area_text, re.IGNORECASE):
+        area *= 10_000  # hujjatdagi gektar — m² ga
     if area and round(area) > 0:
         values["profile.building.areaM2"] = round(area)
     seats = _count(q.value("Хона қуввати (ўрин сони)"))
@@ -288,6 +321,14 @@ def profile_values(q: Questionnaire, who: Identity) -> dict[str, Any]:
     if (has_wifi := wifi(q.value("Интернет тури"))) is not None:
         values["profile.building.wifi"] = has_wifi
     return values
+
+
+_SECONDARY = re.compile(r"(?<![\d])[2-9]\s*[-_ ]?\s*(бино|bino)|иккинчи|учинчи|ikkinchi|uchinchi|filial|филиал", re.IGNORECASE)
+
+
+def secondary_building(path: Path) -> bool:
+    """Fayl tashkilotning qo'shimcha binosi haqidami («… 2 бино …», «иккинчи биноси», «Filial»)."""
+    return bool(_SECONDARY.search(path.stem.replace("_", " ")))
 
 
 def district_label(place_name: str, kind: str) -> str:
