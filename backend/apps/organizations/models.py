@@ -283,3 +283,54 @@ class ProfileChangeRequest(BaseModel):
 
     def __str__(self) -> str:
         return f"#{self.pk} {self.organization_id} {self.status}"
+
+
+# ───────────── bino ma'lumotlari (docs/org-building-spec.md) ─────────────
+
+
+class FormDataSource(models.TextChoices):
+    IMPORT = "import", "Savolnomadan"
+    REPORT = "report", "Qabul qilingan hisobotdan"
+
+
+class OrganizationFormData(BaseModel):
+    """Tashkilotga biriktirilgan shakl qiymatlari (hozircha «Bino»): kam o'zgaradigan ma'lumot — tashkilot sahifasida
+    ko'rinadi va shu shakldagi yangi hisobotni oldindan to'ldiradi. Yozish faqat `organizations/building.py` orqali."""
+
+    organization = models.ForeignKey(Organization, verbose_name="tashkilot", on_delete=models.PROTECT, related_name="form_data")
+    form_code = models.CharField("shakl kodi", max_length=32)
+    values = models.JSONField("qiymatlar", default=dict, blank=True, help_text="{qator kodi: {ustun yo'li: qiymat}}")
+    source = models.CharField("manba", max_length=16, choices=FormDataSource.choices)
+    note = models.CharField("manba nomi", max_length=300, blank=True)
+    submission_id = models.PositiveIntegerField("hisobot", null=True, blank=True, help_text="Manba — hisobot bo'lsa")
+
+    class Meta:
+        verbose_name = "tashkilot shakl ma'lumotlari"
+        verbose_name_plural = "tashkilot shakl ma'lumotlari"
+        ordering = ["organization_id", "form_code"]
+        constraints = [
+            models.UniqueConstraint(fields=["organization", "form_code"], name="org_form_data_unique"),
+            models.CheckConstraint(condition=Q(source__in=FormDataSource.values), name="org_form_data_source_known"),
+        ]
+
+    def __str__(self) -> str:
+        return f"{self.organization_id} {self.form_code} ({self.source})"
+
+
+class BuildingQuestionnaire(BaseModel):
+    """Import qilingan bino savolnomasi (hujjat) — bo'limlar va qatorlar hujjatdagi tartibda, lotinda."""
+
+    organization = models.ForeignKey(
+        Organization, verbose_name="tashkilot", on_delete=models.PROTECT, related_name="building_questionnaires"
+    )
+    source = models.CharField("fayl", max_length=300)
+    sections = models.JSONField("bo'limlar", default=list, blank=True, help_text='[{"title": …, "rows": [[qator, qiymat], …]}]')
+
+    class Meta:
+        verbose_name = "bino savolnomasi"
+        verbose_name_plural = "bino savolnomalari"
+        ordering = ["organization_id", "id"]
+        constraints = [models.UniqueConstraint(fields=["organization", "source"], name="org_questionnaire_unique")]
+
+    def __str__(self) -> str:
+        return f"{self.organization_id} {self.source}"

@@ -45,6 +45,7 @@ import { useDb } from '@/services/store';
 import { useRegions } from '@/services/hooks';
 import { fmtDate, fmtDateTime } from '@/lib/format';
 import { Callout } from '@/components/common/visual';
+import { BuildingData } from '@/components/profile/BuildingData';
 
 const MODERATED = new Set(['name', 'shortName', 'type', 'parentId', 'profile.stir', 'profile.fullName']);
 
@@ -509,6 +510,7 @@ export function ProfileEditor({
           )}
 
           {active === 'building' && (
+            <>
             <Block stacked={stacked} title="Bino va jihozlar" description="Statistik hisobotlardagi moddiy-texnik baza ko'rsatkichlari bilan solishtiriladi.">
               <Grid>
                 {(
@@ -532,6 +534,8 @@ export function ProfileEditor({
                 <Switch aria-label="Wi-Fi mavjud" disabled={readOnly} checked={Boolean(draft.profile.building.wifi)} onCheckedChange={(v) => set((d) => (d.profile.building.wifi = v))} />
               </label>
             </Block>
+            <BuildingData orgId={org.id} stacked={stacked} />
+            </>
           )}
 
           {active === 'social' && (

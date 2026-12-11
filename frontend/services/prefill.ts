@@ -12,7 +12,13 @@ import { getSource, dbStore } from './dbStore';
 import * as drf from './drf';
 
 export interface PrefillSource {
-  submissionId: string;
+  /** `report` — oldingi hisobot; `organization` — tashkilotga biriktirilgan ma'lumot («Bino», backend docs/org-building-spec.md) */
+  kind?: 'report' | 'organization';
+  /** bog'langan shakl: bo'sh hisobot ochilganda o'zi to'ldiriladi */
+  auto?: boolean;
+  /** tashkilot ma'lumoti manbasi: savolnoma fayli yoki «Hisobot yuborish» nomi */
+  note?: string;
+  submissionId: string | null;
   campaignTitle: string;
   period: string;
   submittedAt: string;

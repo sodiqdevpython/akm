@@ -417,6 +417,11 @@ export async function fetchPrefillSource(subId: string): Promise<J | null> {
   return j.source ?? null;
 }
 
+/** Tashkilot binosi ma'lumotlari: «Bino» shakli qiymatlari va savolnomalar (backend docs/org-building-spec.md) */
+export async function fetchOrgBuilding(orgId: string): Promise<J> {
+  return http('GET', `/organizations/${N(orgId)}/building`);
+}
+
 export async function chooseRole(role: Role): Promise<DrfMe> {
   await http('POST', '/auth/role', { role });
   const next = await fetchMe();

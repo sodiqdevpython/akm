@@ -46,7 +46,10 @@ Bazaga yozmaydi. Papkadagi `.docx` savolnomalarni o'qiydi (`.doc` — avval Word
 - bir tashkilotga bir nechta fayl (bir nechta bino): rasm fayl nomlari to'qnashmaydi (`<kod>-f2-1.jpg`); profil —
   nomida «2 бино», «иккинчи», «Filial» bo'lmagan yagona fayldan, qolganlaridan faqat suratlar. Asosiysi aniq
   bo'lmasa — hammasi qoladi va izoh yoziladi (manifestda qo'lda tuzatiladi). Yo'q joyning ikkinchi fayli o'sha `create`
-  kodini oladi — tashkilot bir marta yaratiladi.
+  kodini oladi — tashkilot bir marta yaratiladi;
+- `form` — «Bino» shakli qiymatlari (`{"BINO": {qator: {ustun: qiymat}}}`) va `questionnaire` — savolnoma jadvali
+  (`docs/org-building-spec.md` 1.2, 3-bo'lim). Bir nechta bino bo'lsa `form` profil kabi asosiy binodan; savolnoma —
+  har fayldan.
 
 ### 2.2. `manage.py import_buildings <papka> [--dry-run]`
 
@@ -58,6 +61,9 @@ Bazaga yozmaydi. Papkadagi `.docx` savolnomalarni o'qiydi (`.doc` — avval Word
   bor) tegilmaydi; qolganlari yoziladi. Audit — `organization.import` (o'zgarishlar tarixida «Savolnomadan import»);
 - suratlar: fayl mazmuni rasm bo'lishi shart (JPEG/PNG sarlavhasi); bir tashkilotda bir xil mazmunli (sha256) fayl
   ikkinchi marta qo'shilmaydi; jami 10 tadan oshmaydi; asosiy surat — tashkilotda asosiysi bo'lmasa birinchi `exterior`;
+- «Bino» shakli qiymatlari va savolnoma — `organizations/building.py` orqali (`docs/org-building-spec.md` 2-bo'lim):
+  qabul qilingan «Bino» hisoboti ma'lumoti bor tashkilotda shakl qiymatlariga tegilmaydi;
+- profil qiymati manifestda `null` bo'lsa — maydon tozalanadi (avval xato olingan qiymatni tuzatish uchun);
 - idempotent: ikkinchi marta ishga tushirilsa hech narsa o'zgarmaydi.
 
 ## 3. Profil qiymatlari qoidalari (savolnoma → profil)

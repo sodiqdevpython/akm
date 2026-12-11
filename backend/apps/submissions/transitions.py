@@ -387,7 +387,26 @@ def _accept(request: Request, sub: Submission, note: str = "") -> None:
     audit.record(
         "submission.accept", request=request, obj=sub, before={"status": source}, after={"status": ACCEPTED, "score": sub.frozen_score}
     )
+    _keep_org_data(request, sub)
     hooks.on_accepted(sub)
+
+
+def _keep_org_data(request: Request, sub: Submission) -> None:
+    """Bog'langan shakl («Bino») qabul qilinsa — qiymatlari tashkilotga biriktiriladi (docs/org-building-spec.md 2-bo'lim)."""
+    from apps.organizations import building
+
+    if not building.is_linked(sub.template.code):
+        return
+    building.record_report(
+        sub.organization_id,
+        sub.template.code,
+        sub.values or {},
+        sub.template.columns or [],
+        submission_id=sub.pk,
+        note=sub.campaign.title,
+        actor=request.user,
+        role=current_role(request),
+    )
 
 
 @transaction.atomic

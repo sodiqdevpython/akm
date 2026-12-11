@@ -355,32 +355,58 @@ def org_result(request: Request, campaign_id: int, org_id: int | None) -> dict[s
 
 
 def prefill_source(request: Request, pk: int) -> dict[str, Any] | None:
-    """Shu tashkilotning shu turdagi (shakl kodi bir xil) oxirgi yuborilgan hisoboti — yangi hisobotni oldindan to'ldirish uchun.
+    """Yangi hisobotni oldindan to'ldirish manbasi. Hech narsa yozilmaydi: mijoz qiymatlarni o'z tahririga qo'yadi,
+    foydalanuvchi tekshirib, avtosaqlash orqali saqlaydi. Topilmasa — `None`. Faqat AKMning o'z hisoboti.
 
-    Manba — boshqa e'londagi hisobotning oxirgi yuborish nusxasi (`SubmissionVersion`: yuborilgan paytdagi qiymatlar).
-    Hech narsa yozilmaydi: mijoz qiymatlarni o'z tahririga qo'yadi, foydalanuvchi tekshirib, avtosaqlash orqali saqlaydi.
-    Topilmasa — `None`. Faqat AKMning o'z hisoboti (`owned` emas — qulf kerak emas).
+    Manbalar (yangisi olinadi):
+    1. shu tashkilotning shu kodli boshqa e'londagi oxirgi yuborish nusxasi (`SubmissionVersion`);
+    2. bog'langan shakl («Bino») uchun — tashkilotga biriktirilgan qiymatlar (docs/org-building-spec.md 5-bo'lim).
+    `auto` — bog'langan shakl: bo'sh hisobot ochilganda mijoz o'zi to'ldiradi.
     """
+    from apps.organizations import building
+
     scope = current_scope(request)
     sub = readable(scope, pk)
     if not scope.is_own_org(sub.organization_id):
         raise PermissionDenied()
+    code = sub.template.code
+    linked = building.is_linked(code)
     version = (
         SubmissionVersion.objects.select_related("submission__campaign", "submission__template")
         .filter(
             submission__organization_id=sub.organization_id,
-            submission__template__code=sub.template.code,
+            submission__template__code=code,
         )
         .exclude(submission__campaign_id=sub.campaign_id)
         .order_by("-created_at", "-pk")
         .first()
     )
+    record = building.form_data(sub.organization_id, code) if linked else None
+    if record is not None and not record.values:
+        record = None
+    if record is not None and (version is None or record.updated_at > version.created_at):
+        return {
+            "kind": "organization",
+            "auto": True,
+            "submissionId": None,
+            "campaignTitle": "Tashkilot ma'lumotlari",
+            "note": record.note,
+            "source": record.source,
+            "period": "",
+            "submittedAt": record.updated_at.isoformat(),
+            "values": record.values,
+            "dynamicRows": {},
+        }
     if version is None:
         return None
     source = version.submission
     return {
+        "kind": "report",
+        "auto": linked,
         "submissionId": str(source.pk),
         "campaignTitle": source.campaign.title,
+        "note": "",
+        "source": "report",
         "period": source.campaign.period,
         "submittedAt": version.created_at.isoformat(),
         "values": version.values or {},

@@ -406,7 +406,9 @@ class PrefillSourceView(NoStoreMixin, APIView):
         tags=[TAG],
         description=(
             "Shu tashkilotning shu turdagi (shakl kodi bir xil) boshqa e'londagi eng oxirgi yuborilgan hisoboti qiymatlari — "
-            "yangi hisobotni oldindan to'ldirish uchun. Hech narsa saqlanmaydi. Yo'q bo'lsa — `{source: null}`."
+            "yangi hisobotni oldindan to'ldirish uchun. «Bino» shaklida tashkilotga biriktirilgan ma'lumot yangiroq bo'lsa — "
+            "o'sha (`kind: organization`). `auto` — bo'sh hisobot ochilganda o'zi to'ldiriladi. Hech narsa saqlanmaydi. "
+            "Yo'q bo'lsa — `{source: null}`."
         ),
         responses={200: OpenApiTypes.OBJECT, 401: NOT_AUTHENTICATED, 403: OWNER_ONLY, 404: NOT_FOUND},
     )

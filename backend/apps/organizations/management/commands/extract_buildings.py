@@ -69,7 +69,8 @@ class Command(BaseCommand):
         for e in entries:
             target = e["org"] or (f"YANGI {e['create']['code']} ({e['create']['name']})" if e["create"] else "ANIQLANMADI")
             photos = len([p for p in e["photos"] if not p.get("skip")])
-            self.stdout.write(f"{e['source']} -> {target}; profil: {len(e['profile'])} maydon; suratlar: {photos}")
+            cells = sum(len(cols) for rows in e.get("form", {}).values() for cols in rows.values())
+            self.stdout.write(f"{e['source']} -> {target}; profil: {len(e['profile'])} maydon; «Bino»: {cells} katak; suratlar: {photos}")
             for note in e["notes"]:
                 self.stdout.write(f"    ! {note}")
         if skipped_doc:
@@ -89,15 +90,24 @@ class Command(BaseCommand):
             names = ", ".join(e["source"] for e in group)
             for e in group:
                 if len(main) == 1 and e is not main[0]:
-                    if e["profile"]:
+                    if e["profile"] or any(e.get("form", {}).values()):
                         e["profile"] = {}
-                        e["notes"].append(f"qo'shimcha bino — profil asosiy binodan ({main[0]['source']}), bundan faqat suratlar")
+                        e["form"] = {}
+                        e["notes"].append(
+                            f"qo'shimcha bino — profil va «Bino» shakli asosiy binodan ({main[0]['source']}), bundan suratlar va savolnoma"
+                        )
                 elif len(main) != 1:
                     e["notes"].append(f"bir tashkilotga {len(group)} ta fayl ({names}) — asosiysi aniqlanmadi, profilni tekshiring")
-            if len(main) != 1:  # har maydonni faqat oxirgi fayl yozadi — qayta import hech narsani o'zgartirmaydi
+            if len(main) != 1:  # har maydonni (katakni) faqat oxirgi fayl yozadi — qayta import hech narsani o'zgartirmaydi
                 for i, e in enumerate(group):
                     later = {path for other in group[i + 1 :] for path in other["profile"]}
                     e["profile"] = {path: value for path, value in e["profile"].items() if path not in later}
+                    for code, rows in (e.get("form") or {}).items():
+                        taken_cells = {
+                            (r, c) for other in group[i + 1 :] for r, cols in other.get("form", {}).get(code, {}).items() for c in cols
+                        }
+                        kept = {r: {c: v for c, v in cols.items() if (r, c) not in taken_cells} for r, cols in rows.items()}
+                        e["form"][code] = {r: cols for r, cols in kept.items() if cols}
 
     def _entry(self, path: Path, region: Region, orgs: list[Organization], taken: set[str], out: Path) -> dict[str, Any]:
         q = docs.read(path)
@@ -164,11 +174,14 @@ class Command(BaseCommand):
             (out / name).write_bytes(image.data)
             kind_guess = "exterior" if image.building else "interior"
             photos.append({"file": name, "kind": kind_guess, "row": image.row, "skip": False})
+        identified = org is not None or create is not None
         return {
             "source": path.name,
             "org": org.code if org is not None else None,
             "create": create,
             "profile": values,
+            "form": {"BINO": docs.bino_values(q)} if identified else {},
+            "questionnaire": docs.questionnaire_sections(q) if identified else [],
             "photos": photos,
             "notes": notes,
         }

@@ -23,7 +23,7 @@ from apps.core.permissions import current_scope
 from apps.core.schema import NOT_AUTHENTICATED, VALIDATION_ERROR, error
 from apps.core.scope import Scope
 
-from . import payloads, services
+from . import building, payloads, services
 from .models import OrgStatus, ProfileChangeRequest, Region
 from .serializers import (
     DecisionResultSerializer,
@@ -308,3 +308,17 @@ class OrganizationPhotoFileView(NoStoreMixin, APIView):
         response["Content-Disposition"] = "inline"
         response["X-Content-Type-Options"] = "nosniff"
         return response
+
+
+class OrganizationBuildingView(NoStoreMixin, APIView):
+    """Tashkilot binosi ma'lumotlari: biriktirilgan shakl qiymatlari va savolnomalar (docs/org-building-spec.md)."""
+
+    @extend_schema(
+        operation_id="organizations_building",
+        tags=[TAG],
+        description="«Bino» shakli qiymatlari (savolnomadan yoki qabul qilingan hisobotdan) va import qilingan savolnomalar. "
+        "Tashkilot qamrovdan tashqarida bo'lsa — 404.",
+        responses={200: OpenApiTypes.OBJECT, 401: NOT_AUTHENTICATED, 403: ROLE_REQUIRED, 404: NOT_FOUND},
+    )
+    def get(self, request: Request, pk: int) -> Response:
+        return Response(building.payload(current_scope(request), pk))

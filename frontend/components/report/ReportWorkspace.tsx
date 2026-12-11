@@ -2,7 +2,7 @@
 
 // A3 (AKM to'ldirish) va B6 (boshqaruvchi ko'rib chiqishi) uchun umumiy ish maydoni.
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
@@ -168,6 +168,44 @@ export function ReportWorkspace({
       alive = false;
     };
   }, [canPrefill, subId]);
+
+  const fromOrg = prefill?.kind === "organization";
+  const applyPlan = (plan: PrefillPlan, auto: boolean) => {
+    const { dynamicRows: dyn, values } = plan;
+    ed.setDynamicRows(dyn, (v) => {
+      for (const k of Object.keys(v)) delete v[k];
+      Object.assign(v, structuredClone(values));
+    });
+    const what = fromOrg ? "tashkilot binosi ma'lumotlaridan" : "oldingi hisobotdan";
+    toast.success(
+      auto
+        ? `Hisobot ${what} oldindan to'ldirildi (${plan.cells} ta katak)`
+        : `${plan.cells} ta katak ${what} to'ldirildi`,
+      {
+        description:
+          "Har bir savolni tekshirib, faqat o'zgarganlarini tuzating va yuboring.",
+        action: { label: "Bekor qilish", onClick: () => ed.undo() },
+        duration: 10_000,
+      },
+    );
+  };
+
+  // bog'langan shakl («Bino»): boshlanmagan, bo'sh hisobot ochilganda oldingi ma'lumot o'zi qo'yiladi (avtosaqlash
+  // saqlaydi) — AKM faqat o'zgarganini tuzatib yuboradi (backend docs/org-building-spec.md 5-bo'lim)
+  const autoPrefilled = useRef<string | null>(null);
+  useEffect(() => {
+    if (!prefill?.auto || !template || !ed.working || sub?.status !== "not_started") return;
+    if (autoPrefilled.current === subId) return;
+    autoPrefilled.current = subId;
+    const empty = Object.values(ed.working.values).every((cols) =>
+      Object.values(cols ?? {}).every((v) => v === null || v === undefined || v === ""),
+    );
+    if (!empty) return;
+    const plan = buildPrefill(template, ed.working, prefill);
+    if (plan.cells > 0) applyPlan(plan, true);
+    // applyPlan — har renderda yangi; faqat manba / ishchi nusxa tayyor bo'lganda bir marta
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [prefill, template, ed.working, sub?.status, subId]);
 
   /* ── boshqaruvchi: navbat, qabul shartlari, klaviatura ── */
   const campaigns = useCampaigns();
@@ -506,19 +544,9 @@ export function ReportWorkspace({
   };
 
   const applyPrefill = () => {
-    const plan = prefillPlan;
-    if (!plan) return;
-    const { dynamicRows: dyn, values } = plan;
-    ed.setDynamicRows(dyn, (v) => {
-      for (const k of Object.keys(v)) delete v[k];
-      Object.assign(v, structuredClone(values));
-    });
-    toast.success(`${plan.cells} ta katak oldingi hisobotdan to'ldirildi`, {
-      description: "Har bir savolni tekshirib, o'zgarganlarini tuzating.",
-      action: { label: "Bekor qilish", onClick: () => ed.undo() },
-      duration: 10_000,
-    });
+    if (prefillPlan) applyPlan(prefillPlan, false);
   };
+
 
   const panelContent = (
     <Tabs
@@ -1043,10 +1071,16 @@ export function ReportWorkspace({
               <Button
                 variant="outline"
                 onClick={openPrefill}
-                title={`«${prefill.campaignTitle}» hisobotidagi qiymatlar bilan to'ldirish`}
+                title={
+                  fromOrg
+                    ? "Tashkilotga biriktirilgan bino ma'lumotlari bilan to'ldirish"
+                    : `«${prefill.campaignTitle}» hisobotidagi qiymatlar bilan to'ldirish`
+                }
               >
                 <CopyCheck />{" "}
-                <span className="hidden sm:inline">Oldingi hisobotdan to&apos;ldirish</span>
+                <span className="hidden sm:inline">
+                  {fromOrg ? "Bino ma'lumotlaridan to'ldirish" : "Oldingi hisobotdan to'ldirish"}
+                </span>
                 <span className="sm:hidden">Oldingisidan</span>
               </Button>
             )}

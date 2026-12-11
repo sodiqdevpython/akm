@@ -493,7 +493,7 @@ export function PrefillDialog({
 }: {
   open: boolean;
   onOpenChange: (o: boolean) => void;
-  source: { campaignTitle: string; submittedAt: string } | null;
+  source: { campaignTitle: string; submittedAt: string; kind?: 'report' | 'organization'; note?: string } | null;
   cells: number;
   overwrite: number;
   onConfirm: () => void;
@@ -502,9 +502,14 @@ export function PrefillDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="sm:max-w-md">
         <DialogHeader>
-          <DialogTitle>Oldingi hisobotdan to&apos;ldirish</DialogTitle>
+          <DialogTitle>{source?.kind === 'organization' ? "Bino ma'lumotlaridan to'ldirish" : "Oldingi hisobotdan to'ldirish"}</DialogTitle>
           <DialogDescription>
-            {source ? (
+            {source?.kind === 'organization' ? (
+              <>
+                Tashkilotga biriktirilgan bino ma&apos;lumotlari{source.note ? ` (${source.note}, ${fmtDateTime(source.submittedAt)})` : ''} shu shaklga
+                ko&apos;chiriladi: <b className="text-foreground">{cells}</b> ta katak.
+              </>
+            ) : source ? (
               <>
                 «{source.campaignTitle}» ({fmtDateTime(source.submittedAt)} da yuborilgan) hisobotidagi qiymatlar shu shaklga
                 ko&apos;chiriladi: <b className="text-foreground">{cells}</b> ta katak.

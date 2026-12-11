@@ -267,12 +267,16 @@ def _number(text: str) -> float | None:
 
 
 _AREA = re.compile(r"(\d+(?:[.,]\d+)?)\s*(?:м2|м²|кв\.?\s*м|квм|m2|m²|кв\.?\s*метр)", re.IGNORECASE)
+_FRACTION = re.compile(r"\d\s*/\s*\d")
 _HOUSE = re.compile(r"\d+\s*[a-zа-я]?\s*-?\s*(?:уй|uy)\b", re.IGNORECASE)
 
 
 def area_number(text: str) -> float | None:
     """Maydon: «м2» bilan yozilgan son(lar) — bir nechta bino bo'lsa yig'indisi («12-уй 493 м2 14-уй 590 м2» → 1083);
-    birligi yozilmagan bo'lsa — uy raqamidan («18a-уй») boshqa birinchi son."""
+    birligi yozilmagan bo'lsa — uy raqamidan («18a-уй») boshqa birinchi son. Kasr ko'rinishi («157/1 m²») — noaniq,
+    olinmaydi (`None`)."""
+    if _FRACTION.search(text):
+        return None
     found = [float(x.replace(",", ".")) for x in _AREA.findall(text.replace(" ", " "))]
     if found:
         return sum(found)
@@ -298,6 +302,15 @@ def wifi(text: str) -> bool | None:
     return None
 
 
+def building_area(q: Questionnaire) -> float | None:
+    """Binoning umumiy maydoni (m²): «Бино» bo'limidan, bo'lmasa «Кадастр»dan; gektar m² ga aylantiriladi."""
+    area_text = q.value("Умумий майдон", "Бино") or q.value("Умумий майдон", "Кадастр")
+    area = area_number(area_text)
+    if area and re.search(r"(?<![а-яё])га(?![а-яё])|гектар", area_text, re.IGNORECASE):
+        area *= 10_000  # hujjatdagi gektar — m² ga
+    return area
+
+
 def profile_values(q: Questionnaire, who: Identity) -> dict[str, Any]:
     """Profil yo'li → qiymat (faqat aniqlanganlari). Hudud va tuman nomi bazadagi tashkilotdan qo'yiladi (buyruqda)."""
     values: dict[str, Any] = {}
@@ -307,10 +320,7 @@ def profile_values(q: Questionnaire, who: Identity) -> dict[str, Any]:
         values["profile.address.street"] = re.sub(r"(\d)-\s+(?=\w)", r"\1-", latin(street)).rstrip(" .,")
     if (year := founded_year(q.value("Ташкил этилган йили"))) is not None:
         values["profile.foundedYear"] = year
-    area_text = q.value("Умумий майдон", "Бино") or q.value("Умумий майдон", "Кадастр")
-    area = area_number(area_text)
-    if area and re.search(r"(?<![а-яё])га(?![а-яё])|гектар", area_text, re.IGNORECASE):
-        area *= 10_000  # hujjatdagi gektar — m² ga
+    area = building_area(q)
     if area and round(area) > 0:
         values["profile.building.areaM2"] = round(area)
     seats = _count(q.value("Хона қуввати (ўрин сони)"))
@@ -343,3 +353,62 @@ def image_extension(data: bytes) -> str | None:
     if data.startswith(b"\x89PNG\r\n\x1a\n"):
         return ".png"
     return None
+
+
+# ───────────── «Bino» shakli va savolnoma jadvali (docs/org-building-spec.md 1.2, 3) ─────────────
+
+#: savolnomadagi namuna / bo'sh matnlar — jadvalga olinmaydi
+_PLACEHOLDERS = {"", "matn", "m", "m2", "m²", "ta", "malumot"}
+_YEAR = re.compile(r"(?<!\d)(1[89]\d\d|20\d\d)(?!\d)")
+
+
+def single_year(text: str, today: date | None = None) -> int | None:
+    """Matnda bitta yil bo'lsa — o'sha; yil yo'q yoki bir nechta («1961-1966», «2014-2015 йилларда») — `None`."""
+    last = (today or date.today()).year
+    years = {int(y) for y in _YEAR.findall(text) if 1800 <= int(y) <= last}
+    return years.pop() if len(years) == 1 else None
+
+
+def suitability(text: str) -> str | None:
+    """«Бино ташкилот фаолиятига мос келиши» → «Bino» shaklining 5-qatori. «Мос келади», «ҳа» — Moslashgan;
+    «мос келмайди», «йўқ» — Moslashmagan (bo'shliq va imlo xatosi — «Moskelmaydi», «mos kelamaydi» — farq qilmaydi);
+    «қисман» — aniq javob emas."""
+    key = label_key(text)
+    if "qisman" in key or "kisman" in key:
+        return None
+    if "moskelmaydi" in key or "moskelamaydi" in key or key in {"yoq", "yuq"}:
+        return "Moslashmagan"
+    if key.endswith("moskeladi") or key in {"ha", "xa"}:
+        return "Moslashgan"
+    return None
+
+
+def bino_values(q: Questionnaire, today: date | None = None) -> dict[str, dict[str, Any]]:
+    """Savolnomadan «Bino» shakli qiymatlari — faqat hujjatda aniq yozilgani."""
+    values: dict[str, dict[str, Any]] = {}
+    if (built := single_year(q.value("Қурилган йили"), today)) is not None:
+        values["3.1"] = {"son": built}
+    if (repaired := single_year(q.value("Охирги таъмирланган йил"), today)) is not None:
+        values["3.2"] = {"son": repaired}
+    if fit := suitability(q.value("Бино ташкилот фаолиятига мос келиши")):
+        values["5"] = {"moslashgan": fit}
+    area = building_area(q)
+    if area and round(area, 1) > 0:
+        rounded = round(area, 1)
+        values["7.1"] = {"maydon": int(rounded) if rounded == int(rounded) else rounded}
+    return values
+
+
+def questionnaire_sections(q: Questionnaire) -> list[dict[str, Any]]:
+    """Savolnoma jadvali: bo'limlar va to'ldirilgan qatorlar hujjatdagi tartibda, lotinda."""
+    out: list[dict[str, Any]] = []
+    for title, rows in q.sections.items():
+        kept = []
+        for label, value in rows.items():
+            text = clean(value)
+            if label_key(text) in _PLACEHOLDERS:
+                continue
+            kept.append([latin(clean(label)), latin(text)])
+        if kept:
+            out.append({"title": latin(clean(title)), "rows": kept})
+    return out

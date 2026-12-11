@@ -18,8 +18,8 @@ from django.db import transaction
 
 from apps.core import audit
 from apps.core.models import AuditLog
+from apps.organizations import building, profile, services
 from apps.organizations import building_docs as docs
-from apps.organizations import profile, services
 from apps.organizations.models import Organization, OrganizationPhoto, OrgLevel, PhotoKind, Region
 from apps.organizations.payloads import ORG_OBJECT_TYPE
 from apps.organizations.serializers import OrganizationPatchSerializer
@@ -125,6 +125,7 @@ class Command(BaseCommand):
             org.save(update_fields=fields)
 
         added = self._photos(org, entry.get("photos", []), skipped)
+        form_notes = self._building(org, entry, skipped)
 
         org = Organization.objects.get(pk=org.pk)
         after = profile.flatten(org)
@@ -137,9 +138,28 @@ class Command(BaseCommand):
                 after={**{path: new for path, (_old, new) in changed.items()}, "source": entry.get("source", "")},
             )
         fields_note = ", ".join(path.removeprefix("profile.") for path in changes) or "o'zgarish yo'q"
-        self.stdout.write(f"{org.code or org.pk} {org.short_name}: {fields_note}; +{added} surat")
+        self.stdout.write(f"{org.code or org.pk} {org.short_name}: {fields_note}; +{added} surat{form_notes}")
         for note in skipped:
             self.stdout.write(f"    - tashlab ketildi: {note}")
+
+    def _building(self, org: Organization, entry: dict[str, Any], skipped: list[str]) -> str:
+        """«Bino» shakli qiymatlari va savolnoma jadvali (docs/org-building-spec.md 2-bo'lim). Qaytaradi: qisqa izoh."""
+        notes: list[str] = []
+        source = entry.get("source", "")
+        write = not self.dry_run
+        for code, values in (entry.get("form") or {}).items():
+            if not building.is_linked(code):
+                skipped.append(f"form.{code} (bog'langan shakl emas)")
+                continue
+            changed = building.apply_import(org, code, values, source, write=write)
+            if changed is None:
+                skipped.append(f"form.{code} (qabul qilingan hisobot ma'lumoti bor)")
+            elif changed:
+                notes.append(f"{code}: {', '.join(changed)}")
+        sections = entry.get("questionnaire") or []
+        if sections and building.save_questionnaire(org, source, sections, write=write):
+            notes.append("savolnoma")
+        return f"; {'; '.join(notes)}" if notes else ""
 
     def _organization(self, region: Region, entry: dict[str, Any]) -> Organization | None:
         create = entry.get("create")
