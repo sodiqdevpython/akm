@@ -28,6 +28,11 @@ for _ in $(seq 1 60); do
   sleep 2
 done
 
+say "Yuklangan fayllar papkasi (media) ruxsatlari"
+# external volume `docker volume create` bilan root nomidan yaratiladi, backend esa akm (uid 1000) nomidan ishlaydi:
+# egasi to'g'rilanmasa hech qanday fayl (hisobot biriktirmasi, xodim hujjati, tashkilot surati) yozilmaydi
+dc run --rm --no-deps -u root backend chown -R 1000:1000 /app/media
+
 say "Migratsiyalar"
 dc run --rm --no-deps backend python manage.py migrate --noinput
 
