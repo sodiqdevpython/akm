@@ -1,0 +1,63 @@
+# Tashkilot suratlari (serverda) va bino savolnomalaridan import
+
+Loyiha egasi (2026-12-11): hududlardan kelgan «ЕРП маданият» bino savolnomalaridagi (`resources/<hudud>/…docx`,
+«Маданият ва санъат ташкилотлари … саволномасига 2-илова — Бино ва иншоотлар») ma'lumotlarni tizimga kiritish:
+tizimda maydoni bor ma'lumotlar yoziladi, yo'g'i tashlab ketiladi, rasmlar tashkilot suratlariga joylanadi, tizimda yo'q
+AKM yaratiladi. Birinchi hudud — Andijon.
+
+## 1. Tashkilot surati — serverdagi fayl
+
+Shu paytgacha surat fayli brauzer omborida (`idb:<id>`), bazada faqat havola edi — boshqa foydalanuvchi uni ko'rmaydi.
+
+- `OrganizationPhoto.file` — `MEDIA_ROOT` dagi fayl (`org-photos/<tashkilot>/<sha256>.<kengaytma>`), ixtiyoriy
+  (eski `idb:` / tashqi havolali suratlarda bo'sh).
+- Fayli bor suratning `url` i — `/api/organizations/<id>/photos/<photoId>/file`.
+- `GET /api/organizations/<id>/photos/<photoId>/file` — istalgan rol. Tashkilot qamrovda bo'lmasa (`can_read_org`
+  yolg'on — profil suratlari ham yashiriladi), surat olib tashlangan bo'lsa yoki fayli bo'lmasa — 404. Javob — rasm
+  (`image/jpeg` / `image/png`, `inline`, `X-Content-Type-Options: nosniff`).
+- Frontend `/api/…` havolani `/drf/…` orqali ochadi (`StoredImg`).
+- Profil saqlanganda surat `id` si bilan qaytsa — fayl saqlanib qoladi; ro'yxatdan olib tashlansa — `removed_at`
+  (fayl o'chirilmaydi).
+
+## 2. Import — ikki bosqich
+
+### 2.1. `manage.py extract_buildings <papka> --region <kod> --out <papka>`
+
+Bazaga yozmaydi. Papkadagi `.docx` savolnomalarni o'qiydi (`.doc` — avval Word bilan `.docx` ga o'giriladi) va
+`<out>/manifest.json` + `<out>/images/*` yozadi. Har bir fayl uchun:
+
+- tashkilot: viloyat AKM (fayl nomida «вилоят») yoki nomi bo'yicha (lotinga o'girilgan nom undoshlari, `q→k`, `x→h`)
+  hududdagi tuman/shahar AKM; topilmasa — `create` (shahar/tuman nomi, `Shahar AKM` yoki `Tuman AKM`, kod
+  `d-<hudud>-NN` — bo'sh birinchi raqam);
+- profil qiymatlari (kirilldan lotinga): `profile.fullName`, `profile.address.region` / `district` / `street`,
+  `profile.foundedYear`, `profile.building.areaM2`, `profile.building.seats`, `profile.building.wifi` (3-bo'lim);
+- suratlar: «Бино ҳолатидан фотолавҳалар» qatoridagilar — `exterior`, qolganlari — `interior` (taxmin; manifest
+  qo'lda tuzatiladi, `"skip": true` — olinmaydi).
+
+### 2.2. `manage.py import_buildings <papka> [--dry-run]`
+
+`manifest.json` ni bazaga yozadi. Hammasi bitta tranzaksiyada; `--dry-run` — rejani chiqaradi, hech narsa yozmaydi.
+
+- `create` — `organizations.services.create` (audit `organization.create`); shu kodli tashkilot bor bo'lsa — o'sha olinadi;
+- profil: qiymat `OrganizationPatchSerializer` bilan tekshiriladi (yaroqsizi tashlab ketiladi va hisobotda ko'rsatiladi);
+  foydalanuvchi o'zgartirgan maydonga (shu yo'l `organization.update` / `organization.update_moderated` audit yozuvida
+  bor) tegilmaydi; qolganlari yoziladi. Audit — `organization.import` (o'zgarishlar tarixida «Savolnomadan import»);
+- suratlar: fayl mazmuni rasm bo'lishi shart (JPEG/PNG sarlavhasi); bir tashkilotda bir xil mazmunli (sha256) fayl
+  ikkinchi marta qo'shilmaydi; jami 10 tadan oshmaydi; asosiy surat — tashkilotda asosiysi bo'lmasa birinchi `exterior`;
+- idempotent: ikkinchi marta ishga tushirilsa hech narsa o'zgarmaydi.
+
+## 3. Profil qiymatlari qoidalari (savolnoma → profil)
+
+| Profil | Savolnoma | Qoida |
+|---|---|---|
+| `fullName` | Кадастр → «Тўлиқ номланиши» | «кутубхона» so'zi bo'lmasa (boshqa tashkilot binosi) — sarlavhadagi «(… маркази …)» |
+| `address.region` | — | tashkilot hududining nomi |
+| `address.district` | — | tuman — «X tumani», shahar — «X shahri»; viloyat AKM — savolnomadagi «Туман» |
+| `address.street` | Кадастр → «Манзил» | lotinga, ortiqcha bo'shliqlarsiz |
+| `foundedYear` | «Ташкил этилган йили» | matndagi birinchi 1900…joriy yil oralig'idagi yil |
+| `building.areaM2` | Бино → «Умумий майдон» (bo'lmasa Кадастр) | butun songa yaxlitlanadi |
+| `building.seats` | Хона → «Хона қуввати (ўрин сони)» (bo'lmasa Бино → «Бино қуввати (ўрин сони)») | son bo'lsa |
+| `building.wifi` | «Интернет тури» | «wifi» yozilgan bo'lsa — `true`, «мавжуд эмас» — `false`, boshqasi — yozilmaydi |
+
+Olinmaydiganlar (tizimda maydoni yo'q): kadastr / pasport raqamlari, balans qiymati, kampus, muhandislik tizimlari,
+kameralar, lift, ijara, xonalar; «Масъул шахс» — direktor emas.

@@ -21,6 +21,9 @@ Har bir sessiya tegishli modul bo'limini (+ 2, 5, 6-bo'limlar) o'qib boshlaydi. 
 - Yillik formalar («Модуллар.docx», `kind = form`): `.venv\Scripts\python.exe scripts\build_forms.py` → `fixtures/forms.json`, so'ng `manage.py seed_forms` (idempotent; BINO, MTB, FOND, KADR, FOYD, XIZMAT, KOCHMA). Formalar tuzilmasi faqat `build_forms.py` da o'zgartiriladi;
   bazada e'lon qilingan formaga yangi qator — `upgrade_forms.PATCHES` ga ham yoziladi, `manage.py upgrade_forms` yangi versiya
   qilib e'lon qiladi (deploy o'zi chaqiradi; `docs/templates-spec.md` 7.1)
+- Bino savolnomalari («ЕРП маданият», `resources/<hudud>`) → tashkilot profili va suratlari (`docs/org-import-spec.md`):
+  `manage.py extract_buildings <papka> --region an --out <papka>` (bazaga yozmaydi; manifestni ko'rib tuzatiladi), so'ng
+  `manage.py import_buildings <papka> [--dry-run]` (idempotent; foydalanuvchi o'zgartirgan maydonga tegmaydi). `.doc` — avval Word bilan `.docx`
 - Golden fayllarni frontenddan olish: `.venv\Scripts\python.exe scripts\sync_fixtures.py` (`--check` — faqat tekshirish)
 - Migratsiya tekshiruvi: `.venv\Scripts\python.exe manage.py makemigrations --check --dry-run`
 

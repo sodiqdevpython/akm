@@ -9,6 +9,7 @@ AKMlari (`district`). Tashkilot hech qachon o'chirilmaydi — faqat arxivlanadi 
 
 from __future__ import annotations
 
+from pathlib import PurePosixPath
 from typing import Any
 
 from django.conf import settings
@@ -194,11 +195,18 @@ class ProfileItem(BaseModel):
         ordering = ["position", "id"]
 
 
+def photo_path(instance: OrganizationPhoto, filename: str) -> str:
+    """`org-photos/<tashkilot>/<nom>` — nomni chaqiruvchi beradi (import: mazmun sha256 + kengaytma)."""
+    return f"org-photos/{instance.organization_id}/{PurePosixPath(filename).name}"
+
+
 class OrganizationPhoto(ProfileItem):
-    """Tashkilot surati. `url` — fayl havolasi (fayllarni yuklash xizmati keyingi bosqichda; hozir havola matni)."""
+    """Tashkilot surati. `file` bo'lsa — rasm serverda, `url` = `/api/organizations/<id>/photos/<pk>/file`
+    (docs/org-import-spec.md 1-bo'lim); bo'lmasa `url` — brauzer omboridagi (`idb:…`) yoki tashqi havola."""
 
     organization = models.ForeignKey(Organization, verbose_name="tashkilot", on_delete=models.PROTECT, related_name="photos")
     url = models.CharField("havola", max_length=500)
+    file = models.FileField("fayl", upload_to=photo_path, max_length=300, blank=True)
     caption = models.CharField("izoh", max_length=200, blank=True)
     kind = models.CharField("turi", max_length=16, choices=PhotoKind.choices)
     is_main = models.BooleanField("asosiy surat", default=False)

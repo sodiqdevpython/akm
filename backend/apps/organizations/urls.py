@@ -6,6 +6,7 @@ from .views import (
     OrganizationDetailView,
     OrganizationListView,
     OrganizationMoveView,
+    OrganizationPhotoFileView,
     ProfileRequestDecisionView,
     ProfileRequestListView,
     RegionListView,
@@ -20,4 +21,5 @@ urlpatterns = [
     path("organizations/<int:pk>/archive", OrganizationArchiveView.as_view(), name="organization-archive"),
     path("organizations/<int:pk>/activate", OrganizationActivateView.as_view(), name="organization-activate"),
     path("organizations/<int:pk>/move", OrganizationMoveView.as_view(), name="organization-move"),
+    path("organizations/<int:pk>/photos/<int:photo_id>/file", OrganizationPhotoFileView.as_view(), name="organization-photo-file"),
 ]

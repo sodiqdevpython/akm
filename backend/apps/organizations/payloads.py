@@ -29,6 +29,7 @@ HISTORY_NOTES: dict[str, str | None] = {
     "organization.archive": "Arxivlandi",
     "organization.activate": "Qayta faollashtirildi",
     "organization.move": "Boshqa hududga ko'chirildi",
+    "organization.import": "Savolnomadan import",
 }
 
 

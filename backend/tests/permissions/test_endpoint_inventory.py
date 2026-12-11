@@ -48,6 +48,7 @@ INVENTORY: dict[str, dict[str, object]] = {
     "api/organizations/<int:pk>/archive": {"post": MANAGER},
     "api/organizations/<int:pk>/activate": {"post": MANAGER},
     "api/organizations/<int:pk>/move": {"post": MANAGER},
+    "api/organizations/<int:pk>/photos/<int:photo_id>/file": {"get": ANY_ROLE},
     "api/organizations/profile-requests": {"get": ANY_ROLE},
     "api/organizations/profile-requests/<int:pk>/decision": {"post": MANAGER},
     # 4-bosqich: templates

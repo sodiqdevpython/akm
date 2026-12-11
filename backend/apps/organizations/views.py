@@ -8,7 +8,9 @@ from __future__ import annotations
 from typing import Any
 
 from django.db.models import Q
-from drf_spectacular.utils import extend_schema
+from django.http import FileResponse
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import OpenApiResponse, extend_schema
 from rest_framework import status
 from rest_framework.exceptions import NotFound
 from rest_framework.request import Request
@@ -280,3 +282,29 @@ class ProfileRequestDecisionView(NoStoreMixin, APIView):
         return Response(
             {"request": payloads.profile_request(fresh), "organization": fresh_card(item.organization_id, current_scope(request))}
         )
+
+
+class OrganizationPhotoFileView(NoStoreMixin, APIView):
+    """Serverda saqlangan tashkilot surati (docs/org-import-spec.md 1-bo'lim)."""
+
+    @extend_schema(
+        operation_id="organizations_photo_file",
+        tags=[TAG],
+        description="Surat fayli. Tashkilot qamrovdan tashqarida, surat olib tashlangan yoki fayli yo'q bo'lsa — 404.",
+        responses={
+            (200, "image/jpeg"): OpenApiResponse(response=OpenApiTypes.BINARY, description="Rasm"),
+            401: NOT_AUTHENTICATED,
+            403: ROLE_REQUIRED,
+            404: NOT_FOUND,
+        },
+    )
+    def get(self, request: Request, pk: int, photo_id: int) -> FileResponse:
+        photo = services.photo_for_download(current_scope(request), pk, photo_id)
+        try:
+            handle = photo.file.open("rb")
+        except FileNotFoundError as e:
+            raise NotFound() from e
+        response = FileResponse(handle, content_type=services.photo_mime(photo.file.name))
+        response["Content-Disposition"] = "inline"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response

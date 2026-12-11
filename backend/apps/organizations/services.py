@@ -10,6 +10,7 @@ Kim nimaga haqli ekani: rol — view'dagi `allowed_roles`, tashkilot — `Scope`
 from __future__ import annotations
 
 from collections.abc import Mapping
+from pathlib import PurePosixPath
 from typing import Any
 
 from django.db import transaction
@@ -349,3 +350,27 @@ def move(request: Request, org_id: int, region_id: int) -> Organization:
     org.save(update_fields=["region", "parent"])
     audit.record("organization.move", request=request, obj=org, before=before, after={"regionId": region.pk, "parentId": parent.pk})
     return org
+
+
+# ───────────── suratlar ─────────────
+
+PHOTO_MIME = {".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".png": "image/png"}
+
+
+def photo_url(photo: OrganizationPhoto) -> str:
+    """Serverdagi surat havolasi (profilda `url`)."""
+    return f"/api/organizations/{photo.organization_id}/photos/{photo.pk}/file"
+
+
+def photo_mime(name: str) -> str:
+    return PHOTO_MIME.get(PurePosixPath(name).suffix.lower(), "application/octet-stream")
+
+
+def photo_for_download(scope: Scope, org_id: int, photo_id: int) -> OrganizationPhoto:
+    """Qamrovdan tashqarida (profil suratlari yashiriladi), olib tashlangan yoki fayli yo'q surat — 404."""
+    if not scope.can_read_org(org_id):
+        raise NotFound()
+    photo = OrganizationPhoto.objects.filter(pk=photo_id, organization_id=org_id, removed_at__isnull=True).exclude(file="").first()
+    if photo is None:
+        raise NotFound()
+    return photo
