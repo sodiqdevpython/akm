@@ -349,12 +349,17 @@ def building_area(q: Questionnaire) -> float | None:
     return area
 
 
+def no_answer(text: str) -> bool:
+    """Javob yo'qligini bildiruvchi matn («Мавжуд эмас», «Йўқ», «-») — qiymat emas."""
+    return label_key(text) in {"", "mavjudemas", "mavjudzmas", "yoq", "yuq"}
+
+
 def profile_values(q: Questionnaire, who: Identity) -> dict[str, Any]:
     """Profil yo'li → qiymat (faqat aniqlanganlari). Hudud va tuman nomi bazadagi tashkilotdan qo'yiladi (buyruqda)."""
     values: dict[str, Any] = {}
     if name := full_name(q, who):
         values["profile.fullName"] = name
-    if street := q.value("Манзил", "Кадастр"):
+    if (street := q.value("Манзил", "Кадастр")) and not no_answer(street):
         values["profile.address.street"] = re.sub(r"(\d)-\s+(?=\w)", r"\1-", latin(street)).rstrip(" .,")
     if (year := founded_year(q.value("Ташкил этилган йили"))) is not None:
         values["profile.foundedYear"] = year

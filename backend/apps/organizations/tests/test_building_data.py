@@ -103,6 +103,21 @@ def test_bino_va_kadastr_maydoni_noaniq_bolsa_bosh(tmp_path: Path) -> None:
     assert docs.building_area(q) is None
 
 
+@pytest.mark.parametrize("answer", ["Мавжуд эмас", "Mavjud emas.", "Йўқ", "-"])
+def test_manzil_orniga_javob_yoqligi_yozilmaydi(tmp_path: Path, answer: str) -> None:
+    """«Манзил: Мавжуд эмас» — manzil emas: profilga yozilmaydi (eski manzil ustiga tushmasin)."""
+    q = docs.read(
+        make_docx(
+            tmp_path / "a.docx",
+            "Косонсой туман ахборот-кутубхона маркази",
+            {"Кадастр маълумотлари": [("Манзил", answer)], "Бино маълумотлари": [("Умумий майдон", "160")]},
+        )
+    )
+    values = docs.profile_values(q, docs.Identity("district", place="Kosonsoy"))
+    assert "profile.address.street" not in values
+    assert values["profile.building.areaM2"] == 160
+
+
 def test_toliq_nomdan_yuqori_tashkilot_olib_tashlanadi(coded: Tree, tmp_path: Path) -> None:  # noqa: F811
     """«Alisher Navoiy nomidagi Milliy kutubxona tasarrufidagi … Respublikasi Kosonsoy tumani …» → «Kosonsoy tuman …»."""
     src = tmp_path / "src"

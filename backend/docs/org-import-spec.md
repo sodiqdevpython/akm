@@ -78,7 +78,7 @@ Bazaga yozmaydi. Papkadagi `.docx` savolnomalarni o'qiydi (`.doc` — avval Word
 | `fullName` | sarlavha, so'ng «Тўлиқ номланиши» (kadastr / kampus / bino) | «… ахборот-кутубхона маркази» — faqat ichida shu tashkilotning joy nomi va turi («туман» / «шаҳар»; viloyat AKM — «вилоят») bo'lsa; «Жиззах вилояти» / «Қорақалпоғистон Республикаси» kabi old qism va yuqori tashkilot («Алишер Навоий номидаги Миллий кутубхона тасарруфидаги …», «… марказига қарашли …») olib tashlanadi. Boshqa tashkilot binosi («музей»), turisiz («Галлаорол АКМ») yoki umumiy («Туман АКМ») nom — yozilmaydi |
 | `address.region` | — | tashkilot hududining nomi |
 | `address.district` | — | tuman — «X tumani», shahar — «X shahri»; viloyat AKM — savolnomadagi «Туман» |
-| `address.street` | Кадастр → «Манзил» | lotinga, ortiqcha bo'shliqlarsiz |
+| `address.street` | Кадастр → «Манзил» | lotinga, ortiqcha bo'shliqlarsiz. Javob yo'qligini bildiruvchi matn («Мавжуд эмас», «Йўқ», «-») manzil emas — yozilmaydi |
 | `foundedYear` | «Ташкил этилган йили» | matndagi birinchi 1900…joriy yil oralig'idagi yil |
 | `building.areaM2` | Бино → «Умумий майдон» (bo'lmasa Кадастр) | butun songa yaxlitlanadi; gektarda («га») bo'lsa — m² ga o'giriladi; 0 — yozilmaydi. Noaniq son — kasr («157/1 m²») yoki nuqta / verguldan keyin roppa-rosa 3 raqam («1.252 m²»: 1252 mi, 1,252 mi) — olinmaydi. «Бино»dagi qiymat noaniq yoki 1 m² dan kichik («0.1086 m²» — birlik xatosi) bo'lsa, «Кадастр»dagi umumiy maydon olinadi |
 | `building.seats` | Хона → «Хона қуввати (ўрин сони)» (bo'lmasa Бино → «Бино қуввати (ўрин сони)») | son bo'lsa |
