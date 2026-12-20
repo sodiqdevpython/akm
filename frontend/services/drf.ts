@@ -422,6 +422,11 @@ export async function fetchOrgBuilding(orgId: string): Promise<J> {
   return http('GET', `/organizations/${N(orgId)}/building`);
 }
 
+/** Boshqaruvchi tahriri; javob — fetchOrgBuilding dagi ko'rinish. Versiya eskirgan bo'lsa — DrfError `conflict` */
+export async function updateOrgBuilding(orgId: string, body: unknown): Promise<J> {
+  return http('PATCH', `/organizations/${N(orgId)}/building`, body);
+}
+
 export async function chooseRole(role: Role): Promise<DrfMe> {
   await http('POST', '/auth/role', { role });
   const next = await fetchMe();

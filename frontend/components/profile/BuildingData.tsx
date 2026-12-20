@@ -1,17 +1,28 @@
 "use client";
 
 // Tashkilot profili → «Bino va jihozlar»: tashkilotga biriktirilgan «Bino» shakli ma'lumotlari va import qilingan
-// savolnomalar (backend docs/org-building-spec.md). Faqat o'qish: ma'lumot «Bino» hisoboti qabul qilinganda
-// yangilanadi, yangi «Bino» hisoboti esa shu ma'lumot bilan oldindan to'ldirilgan holda ochiladi.
+// savolnomalar (backend docs/org-building-spec.md). Ma'lumot «Bino» hisoboti qabul qilinganda yangilanadi, yangi
+// «Bino» hisoboti esa shu ma'lumot bilan oldindan to'ldirilgan holda ochiladi. Boshqaruvchi (`canEdit`) uch joyda
+// tahrirlaydi: qo'shimcha maydonlar, shakl qiymatlari, savolnoma — har biri alohida saqlanadi.
 
 import { useEffect, useMemo, useState } from "react";
-import { ChevronDown, FileText, Loader2 } from "lucide-react";
+import { ChevronDown, FileText, Loader2, Pencil, Plus } from "lucide-react";
+import { toast } from "sonner";
 import type { CellValue, ColumnNode, ReportTemplate } from "@/types";
+import { Button } from "@/components/ui/button";
+import { FormEditor, SectionsEditor } from "@/components/profile/BuildingEditor";
 import { cn } from "@/lib/utils";
 import { fmtDateTime } from "@/lib/format";
-import { flattenRows } from "@/lib/validation/model";
+import { getModel } from "@/lib/validation";
+import { cellKind, cellValueType, flattenRows } from "@/lib/validation/model";
 import { useTemplates } from "@/services/hooks";
-import { fetchOrgBuilding, type OrgBuilding } from "@/services/orgBuilding";
+import {
+  fetchOrgBuilding,
+  saveOrgBuilding,
+  type OrgBuilding,
+  type OrgBuildingPatch,
+  type OrgQuestionnaire,
+} from "@/services/orgBuilding";
 
 const FORM_CODE = "BINO";
 
@@ -86,12 +97,72 @@ function Section({
   );
 }
 
+function RowsTable({ section, caption }: { section: OrgQuestionnaire["sections"][number]; caption: string }) {
+  return (
+    <table className="w-full text-[13px]">
+      {caption && (
+        <caption className="bg-[var(--color-subtle)] px-3 py-1.5 text-left text-[12.5px] font-semibold">
+          {caption}
+        </caption>
+      )}
+      <tbody>
+        {section.rows.map(([label, value], j) => (
+          <tr key={j} className="border-t">
+            <th
+              scope="row"
+              className="w-[45%] px-3 py-1.5 text-left align-top font-normal break-words text-muted-foreground"
+            >
+              {label}
+            </th>
+            <td className="px-3 py-1.5 align-top break-words whitespace-pre-line">
+              {value || "—"}
+            </td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  );
+}
+
+function EditButton({
+  onClick,
+  disabled,
+  label,
+  children,
+}: {
+  onClick: () => void;
+  disabled: boolean;
+  label: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <Button
+      variant="outline"
+      size="sm"
+      onClick={onClick}
+      disabled={disabled}
+      aria-label={label}
+      title={disabled ? "Avval ochiq tahrirni saqlang yoki bekor qiling" : undefined}
+      className="shrink-0"
+    >
+      {children ?? (
+        <>
+          <Pencil /> Tahrirlash
+        </>
+      )}
+    </Button>
+  );
+}
+
 export function BuildingData({
   orgId,
   stacked,
+  canEdit,
 }: {
   orgId: string;
   stacked?: boolean;
+  /** boshqaruvchi: tahrirlash va yangi maydon qo'shish */
+  canEdit?: boolean;
 }) {
   // javob qaysi tashkilotniki — boshqa tashkilotga o'tilganda eski ma'lumot ko'rinmaydi (yuklanmoqda holati)
   const [loaded, setLoaded] = useState<{ orgId: string; data: OrgBuilding | null; failed: boolean } | null>(null);
@@ -111,6 +182,34 @@ export function BuildingData({
       alive = false;
     };
   }, [orgId]);
+  // ochiq tahrir: "form" — shakl, "manual" — qo'shimcha maydonlar, aks holda savolnoma id'si (bir vaqtda bittasi)
+  const [editing, setEditing] = useState<string | null>(null);
+  const [busy, setBusy] = useState(false);
+  const save = async (patch: OrgBuildingPatch) => {
+    setBusy(true);
+    try {
+      const next = await saveOrgBuilding(orgId, patch);
+      setLoaded({ orgId, data: next, failed: false });
+      setEditing(null);
+      toast.success("Saqlandi");
+    } catch (e) {
+      // kiritilgani ekranda qoladi — foydalanuvchi qayta urinishi yoki ko'chirib olishi mumkin
+      toast.error(e instanceof Error ? e.message : "Saqlab bo'lmadi", { duration: 8000 });
+    } finally {
+      setBusy(false);
+    }
+  };
+  const cancel = () => {
+    setEditing(null);
+    // boshqa birov o'zgartirgan bo'lishi mumkin (409) — eng yangi holat; kelguncha qayta tahrir ochilmaydi,
+    // aks holda eski mazmun yangi versiya ustiga yozilib ketardi
+    setBusy(true);
+    fetchOrgBuilding(orgId)
+      .then((next) => setLoaded({ orgId, data: next, failed: false }))
+      .catch(() => undefined)
+      .finally(() => setBusy(false));
+  };
+  const locked = editing !== null || busy;
   const current = loaded?.orgId === orgId ? loaded : null;
   const data = current ? current.data : undefined;
   const failed = Boolean(current?.failed);
@@ -132,6 +231,22 @@ export function BuildingData({
       }))
       .filter((r) => r.cols.length > 0 || !r.isLeaf);
   }, [template]);
+  // tahrirda — faqat qo'lda kiritiladigan kataklar (hisoblanadigani emas), turi hisobot jadvalidagi bilan bir xil
+  const formRows = useMemo(() => {
+    if (!template) return [];
+    const model = getModel(template);
+    return rows
+      .map((r) => ({
+        code: r.code,
+        label: r.label,
+        depth: r.depth,
+        isLeaf: r.isLeaf,
+        cells: r.cols
+          .filter((c) => !["computed", "disabled"].includes(cellKind(model, r.code, c.path)))
+          .map((c) => ({ ...c, type: cellValueType(model, r.code, c.path) })),
+      }))
+      .filter((r) => r.cells.length > 0 || !r.isLeaf);
+  }, [template, rows]);
 
   if (data === undefined) {
     return (
@@ -166,28 +281,114 @@ export function BuildingData({
   const sourceText = record
     ? record.source === "report"
       ? `Qabul qilingan «Bino» hisobotidan: «${record.note}»`
-      : `Bino savolnomasidan: ${record.note}`
+      : record.source === "manual"
+        ? `Boshqaruvchi qo'lda kiritgan: ${record.note}`
+        : `Bino savolnomasidan: ${record.note}`
     : null;
+  const manual = data.questionnaires.find((q) => q.manual);
+  const manualSections = manual?.sections.filter((s) => s.rows.length > 0) ?? [];
+  const documents = data.questionnaires.filter((q) => !q.manual);
 
   return (
     <>
+      {(canEdit || manualSections.length > 0) && (
+        <Section
+          stacked={stacked}
+          title="Qo'shimcha maydonlar"
+          description="Shaklda ham, savolnomada ham yo'q ma'lumotlar: nomi va qiymati qo'lda yoziladi."
+        >
+          {editing === "manual" ? (
+            <SectionsEditor
+              manual
+              busy={busy}
+              sections={manualSections}
+              onCancel={cancel}
+              onSave={(sections) =>
+                save({ questionnaire: { id: manual?.id ?? null, version: manual?.version ?? 0, sections } })
+              }
+            />
+          ) : manualSections.length > 0 ? (
+            <>
+              <div className="mb-3 flex items-start justify-between gap-3">
+                <p className="text-[13px] text-muted-foreground">
+                  {manual?.editedBy}
+                  {manual?.editedAt ? ` · ${fmtDateTime(manual.editedAt)}` : ""}
+                </p>
+                {canEdit && (
+                  <EditButton
+                    label="Qo'shimcha maydonlarni tahrirlash"
+                    disabled={locked}
+                    onClick={() => setEditing("manual")}
+                  />
+                )}
+              </div>
+              <div className="overflow-hidden rounded-xl border [&>table:first-child_tr:first-child]:border-t-0">
+                {manualSections.map((s, i) => (
+                  <RowsTable key={i} section={s} caption={s.title} />
+                ))}
+              </div>
+            </>
+          ) : (
+            <div className="flex flex-col items-center gap-3 rounded-xl border border-dashed p-4 text-center text-[13px] text-muted-foreground">
+              Hozircha qo&apos;shimcha maydon yo&apos;q.
+              <EditButton
+                label="Maydon qo'shish"
+                disabled={locked}
+                onClick={() => setEditing("manual")}
+              >
+                <Plus /> Maydon qo&apos;shish
+              </EditButton>
+            </div>
+          )}
+        </Section>
+      )}
+
       <Section
         stacked={stacked}
         title="Bino ma'lumotlari"
         description="«Bino» shakli bo'yicha. Yangi «Bino» hisoboti shu ma'lumotlar bilan oldindan to'ldiriladi; hisobot qabul qilinganda bu yer yangilanadi."
       >
         {record ? (
-          <p className="mb-3 text-[13px] text-muted-foreground">
-            {sourceText}
-            {record.updatedAt
-              ? ` · ${fmtDateTime(record.updatedAt)}`
-              : ""} · {filled} ta qiymat
-          </p>
-        ) : (
-          <p className="mb-3 rounded-xl border border-dashed p-4 text-center text-[13px] text-muted-foreground">
+          <div className="mb-3 flex items-start justify-between gap-3">
+            <p className="text-[13px] text-muted-foreground">
+              {sourceText}
+              {record.updatedAt
+                ? ` · ${fmtDateTime(record.updatedAt)}`
+                : ""} · {filled} ta qiymat
+            </p>
+            {canEdit && template && editing !== "form" && (
+              <EditButton
+                label="Bino ma'lumotlarini tahrirlash"
+                disabled={locked}
+                onClick={() => setEditing("form")}
+              />
+            )}
+          </div>
+        ) : editing !== "form" ? (
+          <div className="mb-3 flex flex-col items-center gap-3 rounded-xl border border-dashed p-4 text-center text-[13px] text-muted-foreground">
             Hali kiritilmagan — birinchi «Bino» hisoboti qabul qilinganda shu
             yerda paydo bo&apos;ladi.
-          </p>
+            {canEdit && template && (
+              <EditButton
+                label="Bino ma'lumotlarini qo'lda kiritish"
+                disabled={locked}
+                onClick={() => setEditing("form")}
+              >
+                <Pencil /> Qo&apos;lda kiritish
+              </EditButton>
+            )}
+          </div>
+        ) : null}
+        {editing === "form" && template && (
+          <FormEditor
+            rows={formRows}
+            values={values}
+            busy={busy}
+            onCancel={cancel}
+            onSave={(next) =>
+              save({ form: { code: FORM_CODE, version: record?.version ?? 0, values: next } })
+            }
+          />
         )}
         {record && !template && (
           <dl className="grid gap-1 text-[13.5px]">
@@ -203,7 +404,7 @@ export function BuildingData({
             )}
           </dl>
         )}
-        {record && template && (
+        {record && template && editing !== "form" && (
           <div className="overflow-hidden rounded-xl border">
             <table className="w-full text-[13.5px]">
               <tbody>
@@ -272,18 +473,18 @@ export function BuildingData({
         )}
       </Section>
 
-      {data.questionnaires.length > 0 && (
+      {documents.length > 0 && (
         <Section
           stacked={stacked}
           title="Bino savolnomasi"
           description="Hududdan kelgan savolnoma — hujjatda qanday yozilgan bo'lsa, shunday (faqat to'ldirilgan qatorlar)."
         >
           <div className="space-y-3">
-            {data.questionnaires.map((q) => (
+            {documents.map((q) => (
               <details
-                key={q.source}
+                key={q.id}
                 className="group rounded-xl border"
-                open={data.questionnaires.length === 1}
+                open={documents.length === 1}
               >
                 <summary className="flex cursor-pointer list-none items-center gap-2 px-3 py-2.5 text-[13.5px] font-medium">
                   <FileText className="size-4 shrink-0 text-muted-foreground" />
@@ -294,31 +495,42 @@ export function BuildingData({
                   <ChevronDown className="size-4 shrink-0 text-muted-foreground transition-transform group-open:rotate-180" />
                 </summary>
                 <div className="border-t">
-                  {q.sections.map((s, i) => (
-                    <table
-                      key={`${s.title}-${i}`}
-                      className="w-full text-[13px]"
-                    >
-                      <caption className="bg-[var(--color-subtle)] px-3 py-1.5 text-left text-[12.5px] font-semibold">
-                        {s.title || "Bo'limsiz"}
-                      </caption>
-                      <tbody>
-                        {s.rows.map(([label, value], j) => (
-                          <tr key={j} className="border-t">
-                            <th
-                              scope="row"
-                              className="w-[45%] px-3 py-1.5 text-left align-top font-normal text-muted-foreground"
-                            >
-                              {label}
-                            </th>
-                            <td className="px-3 py-1.5 align-top break-words whitespace-pre-line">
-                              {value}
-                            </td>
-                          </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  ))}
+                  {editing !== q.id && (canEdit || q.editedAt) && (
+                    <div className="flex items-center justify-between gap-3 px-3 py-2">
+                      <p className="text-[12.5px] text-muted-foreground">
+                        {q.editedAt
+                          ? `Tahrirlangan: ${q.editedBy ?? ""} · ${fmtDateTime(q.editedAt)}`
+                          : ""}
+                      </p>
+                      {canEdit && (
+                        <EditButton
+                          label={`${q.source} savolnomasini tahrirlash`}
+                          disabled={locked}
+                          onClick={() => setEditing(q.id)}
+                        />
+                      )}
+                    </div>
+                  )}
+                  {editing === q.id ? (
+                    <div className="p-3">
+                      <SectionsEditor
+                        busy={busy}
+                        sections={q.sections}
+                        onCancel={cancel}
+                        onSave={(sections) =>
+                          save({ questionnaire: { id: q.id, version: q.version, sections } })
+                        }
+                      />
+                    </div>
+                  ) : (
+                    q.sections.map((s, i) => (
+                      <RowsTable
+                        key={`${s.title}-${i}`}
+                        section={s}
+                        caption={s.title || "Bo'limsiz"}
+                      />
+                    ))
+                  )}
                 </div>
               </details>
             ))}

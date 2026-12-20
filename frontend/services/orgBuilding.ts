@@ -1,9 +1,9 @@
 /**
  * Tashkilotga biriktirilgan bino ma'lumotlari (backend `docs/org-building-spec.md`): «Bino» shakli qiymatlari —
- * savolnoma importidan yoki qabul qilingan «Bino» hisobotidan — va import qilingan savolnomalar jadvali.
- * Faqat o'qiladi; o'zgarishi — «Bino» hisoboti orqali (yangi hisobot shu ma'lumot bilan oldindan to'ldiriladi).
+ * savolnoma importidan, qabul qilingan «Bino» hisobotidan yoki boshqaruvchi tahriridan — va savolnomalar jadvali
+ * («Qo'shimcha maydonlar» ham shu yerda). Yangi «Bino» hisoboti shu ma'lumot bilan oldindan to'ldiriladi.
  *
- * DRF rejimida — `GET /api/organizations/{id}/building`; lokal (demo) rejimda ma'lumot yo'q (`null`).
+ * DRF rejimida — `GET` / `PATCH /api/organizations/{id}/building` (tahrir — faqat boshqaruvchi); lokal (demo) rejimda ma'lumot yo'q (`null`).
  */
 
 import type { ValueGrid } from "@/types";
@@ -11,16 +11,23 @@ import * as drf from "./drf";
 
 export interface OrgFormData {
   values: ValueGrid;
-  /** `import` — savolnomadan, `report` — qabul qilingan hisobotdan */
-  source: "import" | "report";
-  /** manba nomi: savolnoma fayli yoki «Hisobot yuborish» nomi */
+  /** `import` — savolnomadan, `report` — qabul qilingan hisobotdan, `manual` — boshqaruvchi tahrirlagan */
+  source: "import" | "report" | "manual";
+  /** manba nomi: savolnoma fayli, «Hisobot yuborish» nomi yoki tahrirlagan boshqaruvchi */
   note: string;
   submissionId: string | null;
   updatedAt: string | null;
+  version: number;
 }
 
 export interface OrgQuestionnaire {
+  id: string;
+  version: number;
   source: string;
+  /** boshqaruvchi qo'shgan «Qo'shimcha maydonlar» */
+  manual: boolean;
+  editedBy: string | null;
+  editedAt: string | null;
   updatedAt: string | null;
   sections: { title: string; rows: [string, string][] }[];
 }
@@ -35,4 +42,21 @@ export async function fetchOrgBuilding(
 ): Promise<OrgBuilding | null> {
   if (!drf.DRF_ENABLED) return null;
   return (await drf.fetchOrgBuilding(orgId)) as unknown as OrgBuilding;
+}
+
+/** Yozuv to'liq almashtiriladi; `version` — o'qilgan versiya (yozuv yo'q bo'lsa 0), `id: null` — «Qo'shimcha maydonlar» */
+export interface OrgBuildingPatch {
+  form?: { code: string; version: number; values: ValueGrid };
+  questionnaire?: {
+    id: string | null;
+    version: number;
+    sections: OrgQuestionnaire["sections"];
+  };
+}
+
+export async function saveOrgBuilding(
+  orgId: string,
+  patch: OrgBuildingPatch,
+): Promise<OrgBuilding> {
+  return (await drf.updateOrgBuilding(orgId, patch)) as unknown as OrgBuilding;
 }

@@ -153,12 +153,16 @@ class Command(BaseCommand):
                 continue
             changed = building.apply_import(org, code, values, source, write=write)
             if changed is None:
-                skipped.append(f"form.{code} (qabul qilingan hisobot ma'lumoti bor)")
+                skipped.append(f"form.{code} (qabul qilingan hisobot yoki boshqaruvchi kiritgan ma'lumot bor)")
             elif changed:
                 notes.append(f"{code}: {', '.join(changed)}")
         sections = entry.get("questionnaire") or []
-        if sections and building.save_questionnaire(org, source, sections, write=write):
-            notes.append("savolnoma")
+        if sections:
+            saved = building.save_questionnaire(org, source, sections, write=write)
+            if saved is None:
+                skipped.append("savolnoma (boshqaruvchi tahrirlagan)")
+            elif saved:
+                notes.append("savolnoma")
         return f"; {'; '.join(notes)}" if notes else ""
 
     def _organization(self, region: Region, entry: dict[str, Any]) -> Organization | None:

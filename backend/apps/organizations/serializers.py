@@ -11,10 +11,13 @@ from collections.abc import Mapping
 from typing import Any
 
 from django.utils import timezone
+from drf_spectacular.types import OpenApiTypes
+from drf_spectacular.utils import extend_schema_field
 from rest_framework import serializers
 
 from apps.core.serializers import UzSerializer
 
+from .building import LINKED_FORMS
 from .models import MobilePointKind, OrgLevel, OrgStatus, OrgType, PhotoKind, RequestStatus
 from .profile import SOCIAL_KEYS
 
@@ -465,3 +468,93 @@ class ProfileUpdateResultSerializer(serializers.Serializer):
 class DecisionResultSerializer(serializers.Serializer):
     request = ProfileRequestSerializer()
     organization = OrganizationCardSerializer()
+
+
+# ───────────── «Bino va jihozlar» tahriri (docs/org-building-spec.md 4.2) ─────────────
+
+MAX_SECTIONS = 50
+MAX_ROWS = 500
+MAX_VALUE = 5000
+MAX_CELLS = 2000
+
+
+@extend_schema_field(OpenApiTypes.OBJECT)
+class FormValuesField(serializers.Field):
+    """Shakl qiymatlari: `{qator kodi: {ustun yo'li: qiymat}}`. Qiymat — matn, son, mantiqiy, matnlar ro'yxati yoki `null`."""
+
+    default_error_messages = {
+        "invalid": "Qiymatlar {qator: {ustun: qiymat}} ko'rinishida bo'lishi kerak",
+        "too_long": "Matn {max} belgidan oshmasligi kerak",
+        "too_many": "Qiymatlar soni {max} tadan oshmasligi kerak",
+    }
+
+    def to_internal_value(self, data: Any) -> dict[str, dict[str, Any]]:
+        if not isinstance(data, Mapping):
+            self.fail("invalid")
+        cells = 0
+        for row, cols in data.items():
+            if not isinstance(cols, Mapping) or len(str(row)) > 32:
+                self.fail("invalid")
+            for col, value in cols.items():
+                cells += 1
+                texts = value if isinstance(value, list) else [value] if isinstance(value, str) else []
+                if len(str(col)) > 100 or not (value is None or isinstance(value, (str, int, float, bool, list))):
+                    self.fail("invalid")
+                if any(not isinstance(text, str) for text in texts):
+                    self.fail("invalid")
+                if sum(len(text) for text in texts) > MAX_VALUE:
+                    self.fail("too_long", max=MAX_VALUE)
+        if cells > MAX_CELLS:
+            self.fail("too_many", max=MAX_CELLS)
+        return {str(row): dict(cols) for row, cols in data.items()}
+
+    def to_representation(self, value: Any) -> Any:
+        return value
+
+
+class BuildingFormPatchSerializer(PatchMixin, UzSerializer):
+    always_required = ("code", "version", "values")
+    code = serializers.ChoiceField(choices=LINKED_FORMS, help_text="Bog'langan shakl kodi")
+    version = serializers.IntegerField(min_value=0, help_text="Mijoz o'qigan versiya; yozuv yo'q bo'lsa — 0")
+    values = FormValuesField(help_text="Barcha qiymatlar: yuborilmagan katak olib tashlanadi")
+
+
+class BuildingSectionSerializer(PatchMixin, UzSerializer):
+    always_required = ("title", "rows")
+    title = serializers.CharField(max_length=200, allow_blank=True)
+    rows = serializers.ListField(
+        child=serializers.ListField(child=serializers.CharField(max_length=MAX_VALUE, allow_blank=True), min_length=2, max_length=2),
+        help_text="[[maydon nomi, qiymati], …] — ikkalasi ham matn",
+    )
+
+    def validate_rows(self, rows: list[list[str]]) -> list[list[str]]:
+        for label, value in rows:
+            if value and not label:
+                raise serializers.ValidationError("Maydon nomini kiriting")
+            if len(label) > 300:
+                raise serializers.ValidationError("Maydon nomi 300 belgidan oshmasligi kerak")
+        return rows
+
+
+class BuildingQuestionnairePatchSerializer(PatchMixin, UzSerializer):
+    always_required = ("id", "version", "sections")
+    id = serializers.IntegerField(min_value=1, allow_null=True, help_text="null — «Qo'shimcha maydonlar» yozuvi yaratiladi")
+    version = serializers.IntegerField(min_value=0, help_text="Mijoz o'qigan versiya; yozuv yo'q bo'lsa — 0")
+    sections = BuildingSectionSerializer(many=True)
+
+    def validate_sections(self, sections: list[dict[str, Any]]) -> list[dict[str, Any]]:
+        if len(sections) > MAX_SECTIONS:
+            raise serializers.ValidationError(f"Bo'limlar soni {MAX_SECTIONS} tadan oshmasligi kerak")
+        if sum(len(section["rows"]) for section in sections) > MAX_ROWS:
+            raise serializers.ValidationError(f"Maydonlar soni {MAX_ROWS} tadan oshmasligi kerak")
+        return sections
+
+
+class BuildingDataPatchSerializer(PatchMixin, UzSerializer):
+    form = BuildingFormPatchSerializer()
+    questionnaire = BuildingQuestionnairePatchSerializer()
+
+    def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
+        if not attrs:
+            raise serializers.ValidationError("O'zgarish yuborilmadi: `form` yoki `questionnaire` kerak")
+        return attrs

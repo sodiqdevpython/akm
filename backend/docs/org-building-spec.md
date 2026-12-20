@@ -5,6 +5,9 @@ tashkilotning o'ziga ham biriktiriladi va tashkilot sahifasida ko'rinadi. Admin 
 shaklini oldingi ma'lumotlar bilan to'ldirilgan holda ochadi, faqat o'zgarganini tuzatib yuboradi. Avval import qilingan
 savolnomalar shu tartibga o'tkaziladi.
 
+Loyiha egasi (2026-12-20): boshqaruvchi «Bino va jihozlar» bo'limini qo'lda tahrirlay oladi va yangi maydon qo'sha
+oladi; yangi maydon — qo'lda yoziladigan matn (1.3, 4.2).
+
 ## 1. Ma'lumotlar
 
 ### 1.1. Tashkilotga biriktirilgan shakl qiymatlari — `OrganizationFormData`
@@ -15,8 +18,9 @@ savolnomalar shu tartibga o'tkaziladi.
   saqlanmaydi: suratlar tashkilot suratlarida turadi.
 - `source`:
   - `import` — savolnomadan;
-  - `report` — qabul qilingan hisobotdan.
-- `note` — manba nomi (fayl yoki e'lon nomi), `submission_id` — hisobot (faqat `report`; bog'liqlik yo'nalishi uchun
+  - `report` — qabul qilingan hisobotdan;
+  - `manual` — boshqaruvchi qo'lda tahrirlagan.
+- `note` — manba nomi (fayl yoki e'lon nomi; `manual` — tahrirlagan boshqaruvchining ismi), `submission_id` — hisobot (faqat `report`; bog'liqlik yo'nalishi uchun
   tashqi kalit emas, son).
 - Yozish faqat `organizations/building.py` orqali, audit `organization.form_data` bilan. Bu yozuv tashkilot profilining
   «O'zgarishlar tarixi»da ko'rsatilmaydi.
@@ -27,16 +31,28 @@ savolnomalar shu tartibga o'tkaziladi.
 - `sections` — `[{"title": bo'lim, "rows": [[qator, qiymat], …]}]`, hujjatdagi tartibda.
 - Matn lotinga o'giriladi. Bo'sh qatorlar va namuna matnlari tashlanadi: «-», «матн», «Маълумот» sarlavha qatori.
 - Bir tashkilotda bir nechta bino (fayl) bo'lsa, hammasi saqlanadi.
+- `edited_by`, `edited_at` — boshqaruvchi tahrirlagan bo'lsa: kim va qachon (import qilingan holatida — bo'sh).
+
+### 1.3. Qo'shimcha maydonlar
+
+- Boshqaruvchi qo'shgan, hujjatda ham, shaklda ham yo'q maydonlar: nomi va qiymati — erkin matn. Faqat shu
+  tashkilotga tegishli.
+- Alohida jadval emas: `BuildingQuestionnaire` yozuvi, `source = "Qo'lda kiritilgan"` (`building.MANUAL_SOURCE`),
+  tashkilotda bittadan ko'p emas. Savolnomasi yo'q tashkilotda ham ochiladi.
 
 ## 2. Yangilanish qoidalari
 
-1. Savolnoma importi (`import_buildings`) bog'langan shaklga qiymat yozadi, faqat yozuvning manbasi `report`
-   bo'lmasa. Qabul qilingan hisobot savolnomadan yangiroq va ishonchliroq deb hisoblanadi. Import o'z qiymatlarini
+1. Savolnoma importi (`import_buildings`) bog'langan shaklga qiymat yozadi, faqat yozuvning manbasi `report` yoki
+   `manual` bo'lmasa. Qabul qilingan hisobot va boshqaruvchi yozgani savolnomadan ishonchliroq deb hisoblanadi. Import o'z qiymatlarini
    ustiga yozadi (birlashtiradi). Qayta import hech narsani o'zgartirmaydi.
 2. Bog'langan shakldagi hisobot qabul qilinganda (`submissions.transitions._accept`) tashkilot yozuvi shu hisobotning
    qiymatlari bilan almashtiriladi: `source = report`. Fayl ustunlari va bo'sh qiymatlar olinmaydi. Amal bilan bitta
    tranzaksiyada.
+   Yozuv `manual` bo'lsa ham almashtiriladi: qabul qilingan hisobot — yangiroq.
 3. Savolnoma yozuvi har importda faylning joriy mazmuni bilan yangilanadi (o'zgarmagan bo'lsa — tegilmaydi).
+   Boshqaruvchi tahrirlagan yozuvga (`edited_at` bor) import tegmaydi va buni chiqishda aytadi.
+4. Boshqaruvchi tahriri (4.2) yozuvni to'liq almashtiradi. Oldingi va keyingi mazmun audit jurnalida to'liq qoladi —
+   olib tashlangan maydon ham yo'qolmaydi. Mazmun o'zgarmagan bo'lsa — hech narsa yozilmaydi.
 
 ## 3. Savolnoma → «Bino» shakli (faqat hujjatda aniq yozilgani)
 
@@ -53,17 +69,57 @@ asosiy binodan olinadi (`docs/org-import-spec.md`).
 
 ## 4. API
 
+### 4.1. O'qish
+
 `GET /api/organizations/{id}/building` — istalgan rol; tashkilot qamrovda bo'lmasa (`can_read_org` yolg'on) — 404.
 
 ```json
 {
-  "forms": {"BINO": {"values": {…}, "source": "import", "note": "…docx", "updatedAt": "…"}},
-  "questionnaires": [{"source": "…docx", "updatedAt": "…", "sections": [{"title": "…", "rows": [["…", "…"]]}]}]
+  "forms": {"BINO": {"values": {…}, "source": "import", "note": "…docx", "updatedAt": "…", "version": 1}},
+  "questionnaires": [{"id": "7", "version": 1, "source": "…docx", "manual": false, "editedBy": null, "editedAt": null,
+                      "updatedAt": "…", "sections": [{"title": "…", "rows": [["…", "…"]]}]}]
 }
 ```
 
-Frontend: tashkilot sahifasi, «Bino va jihozlar» bo'limi. Shakl qatorlari nomlari joriy e'lon qilingan «Bino»
-shaklidan olinadi; savolnoma — bo'limlar bo'yicha jadval.
+`manual` — «Qo'shimcha maydonlar» yozuvi (1.3).
+
+### 4.2. Tahrirlash
+
+`PATCH /api/organizations/{id}/building` — faqat boshqaruvchi. Javob — 4.1 dagi to'liq ko'rinish. Tanada ikkitadan
+kamida bittasi (ikkalasi bo'lsa — bitta tranzaksiyada):
+
+```json
+{
+  "form": {"code": "BINO", "version": 1, "values": {"7.1": {"maydon": 443.6}}},
+  "questionnaire": {"id": "7", "version": 1, "sections": [{"title": "…", "rows": [["nomi", "qiymati"]]}]}
+}
+```
+
+- `form` — bog'langan shakl qiymatlari to'liq (yuborilmagan katak — olib tashlangan). `code` — faqat bog'langan shakl.
+  `version` — mijoz o'qigan versiya, yozuv yo'q bo'lsa — `0`. Qiymat — matn, son, mantiqiy yoki matnlar ro'yxati;
+  bo'sh qiymat saqlanmaydi. Natija: `source = manual`, `note` — boshqaruvchining ismi, `submission_id` — bo'sh.
+- `questionnaire` — yozuvning to'liq mazmuni. `id: null` va `version: 0` — «Qo'shimcha maydonlar» yozuvi yaratiladi
+  (bor bo'lsa — 409 `conflict`). Maydon nomi va qiymati — matn. Nomi ham, qiymati ham bo'sh qator va nomsiz bo'sh
+  bo'lim tashlanadi; qiymati bor, nomi yo'q qator — 400. Nomi bor, qiymati bo'sh qator saqlanadi.
+- Chegaralar: 50 bo'lim, jami 500 qator, bo'lim nomi 200, maydon nomi 300, qiymat 5000 belgi.
+- Xatolar tartibi: rol (403) → tashkilot / yozuv (404; boshqa tashkilotning savolnomasi ham 404) → tana (400) →
+  `version` (409 `conflict`).
+- Shakl ustunining turi (son / ro'yxat) serverda tekshirilmaydi (`organizations` shakllarni bilmaydi): mijoz sonli
+  ustunga faqat son, ro'yxatli ustunga faqat variantlardan birini yuboradi, aks holda oldindan to'ldirilgan hisobot
+  katagi yaroqsiz bo'lib qoladi.
+- Audit: `organization.form_data`, `organization.questionnaire` — kim, oldingi va keyingi mazmun bilan.
+
+### 4.3. Sahifa
+
+Tashkilot sahifasi, «Bino va jihozlar» bo'limi. Shakl qatorlari nomlari joriy e'lon qilingan «Bino» shaklidan olinadi;
+savolnoma — bo'limlar bo'yicha jadval. Boshqaruvchida uch joyda «Tahrirlash»:
+
+- «Qo'shimcha maydonlar» — nomi va qiymati qo'lda yoziladi, «Maydon qo'shish»; boshqa rollarda faqat to'ldirilgan bo'lsa
+  ko'rinadi;
+- «Bino ma'lumotlari» (shakl) — son, ro'yxat va matn kataklari;
+- har bir savolnoma — maydon nomi va qiymati matn, maydon va bo'lim qo'shish, maydonni olib tashlash.
+
+AKM va rahbar faqat o'qiydi.
 
 ## 5. Hisobotni oldindan to'ldirish
 
@@ -87,4 +143,10 @@ o'zgarganini tuzating». Boshqa shakllarda — avvalgidek, faqat tugma.
 - `prefill-source`: oldingi hisobot bo'lmasa — tashkilot yozuvi (`kind = organization`, `auto = true`); ikkalasi bo'lsa —
   yangisi; bog'lanmagan shaklda `auto = false` va tashkilot yozuvi ishlatilmaydi.
 - `GET /organizations/{id}/building`: qamrovda — 200; qamrovdan tashqarida — 404; tizimga kirmagan — 401.
+- `PATCH …/building` (4.2): faqat boshqaruvchi (AKM, rahbar — 403); qiymat va qatorlar almashadi, manba `manual`,
+  audit oldingi mazmun bilan; «Qo'shimcha maydonlar» yaratiladi va ikkinchisi yaratilmaydi; eskirgan `version` — 409,
+  hech narsa yozilmaydi; boshqa tashkilot savolnomasi — 404; nomsiz qiymat, noma'lum kalit, bog'lanmagan shakl, chegaradan
+  oshish — 400; o'zgarishsiz saqlash — audit va versiya o'zgarmaydi.
+- tahrirlangan yozuvlarga qayta import tegmaydi; hisobot qabul qilinsa, `manual` yozuv ham almashadi; `manual` yozuv
+  yangi «Bino» hisobotini oldindan to'ldiradi.
 - savolnoma → shakl qoidalari (3-bo'lim): bitta yil / oraliq, «мос келади» / «қисман», maydon.

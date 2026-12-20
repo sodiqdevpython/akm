@@ -47,7 +47,7 @@ tugmasi YO'Q). Testlar shu hujjatdan yoziladi.
   (`services.check_type`). Audit: `organization.update` — o'zgargan maydonlar (`before`/`after`); o'zgarishsiz — yozilmaydi.
 - **Amallar:** «Arxivlash», «Faollashtirish» — `services.set_status` orqali (qoidalari bilan; rad etilsa — xabar, boshqalari
   davom etadi).
-- **Qo'shish va ko'chirish admin'da yo'q** — saytdagi «Tashkilotlar reestri» sahifasida (qoidalar o'sha yerda).
+- **Qo'shish va ko'chirish admin'da yo'q** — saytdagi «Tashkilotlar» sahifasida (qoidalar o'sha yerda).
 
 ## 3. Faqat o'qish bo'limlari
 

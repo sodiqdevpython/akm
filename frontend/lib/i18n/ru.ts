@@ -13,7 +13,7 @@ export const ru: Partial<Record<keyof typeof uzLatn, string>> = {
   'nav.templates': 'Конструктор',
   'nav.settings': 'Правила и баллы',
   'nav.statistics': 'Статистика',
-  'nav.organizations': 'Реестр организаций',
+  'nav.organizations': 'Организации',
   'nav.rating': 'Рейтинг',
   'nav.leaderDashboard': 'Панель республики',
   'nav.compare': 'Сравнение',

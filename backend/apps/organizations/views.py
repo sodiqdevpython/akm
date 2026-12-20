@@ -26,6 +26,7 @@ from apps.core.scope import Scope
 from . import building, payloads, services
 from .models import OrgStatus, ProfileChangeRequest, Region
 from .serializers import (
+    BuildingDataPatchSerializer,
     DecisionResultSerializer,
     DecisionSerializer,
     MoveSerializer,
@@ -313,6 +314,8 @@ class OrganizationPhotoFileView(NoStoreMixin, APIView):
 class OrganizationBuildingView(NoStoreMixin, APIView):
     """Tashkilot binosi ma'lumotlari: biriktirilgan shakl qiymatlari va savolnomalar (docs/org-building-spec.md)."""
 
+    allowed_roles = {"GET": None, "PATCH": (Role.MANAGER,)}
+
     @extend_schema(
         operation_id="organizations_building",
         tags=[TAG],
@@ -321,4 +324,27 @@ class OrganizationBuildingView(NoStoreMixin, APIView):
         responses={200: OpenApiTypes.OBJECT, 401: NOT_AUTHENTICATED, 403: ROLE_REQUIRED, 404: NOT_FOUND},
     )
     def get(self, request: Request, pk: int) -> Response:
+        return Response(building.payload(current_scope(request), pk))
+
+    @extend_schema(
+        operation_id="organizations_building_update",
+        tags=[TAG],
+        description="Boshqaruvchi tahriri: «Bino» shakli qiymatlari (`form`) va / yoki savolnoma mazmuni (`questionnaire`) to'liq "
+        "almashtiriladi. `id: null` — «Qo'shimcha maydonlar» yozuvi yaratiladi. `version` — mijoz o'qigan versiya (yozuv yo'q "
+        "bo'lsa 0). Javob — `GET` dagi ko'rinish.",
+        request=BuildingDataPatchSerializer,
+        responses={
+            200: OpenApiTypes.OBJECT,
+            400: VALIDATION_ERROR,
+            401: NOT_AUTHENTICATED,
+            403: MANAGER_ONLY,
+            404: NOT_FOUND,
+            409: error("Ma'lumot boshqa foydalanuvchi tomonidan o'zgartirilgan (`conflict`)"),
+        },
+    )
+    def patch(self, request: Request, pk: int) -> Response:
+        building.ensure_exists(pk)
+        body = BuildingDataPatchSerializer(data=request.data)
+        body.is_valid(raise_exception=True)
+        building.edit(request, pk, body.validated_data)
         return Response(building.payload(current_scope(request), pk))

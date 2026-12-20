@@ -125,6 +125,9 @@ export function ProfileEditor({
   const pending = moderation.filter((m) => m.orgId === org.id && m.status === 'pending');
   const pendingFields = new Set(pending.map((p) => p.field as string));
   const [active, setActive] = useState<SectionId>('basic');
+  // «Bino» ma'lumotlari birinchi ochilgandan keyin boshqa tabda ham joyida turadi — saqlanmagan tahrir yo'qolmasin
+  const [buildingOpened, setBuildingOpened] = useState(false);
+  if (active === 'building' && !buildingOpened) setBuildingOpened(true);
   const tabsId = useId();
   // tablar: o'q tugmalari, Home/End — fokus va tanlov birga ko'chadi
   const onTabKey = (e: KeyboardEvent<HTMLElement>) => {
@@ -510,7 +513,6 @@ export function ProfileEditor({
           )}
 
           {active === 'building' && (
-            <>
             <Block stacked={stacked} title="Bino va jihozlar" description="Statistik hisobotlardagi moddiy-texnik baza ko'rsatkichlari bilan solishtiriladi.">
               <Grid>
                 {(
@@ -534,8 +536,11 @@ export function ProfileEditor({
                 <Switch aria-label="Wi-Fi mavjud" disabled={readOnly} checked={Boolean(draft.profile.building.wifi)} onCheckedChange={(v) => set((d) => (d.profile.building.wifi = v))} />
               </label>
             </Block>
-            <BuildingData orgId={org.id} stacked={stacked} />
-            </>
+          )}
+          {buildingOpened && (
+            <div hidden={active !== 'building'}>
+              <BuildingData orgId={org.id} stacked={stacked} canEdit={Boolean(bypassModeration) && !readOnly} />
+            </div>
           )}
 
           {active === 'social' && (

@@ -313,7 +313,7 @@ export function OrgRegistry({ readOnly }: { readOnly?: boolean }) {
     <div className="space-y-6">
       {/* boshqa sahifalar bilan bir xil ritm: ko'rinadigan sarlavha + izoh */}
       <PageHeader
-        title="Tashkilotlar reestri"
+        title="Tashkilotlar"
         description={`Milliy kutubxona · ${totals.regions} hududiy AKM · ${totals.districts} tuman (shahar) AKM — jami ${totals.regions + totals.districts} monitoring obyekti`}
         className="mb-0"
       />
@@ -321,7 +321,7 @@ export function OrgRegistry({ readOnly }: { readOnly?: boolean }) {
         {!readOnly && (
           <LineTabsList className="mb-6">
             <LineTabsTrigger value="registry">
-              <Building2 className="size-4" /> Reestr
+              <Building2 className="size-4" /> Ro&apos;yxat
             </LineTabsTrigger>
             <LineTabsTrigger value="moderation">
               <ShieldCheck className="size-4" /> Moderatsiya
@@ -896,7 +896,7 @@ function CreateOrgDialog({ onClose, onCreated }: { onClose: () => void; onCreate
       <DialogContent className="gap-0 overflow-hidden p-0 sm:max-w-[600px]">
         <DialogHeader className="border-b px-6 py-5 pr-16">
           <DialogTitle>Yangi tashkilot</DialogTitle>
-          <DialogDescription>Tuman (shahar) AKM reestrga qo&apos;shiladi va keyingi hisobot yuborishlarda qatnashadi.</DialogDescription>
+          <DialogDescription>Tuman (shahar) AKM ro&apos;yxatga qo&apos;shiladi va keyingi hisobot yuborishlarda qatnashadi.</DialogDescription>
         </DialogHeader>
         <div className="border-b bg-[var(--color-subtle)] px-6 py-3.5">
           <Stepper steps={['Nomlanishi', 'Turi va hudud']} current={step} />

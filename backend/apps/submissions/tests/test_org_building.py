@@ -91,7 +91,32 @@ def test_qabul_qilish_import_yozuvini_almashtiradi(
     assert "9" not in record.values  # hisobot qiymatlari bilan almashtiriladi (birlashtirilmaydi)
 
 
+def test_qabul_qilish_qolda_tahrirni_ham_almashtiradi(
+    manager: APIClient, district_akm: APIClient, world: World, bino: Any, bino_campaign: dict[str, Any]
+) -> None:
+    pk = sub_id(bino_campaign, world.tree.kosonsoy, bino)
+    fill_and_submit(district_akm, pk)
+    OrganizationFormData.objects.create(
+        organization=world.tree.kosonsoy, form_code="BINO", values={"9": {"a": 1}}, source="manual", note="Boshqaruvchi"
+    )
+    assert accept(manager, pk).status_code == 200
+    record = org_record(world)
+    assert record is not None and (record.source, record.submission_id) == ("report", pk)
+    assert "9" not in record.values
+
+
 # ───────────── oldindan to'ldirish (5-bo'lim) ─────────────
+
+
+def test_boshqaruvchi_tahriri_yangi_hisobotni_toldiradi(
+    manager: APIClient, district_akm: APIClient, world: World, bino: Any, bino_campaign: dict[str, Any]
+) -> None:
+    org = world.tree.kosonsoy
+    body = {"form": {"code": "BINO", "version": 0, "values": {"1": {"a": 8}}}}
+    assert manager.patch(f"/api/organizations/{org.pk}/building", body, format="json").status_code == 200
+    source = prefill(district_akm, sub_id(bino_campaign, org, bino)).json()["source"]
+    assert (source["kind"], source["source"], source["auto"]) == ("organization", "manual", True)
+    assert source["values"] == {"1": {"a": 8}}
 
 
 def test_oldingi_hisobot_bolmasa_tashkilot_malumoti(

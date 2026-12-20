@@ -291,6 +291,7 @@ class ProfileChangeRequest(BaseModel):
 class FormDataSource(models.TextChoices):
     IMPORT = "import", "Savolnomadan"
     REPORT = "report", "Qabul qilingan hisobotdan"
+    MANUAL = "manual", "Boshqaruvchi qo'lda kiritgan"
 
 
 class OrganizationFormData(BaseModel):
@@ -318,13 +319,20 @@ class OrganizationFormData(BaseModel):
 
 
 class BuildingQuestionnaire(BaseModel):
-    """Import qilingan bino savolnomasi (hujjat) — bo'limlar va qatorlar hujjatdagi tartibda, lotinda."""
+    """Import qilingan bino savolnomasi (hujjat) — bo'limlar va qatorlar hujjatdagi tartibda, lotinda. Boshqaruvchi qo'shgan
+    «Qo'shimcha maydonlar» ham shu ko'rinishda (`source` — `building.MANUAL_SOURCE`). Yozish — `organizations/building.py`."""
 
     organization = models.ForeignKey(
         Organization, verbose_name="tashkilot", on_delete=models.PROTECT, related_name="building_questionnaires"
     )
     source = models.CharField("fayl", max_length=300)
     sections = models.JSONField("bo'limlar", default=list, blank=True, help_text='[{"title": …, "rows": [[qator, qiymat], …]}]')
+    edited_by = models.ForeignKey(
+        settings.AUTH_USER_MODEL, verbose_name="tahrirlagan", null=True, blank=True, on_delete=models.PROTECT, related_name="+"
+    )
+    edited_at = models.DateTimeField(
+        "tahrirlangan vaqt", null=True, blank=True, help_text="Boshqaruvchi qo'lda tahrirlagan — qayta import tegmaydi"
+    )
 
     class Meta:
         verbose_name = "bino savolnomasi"

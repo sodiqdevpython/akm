@@ -1,19 +1,26 @@
 """Tashkilot binosi ma'lumotlari — YAGONA yozish joyi (docs/org-building-spec.md).
 
 - `OrganizationFormData`: tashkilotga biriktirilgan shakl qiymatlari (hozircha «Bino»). Manba — savolnoma importi
-  (`apply_import`) yoki qabul qilingan hisobot (`record_report`, `apps.submissions.transitions` chaqiradi).
-- `BuildingQuestionnaire`: import qilingan savolnoma (hujjat) mazmuni (`save_questionnaire`).
+  (`apply_import`), qabul qilingan hisobot (`record_report`, `apps.submissions.transitions` chaqiradi) yoki
+  boshqaruvchi tahriri (`edit`).
+- `BuildingQuestionnaire`: import qilingan savolnoma (hujjat) mazmuni (`save_questionnaire`) va boshqaruvchi qo'shgan
+  «Qo'shimcha maydonlar» (`MANUAL_SOURCE`); tahriri — `edit`.
 
 Bu modul `apps.submissions` / `apps.templates` ni import qilmaydi (bog'liqlik: submissions → organizations).
 """
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from typing import Any
 
+from django.db import IntegrityError, transaction
+from django.utils import timezone
 from rest_framework.exceptions import NotFound
+from rest_framework.request import Request
 
 from apps.core import audit
+from apps.core.exceptions import VersionConflict
 from apps.core.scope import Scope
 
 from .models import BuildingQuestionnaire, FormDataSource, Organization, OrganizationFormData
@@ -21,6 +28,10 @@ from .payloads import iso
 
 LINKED_FORMS: tuple[str, ...] = ("BINO",)
 FORM_DATA_OBJECT_TYPE = "organizations.formdata"
+#: boshqaruvchi qo'shgan «Qo'shimcha maydonlar» yozuvining manba nomi (tashkilotda bittadan ko'p emas)
+MANUAL_SOURCE = "Qo'lda kiritilgan"
+#: bu manbalardagi shakl qiymatlariga savolnoma importi tegmaydi
+PROTECTED_SOURCES = (FormDataSource.REPORT, FormDataSource.MANUAL)
 
 
 def is_linked(form_code: str) -> bool:
@@ -62,9 +73,12 @@ def form_data(org_id: int, form_code: str) -> OrganizationFormData | None:
     return OrganizationFormData.objects.filter(organization_id=org_id, form_code=form_code).first()
 
 
-def _audit(record: OrganizationFormData, before: dict[str, Any], actor: Any = None, role: str | None = None) -> None:
+def _audit(
+    record: OrganizationFormData, before: dict[str, Any], actor: Any = None, role: str | None = None, request: Request | None = None
+) -> None:
     audit.record(
         "organization.form_data",
+        request=request,
         actor=actor,
         role=role,
         object_type=FORM_DATA_OBJECT_TYPE,
@@ -75,11 +89,11 @@ def _audit(record: OrganizationFormData, before: dict[str, Any], actor: Any = No
 
 
 def apply_import(org: Organization, form_code: str, values: dict[str, Any], note: str, *, write: bool = True) -> dict[str, Any] | None:
-    """Savolnomadan: yozuv manbasi `report` bo'lmasa, qiymatlar birlashtiriladi (import qiymati ustun). Qaytaradi:
-    o'zgargan kataklar `{"qator/ustun": yangi}` yoki `None` (tegilmadi — hisobot ma'lumoti bor). O'zgarish bo'lmasa —
-    hech narsa yozilmaydi (qayta import idempotent). `write=False` — faqat reja (`--dry-run`)."""
+    """Savolnomadan: yozuv manbasi `report` / `manual` bo'lmasa, qiymatlar birlashtiriladi (import qiymati ustun).
+    Qaytaradi: o'zgargan kataklar `{"qator/ustun": yangi}` yoki `None` (tegilmadi — hisobot yoki boshqaruvchi kiritgani
+    bor). O'zgarish bo'lmasa — hech narsa yozilmaydi (qayta import idempotent). `write=False` — faqat reja (`--dry-run`)."""
     record = form_data(org.pk, form_code)
-    if record is not None and record.source == FormDataSource.REPORT:
+    if record is not None and record.source in PROTECTED_SOURCES:
         return None
     merged = clean_values(record.values) if record is not None else {}
     changed: dict[str, Any] = {}
@@ -124,10 +138,12 @@ def record_report(
     _audit(record, before, actor=actor, role=role)
 
 
-def save_questionnaire(org: Organization, source: str, sections: list[dict[str, Any]], *, write: bool = True) -> bool:
-    """Savolnoma mazmuni (fayl nomi bo'yicha bitta yozuv). Qaytaradi: o'zgarish bormi (o'zgarmagan bo'lsa — yozilmaydi).
-    `write=False` — faqat reja."""
+def save_questionnaire(org: Organization, source: str, sections: list[dict[str, Any]], *, write: bool = True) -> bool | None:
+    """Savolnoma mazmuni (fayl nomi bo'yicha bitta yozuv). Qaytaradi: o'zgarish bormi (o'zgarmagan bo'lsa — yozilmaydi);
+    `None` — boshqaruvchi tahrirlagan, tegilmadi. `write=False` — faqat reja."""
     record = BuildingQuestionnaire.objects.filter(organization=org, source=source).first()
+    if record is not None and record.edited_at is not None:
+        return None
     if record is not None and record.sections == sections:
         return False
     if not write:
@@ -145,6 +161,95 @@ def save_questionnaire(org: Organization, source: str, sections: list[dict[str, 
     return True
 
 
+# ───────────── boshqaruvchi tahriri (docs/org-building-spec.md 4.2) ─────────────
+
+
+def clean_sections(sections: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    """Bo'sh qatorlar (nomi ham, qiymati ham yo'q) va nomsiz bo'sh bo'limlarsiz nusxa."""
+    out = []
+    for section in sections:
+        rows = [[label, value] for label, value in section["rows"] if label or value]
+        if rows or section["title"]:
+            out.append({"title": section["title"], "rows": rows})
+    return out
+
+
+def ensure_exists(org_id: int) -> None:
+    """Mavjudlik (404) tana tekshiruvidan (400) oldin aniqlanadi."""
+    if not Organization.objects.filter(pk=org_id).exists():
+        raise NotFound()
+
+
+@transaction.atomic
+def edit(request: Request, org_id: int, data: Mapping[str, Any]) -> None:
+    """Boshqaruvchi tahriri: `form` va / yoki `questionnaire` (tekshirilgan `BuildingDataPatchSerializer` ma'lumoti) yozuvni
+    to'liq almashtiradi. Versiya mos kelmasa — 409, hech narsa yozilmaydi."""
+    org = Organization.objects.filter(pk=org_id).first()
+    if org is None:
+        raise NotFound()
+    if form := data.get("form"):
+        _edit_form(request, org, form["code"], clean_values(form["values"]), form["version"])
+    if questionnaire := data.get("questionnaire"):
+        _edit_questionnaire(request, org, questionnaire["id"], clean_sections(questionnaire["sections"]), questionnaire["version"])
+
+
+def _save(record: OrganizationFormData | BuildingQuestionnaire, version: int, fields: list[str]) -> None:
+    """Yangi yozuv (versiya 0) — qo'shiladi; mavjudi — faqat o'qilgan versiya ustiga. Orada boshqa birov yozgan bo'lsa — 409."""
+    if record.pk is not None:
+        record.save_versioned(expected_version=version, update_fields=fields)
+        return
+    try:
+        with transaction.atomic():
+            record.save()
+    except IntegrityError as e:
+        raise VersionConflict() from e
+
+
+def _edit_form(request: Request, org: Organization, code: str, values: dict[str, dict[str, Any]], version: int) -> None:
+    record = form_data(org.pk, code)
+    if version != (record.version if record is not None else 0):
+        raise VersionConflict()
+    if values == (record.values if record is not None else {}):
+        return
+    before = {"source": record.source, "note": record.note, "values": record.values} if record is not None else {}
+    if record is None:
+        record = OrganizationFormData(organization=org, form_code=code)
+    record.values, record.source, record.submission_id = values, FormDataSource.MANUAL, None
+    record.note = str(request.user.full_name or request.user.login)[:300]
+    _save(record, version, ["values", "source", "submission_id", "note"])
+    _audit(record, before, request=request)
+
+
+def _edit_questionnaire(request: Request, org: Organization, pk: int | None, sections: list[dict[str, Any]], version: int) -> None:
+    records = BuildingQuestionnaire.objects.filter(organization=org)
+    if pk is None:
+        record = records.filter(source=MANUAL_SOURCE).first()
+    else:
+        record = records.filter(pk=pk).first()
+        if record is None:
+            raise NotFound()
+    if version != (record.version if record is not None else 0):
+        raise VersionConflict()
+    if sections == (record.sections if record is not None else []):
+        return
+    before = {"source": record.source, "sections": record.sections} if record is not None else {}
+    if record is None:
+        record = BuildingQuestionnaire(organization=org, source=MANUAL_SOURCE)
+    record.sections, record.edited_by, record.edited_at = sections, request.user, timezone.now()
+    _save(record, version, ["sections", "edited_by", "edited_at"])
+    audit.record(
+        "organization.questionnaire",
+        request=request,
+        object_type=FORM_DATA_OBJECT_TYPE,
+        object_id=org.pk,
+        before=before,
+        after={"source": record.source, "sections": sections},
+    )
+
+
+# ───────────── javob ─────────────
+
+
 def payload(scope: Scope, org_id: int) -> dict[str, Any]:
     """`GET /api/organizations/{id}/building`: qamrovdan tashqarida — 404."""
     if not scope.can_read_org(org_id) or not Organization.objects.filter(pk=org_id).exists():
@@ -156,11 +261,21 @@ def payload(scope: Scope, org_id: int) -> dict[str, Any]:
             "note": r.note,
             "submissionId": str(r.submission_id) if r.submission_id else None,
             "updatedAt": iso(r.updated_at),
+            "version": r.version,
         }
         for r in OrganizationFormData.objects.filter(organization_id=org_id)
     }
     questionnaires = [
-        {"source": q.source, "updatedAt": iso(q.updated_at), "sections": q.sections}
-        for q in BuildingQuestionnaire.objects.filter(organization_id=org_id).order_by("id")
+        {
+            "id": str(q.pk),
+            "version": q.version,
+            "source": q.source,
+            "manual": q.source == MANUAL_SOURCE,
+            "editedBy": q.edited_by.full_name if q.edited_by else None,
+            "editedAt": iso(q.edited_at),
+            "updatedAt": iso(q.updated_at),
+            "sections": q.sections,
+        }
+        for q in BuildingQuestionnaire.objects.filter(organization_id=org_id).select_related("edited_by").order_by("id")
     ]
     return {"forms": forms, "questionnaires": questionnaires}

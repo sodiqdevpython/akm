@@ -13,7 +13,7 @@ export const uzLatn = {
   'nav.templates': 'Konstruktor',
   'nav.settings': 'Qoidalar va ball',
   'nav.statistics': 'Statistika',
-  'nav.organizations': 'Tashkilotlar reestri',
+  'nav.organizations': 'Tashkilotlar',
   'nav.rating': 'Reyting',
   'nav.leaderDashboard': 'Respublika paneli',
   'nav.compare': 'Taqqoslash',
