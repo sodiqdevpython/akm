@@ -73,9 +73,13 @@ son, butun maydonga kasr, AKMda `flag`ga son — 400. Hududda `flag` — son. Ha
 
 ## 6. Ko'rinish
 
+Hudud va AKMning yagona sahifasi — pasport: tizimning istalgan joyida (respublika paneli, reyting, qidiruv) hudud yoki AKM bosilsa, shu yer ochiladi.
+Eski `/leader/regions/<id>` va `/leader/orgs/<id>` manzillari pasportga yo'naltiriladi (`frontend/next.config.ts`).
+
 1. `/manager/organizations`, `/leader/organizations`: faqat viloyatlar kartalari va barcha AKMlar bo'yicha qidiruv (nomi, siglasi, tumani).
 2. `?region=<id>` → viloyat pasporti, `?district=<id>` → tuman pasporti, `?org=<id>` → AKM. Eski `?org=` va `?tab=moderation`
    havolalari ishlaydi; `?tab=all` — barcha tashkilotlar jadvali (yangi tashkilot, ko'chirish, arxivlash, eksport). Ichkariga kirganda sahifa to'liq kenglikda, yon menyu yig'ilgan; «To'liq ekran» tugmasi bor.
 3. AKM sahifasi: birinchi tab — «Pasport», keyin profil bo'limlari alohida tablarda (Suratlar, Bino va jihozlar, Asosiy, Rahbar, Manzil, Aloqa, Ijtimoiy tarmoqlar, Ko'chma punktlar), so'ng Foydalanuvchilar, Hisobotlar tarixi, Ball, O'zgarishlar. Suratlar «Pasport»da ham ko'rinadi. Yon daraxt yo'q.
+   Hisobotlar tarixida yuborilgan hisobot davri bosilsa — hisobot ochiladi (rahbar — o'qish, boshqaruvchi — ko'rib chiqish).
 4. Xarita — OpenStreetMap (Leaflet): AKM nuqtalari, bosilganda nomi, manzili, «Xaritada ochish» va pasportiga o'tish. CSP'da faqat
    `https://tile.openstreetmap.org` rasmlariga ruxsat.

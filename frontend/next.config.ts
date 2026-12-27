@@ -43,6 +43,13 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // hudud va AKMning yagona sahifasi — pasport; eski manzillar (xatcho'plar) ham shu yerga olib boradi
+  async redirects() {
+    return [
+      { source: "/leader/regions/:id", destination: "/leader/organizations?region=:id", permanent: false },
+      { source: "/leader/orgs/:id", destination: "/leader/organizations?org=:id", permanent: false },
+    ];
+  },
   async rewrites() {
     return drfUrl ? [{ source: "/drf/:path*", destination: `${drfUrl}/api/:path*` }] : [];
   },

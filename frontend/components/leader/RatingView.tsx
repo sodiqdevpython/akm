@@ -147,7 +147,8 @@ export function RatingView({ base }: { base: 'manager' | 'leader' }) {
   if (!campaign) return <EmptyState title="Reyting uchun hisobot yuborish yo'q" description="Yuborilgan hisobotlar paydo bo'lgach reyting shu yerda ko'rinadi." />;
 
   const regionName = (id: string) => regions.find((x) => x.id === id)?.shortName ?? '';
-  const orgHref = (orgId: string) => (base === 'leader' ? `/leader/orgs/${orgId}` : `/manager/organizations?org=${orgId}`);
+  const orgHref = (orgId: string) => `/${base}/organizations?org=${orgId}`;
+  const regionHref = (regionId: string) => `/${base}/organizations?region=${regionId}`;
   const openOrg = (orgId: string) => router.push(orgHref(orgId));
 
   const orgCols: Column<RatingRow & { rank: number; tied: boolean }>[] = [
@@ -238,7 +239,7 @@ export function RatingView({ base }: { base: 'manager' | 'leader' }) {
           score: r.score,
           onTime: r.onTimePct,
           trend: r.trend,
-          onClick: base === 'leader' ? () => router.push(`/leader/regions/${r.region.id}`) : undefined,
+          onClick: () => router.push(regionHref(r.region.id)),
         }));
 
   const levelTabs =
@@ -342,7 +343,7 @@ export function RatingView({ base }: { base: 'manager' | 'leader' }) {
             rowKey={(r) => r.region.id}
             loading={data.loading && !data.value}
             exportName="reyting_hududlar"
-            rowHref={base === 'leader' ? (r) => `/leader/regions/${r.region.id}` : undefined}
+            rowHref={(r) => regionHref(r.region.id)}
             primaryColumn="region"
             toolbar={<h2 className="text-[16px] leading-6 font-semibold tracking-[-0.01em]">Hududlar reytingi</h2>}
           />

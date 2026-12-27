@@ -4,7 +4,7 @@
 
 import { useEffect, useMemo, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowDown, ArrowUp, Building2, CornerDownLeft, FileText, Map, PencilRuler } from 'lucide-react';
+import { ArrowDown, ArrowUp, Building2, CornerDownLeft, FileText, PencilRuler } from 'lucide-react';
 import type { Role } from '@/types';
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
@@ -101,10 +101,10 @@ export function CommandPalette({ role, open, onOpenChange }: { role: Role; open:
           {role !== 'akm' && (
             <CommandGroup heading="Hududlar" className={group}>
               {regions.map((r) => (
-                <CommandItem key={r.id} value={`hudud ${r.name}`} onSelect={() => go(role === 'leader' ? `/leader/regions/${r.id}` : `/manager/organizations?region=${r.id}`)}>
-                  <span className={tile('text-[var(--tone-sky-fg)]')}>{role === 'leader' ? <Map /> : <Building2 />}</span>
+                <CommandItem key={r.id} value={`hudud ${r.name}`} onSelect={() => go(`/${role}/organizations?region=${r.id}`)}>
+                  <span className={tile('text-[var(--tone-sky-fg)]')}><Building2 /></span>
                   {r.name}
-                  <CommandShortcut>{role === 'leader' ? 'hudud' : 'pasport'}</CommandShortcut>
+                  <CommandShortcut>pasport</CommandShortcut>
                 </CommandItem>
               ))}
             </CommandGroup>

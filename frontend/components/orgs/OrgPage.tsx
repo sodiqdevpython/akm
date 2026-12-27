@@ -3,6 +3,7 @@
 // Bitta AKM sahifasi: birinchi tab — «Pasport» (to'liq kenglikda), qolgan tablarda qo'shimcha ma'lumotlar.
 
 import { useMemo, useState } from 'react';
+import Link from 'next/link';
 import { Archive, ArchiveRestore, Award, ExternalLink, History, Images, KeyRound, MapPin, MoreHorizontal, MoveRight, Pencil, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
@@ -33,6 +34,8 @@ const PROFILE_TABS: SectionId[] = ['photos', 'building', 'basic', 'director', 'a
 /** hamma tab bitta qatorga sig'ishi uchun qisqa nomlar */
 const SHORT: Partial<Record<SectionId, string>> = { address: 'Manzil', contacts: 'Aloqa', history: "O'zgarishlar" };
 const label = (id: SectionId) => SHORT[id] ?? SECTIONS.find((s) => s.id === id)?.label;
+/** ochib ko'rish mumkin bo'lgan (yuborilgan) hisobotlar */
+const SENT = ['submitted', 'in_review', 'accepted'];
 const isProfileTab = (tab: string): tab is SectionId => SECTIONS.some((s) => s.id === tab);
 
 export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?: boolean; links: OrgLinks; onMove: () => void }) {
@@ -223,7 +226,7 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
           {subs.length === 0 ? (
             <EmptyState icon={<History />} title="Hisobotlar yo'q" />
           ) : (
-            <Section title="Hisobotlar tarixi" description="Oxirgi 60 ta hisobot" bodyClassName="p-0">
+            <Section title="Hisobotlar tarixi" description="Oxirgi 60 ta hisobot. Davrni bossangiz, yuborilgan hisobot ochiladi" bodyClassName="p-0">
               <div className="overflow-x-auto px-4 pt-4 pb-2">
                 <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
                   <thead>
@@ -241,7 +244,15 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
                       .slice(0, 60)
                       .map((s) => (
                         <tr key={s.id} className="transition-colors hover:[&>td]:bg-secondary/60 [&>td]:border-b [&>td]:px-3.5 [&>td]:py-3 [&:last-child>td]:border-b-0">
-                          <td className="whitespace-nowrap tabular">{periodShort(src.campaign(s.campaignId)!.period)}</td>
+                          <td className="whitespace-nowrap tabular">
+                            {SENT.includes(s.status) ? (
+                              <Link href={readOnly ? `/leader/reports/${s.id}` : `/manager/review/${s.id}`} className="font-medium text-[var(--color-primary-hex)] underline-offset-4 hover:underline">
+                                {periodShort(src.campaign(s.campaignId)!.period)}
+                              </Link>
+                            ) : (
+                              periodShort(src.campaign(s.campaignId)!.period)
+                            )}
+                          </td>
                           <td>
                             <span className="inline-flex h-[22px] items-center rounded-full border bg-card px-2 font-mono text-[12px] font-semibold">{src.template(s.templateId)?.code}</span>
                           </td>

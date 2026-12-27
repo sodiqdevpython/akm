@@ -373,7 +373,7 @@ export default function LeaderDashboard() {
                 const box = mapBox.current?.getBoundingClientRect();
                 setHover(id && e && box ? { id, x: e.clientX - box.left, y: e.clientY - box.top, w: box.width } : null);
               }}
-              onClick={(id) => router.push(`/leader/regions/${id}`)}
+              onClick={(id) => router.push(`/leader/organizations?region=${id}`)}
               regionLabel={(id) => `${regions.find((r) => r.id === id)?.name ?? id}: ${metricLabel} ${fmtMetric(metricVal(id))}`}
               height={420}
             />
@@ -389,7 +389,7 @@ export default function LeaderDashboard() {
                   { label: 'Sifat indeksi', value: fmtNum(hoveredRow?.qi ?? null, 1) },
                   { label: 'Foydalanuvchilar', value: fmtInt(regionKpis[hover.id]?.users) },
                 ]}
-                hint="Bosing — hudud sahifasi"
+                hint="Bosing — hudud pasporti"
               />
             )}
           </div>
@@ -401,7 +401,7 @@ export default function LeaderDashboard() {
           <ul className="max-h-[520px] divide-y overflow-y-auto [mask-image:linear-gradient(180deg,#000_calc(100%-40px),transparent)] pb-6">
             {segments.map(({ region, v }) => (
               <li key={region.id}>
-                <button type="button" onClick={() => router.push(`/leader/regions/${region.id}`)} className="group block w-full px-5 py-3 text-left transition-colors hover:bg-secondary/60">
+                <button type="button" onClick={() => router.push(`/leader/organizations?region=${region.id}`)} className="group block w-full px-5 py-3 text-left transition-colors hover:bg-secondary/60">
                   <span className="flex items-center gap-2.5 text-[14px]">
                     <span className="size-2.5 shrink-0 rounded-[3px]" style={{ background: tColor(v) ?? 'var(--chart-grid)' }} />
                     <span className="min-w-0 flex-1 truncate">{region.shortName}</span>
@@ -458,7 +458,7 @@ export default function LeaderDashboard() {
                     key={r.region.id}
                     onClick={(e) => {
                       if ((e.target as HTMLElement).closest('a')) return;
-                      router.push(`/leader/regions/${r.region.id}`);
+                      router.push(`/leader/organizations?region=${r.region.id}`);
                     }}
                     className="cursor-pointer transition-colors hover:[&>td]:bg-secondary/60 [&>td]:border-b [&>td]:px-3 [&>td]:py-3 [&:last-child>td]:border-b-0"
                   >
@@ -467,7 +467,7 @@ export default function LeaderDashboard() {
                     </td>
                     <td className="max-w-0 min-w-36">
                       {/* klaviatura va ekran o'quvchi uchun haqiqiy havola; qatorning qolgan qismi sichqoncha uchun */}
-                      <Link href={`/leader/regions/${r.region.id}`} className="-m-1 flex min-w-0 items-center gap-2.5 rounded-md p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                      <Link href={`/leader/organizations?region=${r.region.id}`} className="-m-1 flex min-w-0 items-center gap-2.5 rounded-md p-1 outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
                         <OrgAvatar name={r.region.name} size="sm" />
                         <span className="min-w-0">
                           <span className="block truncate font-medium">{r.region.shortName}</span>
@@ -538,7 +538,7 @@ export default function LeaderDashboard() {
                         ))}
                       </span>
                     }
-                    onClick={() => router.push(`/leader/orgs/${x.org.id}`)}
+                    onClick={() => router.push(`/leader/organizations?org=${x.org.id}`)}
                   />
                 ))}
                 {anomal.value.jumps.map((a) => {
@@ -565,7 +565,7 @@ export default function LeaderDashboard() {
                           {fmtNum(a.change, 0)}%
                         </span>
                       }
-                      onClick={() => router.push(`/leader/orgs/${a.org.id}`)}
+                      onClick={() => router.push(`/leader/organizations?org=${a.org.id}`)}
                     />
                   );
                 })}
