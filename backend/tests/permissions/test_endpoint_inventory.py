@@ -24,6 +24,7 @@ MANAGER = ("manager",)  # faqat shu rol(lar) tanlangan bo'lsa
 ANY_ROLE = ("akm", "manager", "leader")  # rol tanlagan istalgan foydalanuvchi (qamrov — endpoint ichida)
 AKM_OR_MANAGER = ("akm", "manager")
 AKM = ("akm",)
+MANAGER_OR_LEADER = ("manager", "leader")
 
 #: yo'l → {usul: kimga ochiq}
 INVENTORY: dict[str, dict[str, object]] = {
@@ -112,6 +113,11 @@ INVENTORY: dict[str, dict[str, object]] = {
     "api/notifications/unread-count": {"get": ANY_ROLE},
     "api/notifications/read-all": {"post": ANY_ROLE},
     "api/notifications/<int:pk>/read": {"post": ANY_ROLE},
+    # hudud va AKM pasportlari (docs/passport-spec.md)
+    "api/passports/regions": {"get": MANAGER_OR_LEADER},
+    "api/passports/regions/<int:pk>": {"get": MANAGER_OR_LEADER, "patch": MANAGER},
+    "api/passports/districts/<int:pk>": {"get": MANAGER_OR_LEADER, "patch": MANAGER},
+    "api/passports/organizations/<int:pk>": {"get": ANY_ROLE, "patch": MANAGER},
     # 9-bosqich: analytics
     "api/analytics/campaigns/<int:pk>/results": {"get": ANY_ROLE},
     "api/analytics/campaigns/<int:pk>/aggregate": {"get": ANY_ROLE},

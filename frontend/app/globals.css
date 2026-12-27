@@ -397,6 +397,133 @@
   }
 }
 
+/* ─────────────── «To'liq ekran» (pasportlar) ───────────────
+   Yon menyu va yuqori panel yashirinadi — components/orgs/parts.tsx, FullscreenButton. */
+html[data-focus] [data-shell-chrome] {
+  display: none;
+}
+
+/* ─────────────── AKMlar xaritasi (Leaflet, components/map/OrgMap.tsx) ─────────────── */
+.org-map.leaflet-container {
+  background: var(--secondary);
+  font: inherit;
+}
+.dark .org-map .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(0.9) contrast(0.85) saturate(0.7);
+}
+.org-region {
+  /* faqat yengil fon: soddalashtirilgan chegara chizig'i xaritaning o'z chegarasiga aniq tushmaydi */
+  fill: var(--brand);
+  fill-opacity: 0.09;
+  stroke: none;
+}
+.org-map.is-close .org-region {
+  fill: none;
+}
+.org-pin {
+  display: flex;
+  width: 28px;
+  height: 28px;
+  margin: 1px;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #fff;
+  border-radius: 50% 50% 50% 0;
+  background: var(--brand);
+  box-shadow: 0 3px 8px -1px rgb(13 13 18 / 0.4);
+  transform: rotate(-45deg);
+}
+.org-pin:empty::after {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  content: '';
+}
+.org-pin > b {
+  color: #fff;
+  font-size: 12px;
+  /* nuqta 45° burilgan — ichidagi son to'g'ri tursin */
+  transform: rotate(45deg);
+}
+.org-dot {
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin: 2px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: var(--brand);
+  box-shadow: 0 1px 4px rgb(13 13 18 / 0.45);
+}
+.org-pin.is-main,
+.org-dot.is-main {
+  background: #df1c41;
+}
+.org-dot.is-main {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+}
+.leaflet-marker-icon:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+  border-radius: 8px;
+}
+.leaflet-tooltip.org-label {
+  padding: 2px 7px;
+  border: 0;
+  border-radius: 6px;
+  background: color-mix(in oklab, var(--card), transparent 8%);
+  color: var(--foreground);
+  box-shadow: 0 1px 4px rgb(13 13 18 / 0.25);
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.leaflet-tooltip.org-label::before {
+  display: none;
+}
+.leaflet-tooltip.org-label.is-hidden {
+  visibility: hidden;
+}
+.org-map .leaflet-popup-content-wrapper,
+.org-map .leaflet-popup-tip {
+  background: var(--card);
+  color: var(--foreground);
+}
+.org-map .leaflet-popup-content-wrapper {
+  border-radius: 14px;
+}
+.org-map .leaflet-popup-content {
+  margin: 14px 18px;
+  font-size: 14px;
+  line-height: 1.4;
+}
+.org-popup-item + .org-popup-item {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+.org-popup-name {
+  padding-right: 14px;
+  font-size: 16px;
+  font-weight: 600;
+}
+.org-popup-address {
+  margin-top: 2px;
+  color: var(--muted-foreground);
+}
+.org-popup-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  margin-top: 8px;
+}
+.org-map a.org-popup-link {
+  color: var(--color-primary-hex);
+  font-weight: 600;
+}
+
 /* ─────────────── Toast joylashuvi ───────────────
    Pastki amallar paneli bor ekranlarda (hisobot grid'i, konstruktor, e'lon ustasi) xabar panel ustida turadi. */
 body:has(#app-main[data-workspace]) [data-sonner-toaster][data-y-position="bottom"],

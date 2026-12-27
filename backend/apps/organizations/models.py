@@ -9,11 +9,13 @@ AKMlari (`district`). Tashkilot hech qachon o'chirilmaydi — faqat arxivlanadi 
 
 from __future__ import annotations
 
+import re
 from pathlib import PurePosixPath
 from typing import Any
 
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
+from django.core.validators import RegexValidator
 from django.db import models
 from django.db.models import Q
 
@@ -40,6 +42,30 @@ class Region(BaseModel):
 
     def __str__(self) -> str:
         return self.name
+
+
+class District(BaseModel):
+    """Tuman (shahar) hududi: bir nechta AKM shu yerda bo'lishi mumkin (docs/passport-spec.md 1-bo'lim).
+
+    Tuman darajasidagi tashkilot saqlanganda avtomatik biriktiriladi (`Organization.save`)."""
+
+    region = models.ForeignKey(Region, verbose_name="hudud", on_delete=models.PROTECT, related_name="districts")
+    name = models.CharField("nomi", max_length=100)
+
+    class Meta:
+        verbose_name = "tuman (shahar) hududi"
+        verbose_name_plural = "tuman (shahar) hududlari"
+        ordering = ["region_id", "name"]
+        constraints = [models.UniqueConstraint(fields=["region", "name"], name="district_region_name_unique")]
+
+    def __str__(self) -> str:
+        return self.name
+
+
+def district_name(short_name: str) -> str:
+    """«Kattaqo'rg'on SHAKM», «Kattaqo'rg'on tumani AKM» → «Kattaqo'rg'on»."""
+    name = re.sub(r"\s+", " ", short_name).strip()
+    return re.sub(r"(?:\s+(?:tumani?|shahar|shahri))?\s+(?:TAKM|SHAKM|AKM)$", "", name, flags=re.IGNORECASE)[:100] or name[:100]
 
 
 # ───────────── tashkilot ─────────────
@@ -108,6 +134,24 @@ class Organization(BaseModel):
     )
     region = models.ForeignKey(Region, verbose_name="hudud", on_delete=models.PROTECT, related_name="organizations")
     status = models.CharField("holat", max_length=16, choices=OrgStatus.choices, default=OrgStatus.ACTIVE)
+    district = models.ForeignKey(
+        District,
+        verbose_name="tuman (shahar) hududi",
+        null=True,
+        blank=True,
+        on_delete=models.PROTECT,
+        related_name="organizations",
+        help_text="Tuman darajasidagi AKMga avtomatik biriktiriladi",
+    )
+    sigla = models.CharField(
+        "sigla",
+        max_length=8,
+        unique=True,
+        null=True,
+        blank=True,
+        validators=[RegexValidator(r"^[A-Z]{2,8}$", "Sigla — 2–8 ta katta lotin harfi")],
+        help_text="AKM foydalanuvchining logini",
+    )
 
     # ── profil ──
     full_name = models.CharField("to'liq rasmiy nomi", max_length=300, blank=True)
@@ -126,6 +170,7 @@ class Organization(BaseModel):
     address_landmark = models.CharField("manzil: mo'ljal", max_length=300, blank=True)
     latitude = models.FloatField("kenglik", null=True, blank=True)
     longitude = models.FloatField("uzunlik", null=True, blank=True)
+    map_url = models.CharField("xarita havolasi", max_length=500, blank=True)
     phones = ArrayField(models.CharField(max_length=32), verbose_name="telefonlar", default=list, blank=True)
     email = models.CharField("e-pochta", max_length=254, blank=True)
     website = models.CharField("veb-sayt", max_length=300, blank=True)
@@ -165,6 +210,14 @@ class Organization(BaseModel):
 
     def __str__(self) -> str:
         return self.short_name or self.name
+
+    def save(self, *args: Any, **kwargs: Any) -> None:
+        self.sigla = self.sigla or None  # bo'sh qiymatlar unikal cheklovda to'qnashmasin
+        if self.level == OrgLevel.DISTRICT and self.region_id and (self.district is None or self.district.region_id != self.region_id):
+            self.district = District.objects.get_or_create(region_id=self.region_id, name=district_name(self.short_name))[0]
+            if kwargs.get("update_fields") is not None:
+                kwargs["update_fields"] = {*kwargs["update_fields"], "district"}
+        super().save(*args, **kwargs)
 
     def delete(self, *args: Any, **kwargs: Any) -> tuple[int, dict[str, int]]:
         raise NeverDeletedError()

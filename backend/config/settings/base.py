@@ -37,6 +37,7 @@ INSTALLED_APPS = [
     "apps.notifications",
     "apps.analytics",
     "apps.staff",
+    "apps.passports",
     "apps.engine_api",
 ]
 

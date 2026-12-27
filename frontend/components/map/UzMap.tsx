@@ -9,15 +9,15 @@ import type { Region } from '@/types';
 import { cn } from '@/lib/utils';
 
 type Ring = [number, number][];
-interface Feature {
+export interface RegionFeature {
   properties: { id: string };
   geometry: { type: 'Polygon'; coordinates: Ring[] } | { type: 'MultiPolygon'; coordinates: Ring[][] };
 }
-let GEO: Promise<Feature[] | null> | null = null;
-function loadGeo() {
+let GEO: Promise<RegionFeature[] | null> | null = null;
+export function loadGeo() {
   GEO ??= fetch('/geo/uz-regions.json')
     .then((r) => (r.ok ? r.json() : null))
-    .then((j) => (j?.features as Feature[]) ?? null)
+    .then((j) => (j?.features as RegionFeature[]) ?? null)
     .catch(() => null);
   return GEO;
 }
@@ -51,7 +51,7 @@ interface Props {
 const W = 800;
 
 export function UzMap({ regions, fill, selected, focusRegion, onHover, onClick, regionLabel, pins, onMapClick, className, height = 380, labels = true }: Props) {
-  const [geo, setGeo] = useState<Feature[] | null | undefined>(undefined);
+  const [geo, setGeo] = useState<RegionFeature[] | null | undefined>(undefined);
   const svgRef = useRef<SVGSVGElement>(null);
   useEffect(() => {
     let alive = true;
@@ -68,7 +68,7 @@ export function UzMap({ regions, fill, selected, focusRegion, onHover, onClick, 
       maxX = -Infinity,
       minY = Infinity,
       maxY = -Infinity;
-    const each = (f: Feature, fn: (p: [number, number]) => void) => {
+    const each = (f: RegionFeature, fn: (p: [number, number]) => void) => {
       const polys = f.geometry.type === 'Polygon' ? [f.geometry.coordinates] : f.geometry.coordinates;
       for (const poly of polys) for (const ring of poly) for (const p of ring) fn(p);
     };

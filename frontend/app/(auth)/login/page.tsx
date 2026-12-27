@@ -415,7 +415,7 @@ export default function LoginPage() {
                       <Input
                         id="login"
                         autoComplete="username"
-                        placeholder="Loginingizni kiriting"
+                        placeholder="Login; AKMlar uchun — 3 harfli sigla"
                         className="h-12 rounded-[12px] pl-11 text-[15px] md:text-[15px]"
                         {...register('login')}
                         aria-invalid={Boolean(loginErr)}

@@ -427,6 +427,20 @@ export async function updateOrgBuilding(orgId: string, body: unknown): Promise<J
   return http('PATCH', `/organizations/${N(orgId)}/building`, body);
 }
 
+/** Hudud va AKM pasportlari (backend docs/passport-spec.md) — turlari services/passports.ts da */
+export async function fetchPassportRegions(): Promise<J> {
+  return http('GET', '/passports/regions');
+}
+
+export async function fetchPassport(kind: string, id: string): Promise<J> {
+  return http('GET', `/passports/${kind}s/${N(id)}`);
+}
+
+/** Versiya eskirgan bo'lsa — DrfError `conflict` */
+export async function updatePassport(kind: string, id: string, body: unknown): Promise<J> {
+  return http('PATCH', `/passports/${kind}s/${N(id)}`, body);
+}
+
 export async function chooseRole(role: Role): Promise<DrfMe> {
   await http('POST', '/auth/role', { role });
   const next = await fetchMe();

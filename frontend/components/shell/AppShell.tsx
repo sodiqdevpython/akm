@@ -90,8 +90,8 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
     return () => mo.disconnect();
   }, [pageTitle]);
 
-  // ish maydoni ekranlarida (hisobot grid'i, konstruktor) sidebar avtomatik ikonka rejimida
-  const workspace = /\/(reports|review|templates)\/[^/]+$/.test(pathname);
+  // ish maydoni ekranlarida (hisobot grid'i, konstruktor, tashkilot pasportlari) sidebar avtomatik ikonka rejimida
+  const workspace = /\/(reports|review|templates)\/[^/]+$|^\/(manager|leader)\/organizations$/.test(pathname);
   const [openHere, setOpenHere] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
@@ -141,6 +141,7 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
       </a>
       <aside
         aria-label="Asosiy menyu"
+        data-shell-chrome
         className={cn(
           'hidden h-full shrink-0 border-r bg-sidebar text-sidebar-foreground transition-[width] duration-200 lg:block',
           collapsed ? 'w-[80px]' : 'w-[272px]',
@@ -469,7 +470,7 @@ function Topbar({ role, onMenu, onSearch }: { role: Role; onMenu: () => void; on
   const currentLang = ENABLED_LANGS.find((l) => l.id === session.lang) ?? ENABLED_LANGS[0];
 
   return (
-    <div className="z-30 shrink-0 bg-background px-4 md:px-6 lg:px-8">
+    <div data-shell-chrome className="z-30 shrink-0 bg-background px-4 md:px-6 lg:px-8">
       <header className="flex h-16 items-center gap-3 border-b lg:h-[72px]">
         <button onClick={onMenu} className={cn(circleBtn, 'rounded-[10px] lg:hidden')} aria-label="Menyu">
           <Menu className="size-[18px]" />

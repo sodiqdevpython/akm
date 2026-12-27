@@ -1,0 +1,244 @@
+'use client';
+
+// Bitta AKM sahifasi: birinchi tab — «Pasport» (to'liq kenglikda), qolgan tablarda qo'shimcha ma'lumotlar.
+
+import { useMemo } from 'react';
+import { Archive, ArchiveRestore, Award, ExternalLink, History, KeyRound, MapPin, MoreHorizontal, MoveRight, Pencil, Users } from 'lucide-react';
+import { toast } from 'sonner';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Tabs, TabsContent } from '@/components/ui/tabs';
+import { ScoreBadge, StatusBadge } from '@/components/common/badges';
+import { Count, LineTabsList, LineTabsTrigger } from '@/components/common/LineTabs';
+import { Section } from '@/components/common/PageHeader';
+import { EmptyState, ErrorState, PageSkeleton } from '@/components/common/states';
+import { Bar, OrgAvatar } from '@/components/common/visual';
+import { OrgMap } from '@/components/map/OrgMap';
+import { PassportSheet } from '@/components/passport/PassportSheet';
+import { usePassport, usePassportEditor } from '@/components/passport/usePassport';
+import { ProfileEditor } from '@/components/profile/ProfileEditor';
+import { fmtDateTime } from '@/lib/format';
+import { mapLink } from '@/lib/passport';
+import { periodShort } from '@/lib/periods';
+import { orgsApi } from '@/services/api';
+import { orgCampaignResult, subScore } from '@/services/evaluation';
+import { useAllOrgSubmissions, useCampaigns, useOrg, useSource } from '@/services/hooks';
+import { useDb } from '@/services/store';
+import type { OrgLinks } from './AreaPassport';
+import { Chip, Crumbs, FullscreenButton, OrgStatusPill, Sigla, type Crumb } from './parts';
+
+export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?: boolean; links: OrgLinks; onMove: () => void }) {
+  const org = useOrg(id);
+  const src = useSource();
+  const users = useDb((s) => s.users);
+  const campaigns = useCampaigns();
+  const subs = useAllOrgSubmissions(id);
+  const { data: passport, error, reload, replace } = usePassport('organization', id);
+  const editor = usePassportEditor(passport, !readOnly && Boolean(passport?.blocks.length), replace, reload);
+  const orgUsers = users.filter((u) => u.orgId === id);
+  const scores = useMemo(
+    () => campaigns.filter((c) => subs.some((s) => s.campaignId === c.id)).map((c) => ({ c, r: orgCampaignResult(src, c.id, id) })),
+    [campaigns, subs, src, id],
+  );
+
+  if (!org) return <ErrorState title="Tashkilot topilmadi" description="Havola eskirgan bo'lishi mumkin." />;
+
+  const row = passport?.organizations[0];
+  const national = org.level === 'national';
+  const crumbs: Crumb[] = [{ label: 'Tashkilotlar', href: links.home }];
+  if (passport && !national) {
+    crumbs.push({ label: passport.region.name, href: links.region(passport.region.id) });
+    if (passport.district) crumbs.push({ label: passport.district.name, href: links.district(passport.district.id) });
+  }
+  crumbs.push({ label: org.shortName });
+  const external = row ? mapLink(row) : null;
+
+  return (
+    <div className="space-y-6">
+      <header className="flex flex-col gap-4 xl:flex-row xl:items-end">
+        <div className="min-w-0 flex-1 space-y-2">
+          <Crumbs items={crumbs} />
+          <h1 className="text-[24px] leading-tight font-semibold tracking-[-0.02em] md:text-[28px]">{org.name}</h1>
+          <div className="flex flex-wrap items-center gap-2">
+            {row?.sigla && (
+              <span className="inline-flex items-center gap-1.5 text-[13px] text-muted-foreground" title="AKM shu sigla bilan kiradi">
+                <KeyRound className="size-3.5" /> Login: <Sigla>{row.sigla}</Sigla>
+              </span>
+            )}
+            {!national && <Chip>{org.type}</Chip>}
+            {org.status === 'archived' && <OrgStatusPill status="archived" />}
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2.5">
+          <FullscreenButton />
+          {!readOnly && !national && (
+            <DropdownMenu>
+              <DropdownMenuTrigger asChild>
+                <Button variant="outline" size="icon" aria-label="Boshqa amallar">
+                  <MoreHorizontal />
+                </Button>
+              </DropdownMenuTrigger>
+              <DropdownMenuContent align="end" className="w-60">
+                {org.level === 'district' && (
+                  <DropdownMenuItem onClick={onMove}>
+                    <MoveRight /> Boshqa hududga ko&apos;chirish
+                  </DropdownMenuItem>
+                )}
+                <DropdownMenuItem
+                  onClick={async () => {
+                    await orgsApi.setStatus(org.id, org.status === 'active' ? 'archived' : 'active');
+                    toast.success(org.status === 'active' ? 'Arxivlandi (tarix saqlanadi)' : 'Qayta faollashtirildi');
+                  }}
+                >
+                  {org.status === 'active' ? <Archive /> : <ArchiveRestore />} {org.status === 'active' ? 'Arxivlash' : 'Faollashtirish'}
+                </DropdownMenuItem>
+              </DropdownMenuContent>
+            </DropdownMenu>
+          )}
+        </div>
+      </header>
+
+      {/* profil yoki bino ma'lumoti boshqa tabda o'zgargan bo'lishi mumkin — «Pasport»ga qaytilganda yangilanadi */}
+      <Tabs defaultValue="passport" onValueChange={(v) => v === 'passport' && reload()} className="gap-0">
+        <div className="overflow-x-auto [scrollbar-width:none]">
+          <LineTabsList className="w-max min-w-full">
+            <LineTabsTrigger value="passport">Pasport</LineTabsTrigger>
+            <LineTabsTrigger value="profile">Profil</LineTabsTrigger>
+            <LineTabsTrigger value="users">
+              Foydalanuvchilar <Count n={orgUsers.length} />
+            </LineTabsTrigger>
+            <LineTabsTrigger value="reports">
+              Hisobotlar tarixi <Count n={subs.length} />
+            </LineTabsTrigger>
+            <LineTabsTrigger value="scores">Ball</LineTabsTrigger>
+          </LineTabsList>
+        </div>
+        <TabsContent value="passport" className="mt-5 space-y-5">
+          {!passport ? (
+            error ? (
+              <ErrorState description={error} onRetry={reload} />
+            ) : (
+              <PageSkeleton />
+            )
+          ) : (
+            <>
+              <div className="flex items-center justify-between gap-3">
+                <h2 className="text-[20px] font-semibold tracking-[-0.01em]">AKM pasporti</h2>
+                {editor.canEdit && !editor.editing && (
+                  <Button onClick={() => editor.start()}>
+                    <Pencil /> Tahrirlash
+                  </Button>
+                )}
+              </div>
+              <PassportSheet passport={passport} editor={editor} />
+              {row && (row.address || external) && (
+                <section aria-label="Manzil" className="overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)]">
+                  <div className="flex flex-wrap items-center gap-3 px-5 py-4">
+                    <MapPin className="size-5 shrink-0 text-[var(--color-primary-hex)]" />
+                    <div className="min-w-0 flex-1 basis-60">
+                      <h2 className="text-[18px] font-semibold tracking-[-0.01em]">Manzil</h2>
+                      <p className="text-[15px] text-muted-foreground">{row.address || 'Kiritilmagan'}</p>
+                    </div>
+                    {external && (
+                      <Button variant="outline" asChild>
+                        <a href={external} target="_blank" rel="noopener noreferrer">
+                          <ExternalLink /> Xaritada ochish
+                        </a>
+                      </Button>
+                    )}
+                  </div>
+                  {row.location && <OrgMap orgs={passport.organizations} className="h-[420px] border-t" />}
+                </section>
+              )}
+            </>
+          )}
+        </TabsContent>
+        <TabsContent value="profile" className="mt-5">
+          <ProfileEditor key={org.id} org={org} readOnly={readOnly} bypassModeration />
+        </TabsContent>
+        <TabsContent value="users" className="mt-5">
+          {orgUsers.length === 0 ? (
+            <EmptyState icon={<Users />} title="Foydalanuvchi biriktirilmagan" description="Prototipda foydalanuvchilar demo uchun cheklangan" />
+          ) : (
+            <Section title="Foydalanuvchilar" description="Tashkilotga biriktirilgan hisoblar" bodyClassName="p-0">
+              <ul className="divide-y">
+                {orgUsers.map((u) => (
+                  <li key={u.id} className="flex items-center gap-3 px-5 py-3.5 text-sm">
+                    <OrgAvatar name={u.fullName} />
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{u.fullName}</span>
+                      <span className="block truncate text-[12.5px] text-muted-foreground">{u.position}</span>
+                    </span>
+                    <span className="shrink-0 rounded-full bg-secondary px-2.5 py-0.5 font-mono text-[12px]">{u.login}</span>
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+        </TabsContent>
+        <TabsContent value="reports" className="mt-5">
+          {subs.length === 0 ? (
+            <EmptyState icon={<History />} title="Hisobotlar yo'q" />
+          ) : (
+            <Section title="Hisobotlar tarixi" description="Oxirgi 60 ta hisobot" bodyClassName="p-0">
+              <div className="overflow-x-auto px-4 pt-4 pb-2">
+                <table className="w-full min-w-[560px] border-separate border-spacing-0 text-sm">
+                  <thead>
+                    <tr className="[&>th]:h-10 [&>th]:border-y [&>th]:bg-secondary [&>th]:px-3.5 [&>th]:text-[13px] [&>th]:font-medium [&>th]:text-muted-foreground [&>th:first-child]:rounded-l-[10px] [&>th:first-child]:border-l [&>th:last-child]:rounded-r-[10px] [&>th:last-child]:border-r">
+                      <th className="text-left">Davr</th>
+                      <th className="text-left">Shakl</th>
+                      <th className="text-left">Holat</th>
+                      <th className="text-left">Yuborilgan</th>
+                      <th className="text-right">Ball</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {[...subs]
+                      .sort((a, b) => (src.campaign(b.campaignId)?.opensAt ?? '').localeCompare(src.campaign(a.campaignId)?.opensAt ?? ''))
+                      .slice(0, 60)
+                      .map((s) => (
+                        <tr key={s.id} className="transition-colors hover:[&>td]:bg-secondary/60 [&>td]:border-b [&>td]:px-3.5 [&>td]:py-3 [&:last-child>td]:border-b-0">
+                          <td className="whitespace-nowrap tabular">{periodShort(src.campaign(s.campaignId)!.period)}</td>
+                          <td>
+                            <span className="inline-flex h-[22px] items-center rounded-full border bg-card px-2 font-mono text-[12px] font-semibold">{src.template(s.templateId)?.code}</span>
+                          </td>
+                          <td>
+                            <StatusBadge status={s.status} />
+                          </td>
+                          <td className="whitespace-nowrap text-muted-foreground tabular">{fmtDateTime(s.submittedAt)}</td>
+                          <td className="text-right">
+                            <ScoreBadge score={subScore(src, s)} />
+                          </td>
+                        </tr>
+                      ))}
+                  </tbody>
+                </table>
+              </div>
+            </Section>
+          )}
+        </TabsContent>
+        <TabsContent value="scores" className="mt-5">
+          {scores.length === 0 ? (
+            <EmptyState icon={<Award />} title="Ball hali yo'q" />
+          ) : (
+            <Section title="Hisobot yuborishlar bo'yicha ball" bodyClassName="p-0">
+              <ul className="divide-y text-sm">
+                {scores.map(({ c, r }) => (
+                  <li key={c.id} className="flex items-center gap-4 px-5 py-3.5">
+                    <span className="min-w-0 flex-1">
+                      <span className="block truncate font-medium">{c.title}</span>
+                      <span className="block text-[12.5px] text-muted-foreground">{periodShort(c.period)}</span>
+                    </span>
+                    <Bar value={(r?.score?.total ?? 0) / 100} tone="auto" className="hidden w-36 sm:block" />
+                    <ScoreBadge score={r?.score?.total ?? null} />
+                  </li>
+                ))}
+              </ul>
+            </Section>
+          )}
+        </TabsContent>
+      </Tabs>
+      {editor.dialog}
+    </div>
+  );
+}

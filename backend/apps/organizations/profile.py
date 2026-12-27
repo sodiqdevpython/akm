@@ -275,7 +275,8 @@ def apply(org: Organization, values: Mapping[str, Any]) -> set[str]:
             touched.add(attr)
         elif path == LOCATION:
             org.latitude, org.longitude = (value["lat"], value["lng"]) if value else (None, None)
-            touched.update({"latitude", "longitude"})
+            org.map_url = ""  # havola eski joyga olib boradi
+            touched.update({"latitude", "longitude", "map_url"})
         elif path in SOCIAL_PATHS:
             social = dict(org.social or {})
             key = path[len(SOCIAL_PREFIX) :]

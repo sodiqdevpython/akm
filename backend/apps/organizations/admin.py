@@ -38,9 +38,9 @@ class OrganizationForm(forms.ModelForm):
 @admin.register(Organization)
 class OrganizationAdmin(FullAdmin):
     form = OrganizationForm
-    list_display = ("code", "short_name", "type", "level", "region", "status")
+    list_display = ("code", "short_name", "sigla", "type", "level", "region", "status")
     list_filter = ("level", "status", "region")
-    search_fields = ("name", "short_name", "code")
+    search_fields = ("name", "short_name", "code", "sigla")
     ordering = ("region__position", "level", "short_name")
     list_select_related = ("region",)
     readonly_fields = ("created_at", "updated_at", "version")

@@ -101,10 +101,10 @@ export function CommandPalette({ role, open, onOpenChange }: { role: Role; open:
           {role !== 'akm' && (
             <CommandGroup heading="Hududlar" className={group}>
               {regions.map((r) => (
-                <CommandItem key={r.id} value={`hudud ${r.name}`} onSelect={() => go(role === 'leader' ? `/leader/regions/${r.id}` : `/manager/organizations?org=org-r-${r.id}`)}>
+                <CommandItem key={r.id} value={`hudud ${r.name}`} onSelect={() => go(role === 'leader' ? `/leader/regions/${r.id}` : `/manager/organizations?region=${r.id}`)}>
                   <span className={tile('text-[var(--tone-sky-fg)]')}>{role === 'leader' ? <Map /> : <Building2 />}</span>
                   {r.name}
-                  <CommandShortcut>{role === 'leader' ? 'hudud' : 'AKM'}</CommandShortcut>
+                  <CommandShortcut>{role === 'leader' ? 'hudud' : 'pasport'}</CommandShortcut>
                 </CommandItem>
               ))}
             </CommandGroup>
