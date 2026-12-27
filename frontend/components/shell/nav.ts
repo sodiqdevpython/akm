@@ -11,9 +11,7 @@ import {
   Library,
   Map,
   Megaphone,
-  PencilRuler,
   SlidersHorizontal,
-  TrendingUp,
   Users,
   type LucideIcon,
 } from 'lucide-react';
@@ -40,7 +38,7 @@ export const NAV: Record<Role, NavSection[]> = {
       items: [
         { href: '/akm/dashboard', label: 'nav.dashboard', icon: LayoutDashboard },
         { href: '/akm/reports', label: 'nav.reports', icon: ClipboardList, badge: 'returned' },
-        { href: '/akm/scores', label: 'nav.scores', icon: TrendingUp },
+        { href: '/akm/statistics', label: 'nav.statistics', icon: BarChart3 },
       ],
     },
     {
@@ -48,6 +46,7 @@ export const NAV: Record<Role, NavSection[]> = {
       items: [
         { href: '/akm/profile', label: 'nav.profile', icon: Library },
         { href: '/akm/staff', label: 'nav.staff', icon: Users },
+        { href: '/akm/organizations', label: 'nav.regionPassport', icon: Building2, onlyRegional: true },
         { href: '/akm/region', label: 'nav.region', icon: Map, onlyRegional: true },
         { href: '/akm/notifications', label: 'nav.notifications', icon: Bell, badge: 'notifications' },
       ],
@@ -73,7 +72,6 @@ export const NAV: Record<Role, NavSection[]> = {
     {
       label: 'nav.section.admin',
       items: [
-        { href: '/manager/templates', label: 'nav.templates', icon: PencilRuler },
         { href: '/manager/settings', label: 'nav.settings', icon: SlidersHorizontal },
         { href: '/manager/organizations', label: 'nav.organizations', icon: Building2, badge: 'moderation' },
         { href: '/manager/notifications', label: 'nav.notifications', icon: Bell, badge: 'notifications' },

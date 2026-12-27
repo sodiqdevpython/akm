@@ -67,7 +67,7 @@ def on_accepted(submission: Submission) -> None:
         org_id=submission.organization_id,
         kind="report_accepted",
         title=f"Hisobot qabul qilindi: {submission.template.title}",
-        body=f"Yakuniy ball: {_shown(submission)}",
+        body="Ma'lumotlar tasdiqlandi",  # ball AKMga ko'rsatilmaydi
         href=f"/akm/reports/{submission.pk}",
     )
 
@@ -80,6 +80,6 @@ def on_justification_decided(submission: Submission, justification: Justificatio
         org_id=submission.organization_id,
         kind="justification_decided",
         title="Izohingiz qabul qilindi" if accepted else "Izohingiz rad etildi",
-        body=f"{justification.rule_id}: {'ball qaytarildi' if accepted else justification.decision_note}",
+        body=f"{justification.rule_id}: {'asoslash qabul qilindi' if accepted else justification.decision_note}",
         href=f"/akm/reports/{submission.pk}",
     )

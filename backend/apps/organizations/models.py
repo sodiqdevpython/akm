@@ -371,6 +371,26 @@ class OrganizationFormData(BaseModel):
         return f"{self.organization_id} {self.form_code} ({self.source})"
 
 
+class DataConfirmation(BaseModel):
+    """AKMning «ma'lumotlarni tekshirdim, to'g'ri» tasdig'i — tashkilotda bitta yozuv (docs/passport-spec.md 4.1).
+    Avvalgi tasdiqlar audit jurnalida. Yozish — faqat `organizations/confirmation.py`."""
+
+    organization = models.OneToOneField(Organization, verbose_name="tashkilot", on_delete=models.PROTECT, related_name="data_confirmation")
+    confirmed_by = models.ForeignKey(settings.AUTH_USER_MODEL, verbose_name="tasdiqlagan", on_delete=models.PROTECT, related_name="+")
+    confirmed_at = models.DateTimeField("tasdiqlangan vaqt")
+    is_current = models.BooleanField(
+        "amalda", default=True, help_text="Yo'q — tasdiqdan keyin ma'lumotni AKMning o'zi emas, boshqa kishi o'zgartirgan"
+    )
+
+    class Meta:
+        verbose_name = "ma'lumotlar tasdig'i"
+        verbose_name_plural = "ma'lumotlar tasdiqlari"
+        ordering = ["organization_id"]
+
+    def __str__(self) -> str:
+        return f"{self.organization_id} {self.confirmed_at:%Y-%m-%d}"
+
+
 class BuildingQuestionnaire(BaseModel):
     """Import qilingan bino savolnomasi (hujjat) — bo'limlar va qatorlar hujjatdagi tartibda, lotinda. Boshqaruvchi qo'shgan
     «Qo'shimcha maydonlar» ham shu ko'rinishda (`source` — `building.MANUAL_SOURCE`). Yozish — `organizations/building.py`."""

@@ -7,8 +7,7 @@ import { evaluate, orgCampaignResult, type Evaluation, type MaterializedValues, 
 import { runSliced } from './analytics';
 import { sourceFrom, useDb } from './store';
 import { useSession } from './session';
-import { isDrfMode, isServerMode, onWorldRebuild, subscribeSyncVersion, syncVersion } from './sync';
-import type { RegionCampaignResults } from './regionResults';
+import { onWorldRebuild } from './sync';
 import type { SubmissionRecord } from './mock/world';
 
 export function useHydrated(): boolean {
@@ -253,115 +252,7 @@ export function useCampaignResults(campaignId: string | null | undefined, orgIds
   };
 }
 
-/* ───────────── hudud natijalari serverdan (server rejimi, AKM) ───────────── */
-
-// Server rejimida AKM brauzerida boshqa tashkilotlar hisobotlari yo'q — "Hududdagi o'rin" va "Hudud o'rtachasi"
-// serverda hisoblanadi (GET /api/akm/results). Kesh: e'lon → oxirgi javob (versiya bilan); ma'lumot versiyasi
-// o'zgarsa qayta so'raladi (eski natija yangisi kelguncha ko'rinib turadi).
-
-interface RemoteEntry {
-  version: number;
-  data: RegionCampaignResults | null;
-}
-const remote = new Map<string, RemoteEntry>();
-const remoteListeners = new Set<() => void>();
-let remoteInflight: string | null = null;
-let remoteSnapshot = new Map<string, RemoteEntry>();
-
-onWorldRebuild(() => {
-  resultsCache.clear();
-  remote.clear();
-  remoteSnapshot = new Map();
-  remoteListeners.forEach((l) => l());
-});
-
-async function fetchRemote(ids: string[], version: number) {
-  const key = `${version}|${ids.join(',')}`;
-  if (remoteInflight === key) return;
-  remoteInflight = key;
-  try {
-    if (isDrfMode()) {
-      // haqiqiy backend: hudud natijalari analitika endpointidan (faqat yig'ma natija, qiymatlarsiz)
-      for (const id of ids) {
-        const r = await fetch(`/drf/analytics/campaigns/${Number(id)}/results`, { cache: 'no-store', headers: { 'x-akm-background': '1' } });
-        if (!r.ok) {
-          remote.set(id, { version, data: null });
-          continue;
-        }
-        const j = (await r.json()) as { results: Record<string, unknown>[] };
-        const orgs = j.results.map((o) => ({
-          orgId: String(o.orgId),
-          name: String(o.name),
-          shortName: String(o.shortName),
-          level: o.level as RegionCampaignResults['orgs'][number]['level'],
-          score: (o.score as number | null) ?? null,
-          completeness: Number(o.completeness),
-          onTimeShare: Number(o.submitted) ? Number(o.onTimeShare) : null,
-          submitted: Number(o.submitted),
-          total: Number(o.total),
-          statusCounts: o.statusCounts as RegionCampaignResults['orgs'][number]['statusCounts'],
-          rank: (o.regionRank as number | null) ?? null,
-        }));
-        const scored = orgs.filter((o) => o.score !== null);
-        remote.set(id, {
-          version,
-          data: {
-            campaignId: id,
-            regionId: String(j.results[0]?.regionId ?? ''),
-            orgs,
-            ranked: scored.length,
-            avg: scored.length ? Math.round((scored.reduce((a, o) => a + (o.score ?? 0), 0) / scored.length) * 10) / 10 : null,
-          },
-        });
-      }
-      remoteSnapshot = new Map(remote);
-      remoteListeners.forEach((l) => l());
-      return;
-    }
-    const r = await fetch(`/api/akm/results?campaigns=${encodeURIComponent(ids.join(','))}`, { cache: 'no-store', headers: { 'x-akm-background': '1' } });
-    if (!r.ok) return;
-    const j = (await r.json()) as { version: number; results: Record<string, RegionCampaignResults | null> };
-    for (const id of ids) if (id in j.results) remote.set(id, { version: Math.max(version, j.version), data: j.results[id] });
-    remoteSnapshot = new Map(remote);
-    remoteListeners.forEach((l) => l());
-  } catch {
-    // tarmoq xatosi — keyingi versiyada qayta urinamiz
-  } finally {
-    if (remoteInflight === key) remoteInflight = null;
-  }
-}
-
-/**
- * Hudud bo'yicha e'lon natijalari (server rejimida, AKM uchun). `enabled = false` (lokal rejim) — hech narsa so'ralmaydi.
- * Qaytaradi: e'lon → natija (yoki null — e'lon topilmadi), `ready` — barcha so'ralgan e'lonlar kelgan.
- */
-export function useRegionResults(campaignIds: (string | null | undefined)[], enabled: boolean) {
-  const idsKey = [...new Set(campaignIds.filter((x): x is string => Boolean(x)))].sort().join(',');
-  const ids = useMemo(() => (idsKey ? idsKey.split(',') : []), [idsKey]);
-  const on = enabled && isServerMode() && ids.length > 0;
-  const version = useSyncExternalStore(subscribeSyncVersion, syncVersion, () => 0);
-  const snap = useSyncExternalStore(
-    (cb) => {
-      remoteListeners.add(cb);
-      return () => remoteListeners.delete(cb);
-    },
-    () => remoteSnapshot,
-    () => remoteSnapshot,
-  );
-  useEffect(() => {
-    if (!on) return;
-    const stale = ids.filter((id) => (remote.get(id)?.version ?? -1) < version);
-    if (!stale.length) return;
-    // versiya tez-tez oshsa (bir nechta amal ketma-ket) — bitta so'rov
-    const t = setTimeout(() => void fetchRemote(stale, version), 150);
-    return () => clearTimeout(t);
-  }, [on, ids, version]);
-  return useMemo(() => {
-    const results = new Map<string, RegionCampaignResults | null>();
-    for (const id of ids) if (snap.has(id)) results.set(id, snap.get(id)!.data);
-    return { results, ready: on && ids.every((id) => snap.has(id)) };
-  }, [snap, ids, on]);
-}
+onWorldRebuild(() => resultsCache.clear());
 
 const revs = new WeakMap<object, number>();
 let revCounter = 0;

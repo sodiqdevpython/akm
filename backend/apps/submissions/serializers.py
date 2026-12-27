@@ -236,7 +236,7 @@ class EventSerializer(serializers.Serializer):
 class VersionMetaSerializer(serializers.Serializer):
     version = serializers.IntegerField()
     at = serializers.DateTimeField()
-    score = serializers.FloatField()
+    score = serializers.FloatField(allow_null=True)
     by = PersonSerializer(allow_null=True)
 
 
@@ -337,7 +337,7 @@ class ResultPartSerializer(serializers.Serializer):
 
 class ScorePartSerializer(serializers.Serializer):
     code = serializers.CharField()
-    score = serializers.FloatField()
+    score = serializers.FloatField(allow_null=True)
     weight = serializers.FloatField()
 
 

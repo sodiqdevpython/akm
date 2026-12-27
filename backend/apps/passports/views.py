@@ -13,6 +13,7 @@ from rest_framework.views import APIView
 from apps.core.auth_views import NoStoreMixin
 from apps.core.models import Role
 from apps.core.permissions import current_scope
+from apps.organizations import confirmation
 
 from . import services
 from .serializers import PassportPatchSerializer
@@ -37,11 +38,16 @@ class PassportView(NoStoreMixin, APIView):
         return Response(services.payload(self.kind, pk, current_scope(request)))
 
     def patch(self, request: Request, pk: int) -> Response:
+        scope = current_scope(request)
         services.ensure_exists(self.kind, pk)
+        if self.kind == services.ORGANIZATION:
+            confirmation.authorize(scope, pk)
         body = PassportPatchSerializer(data=request.data)
         body.is_valid(raise_exception=True)
-        services.edit(request, self.kind, pk, body.validated_data["version"], body.validated_data["values"])
-        return Response(services.payload(self.kind, pk, current_scope(request)))
+        if self.kind == services.ORGANIZATION:
+            confirmation.require(scope, pk, body.validated_data.get("confirmed"))
+        services.edit(request, scope, self.kind, pk, body.validated_data["version"], body.validated_data["values"])
+        return Response(services.payload(self.kind, pk, scope))
 
 
 def _schema(name: str, what: str) -> Any:
@@ -60,16 +66,16 @@ def _schema(name: str, what: str) -> Any:
 @_schema("region", "Viloyat")
 class RegionPassportView(PassportView):
     kind = services.REGION
-    allowed_roles = {"GET": READERS, "PATCH": (Role.MANAGER,)}
+    allowed_roles = {"GET": None, "PATCH": (Role.MANAGER,)}
 
 
 @_schema("district", "Tuman (shahar)")
 class DistrictPassportView(PassportView):
     kind = services.DISTRICT
-    allowed_roles = {"GET": READERS, "PATCH": (Role.MANAGER,)}
+    allowed_roles = {"GET": None, "PATCH": (Role.MANAGER,)}
 
 
 @_schema("organization", "AKM")
 class OrganizationPassportView(PassportView):
     kind = services.ORGANIZATION
-    allowed_roles = {"GET": None, "PATCH": (Role.MANAGER,)}
+    allowed_roles = {"GET": None, "PATCH": (Role.AKM, Role.MANAGER)}

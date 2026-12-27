@@ -41,6 +41,7 @@ import { UzMap } from '@/components/map/UzMap';
 import { StoredImg } from '@/components/common/StoredImg';
 import { FileStoreError, storeImage } from '@/services/fileStore';
 import { orgsApi } from '@/services/api';
+import { confirmOrganization } from '@/services/passports';
 import { useDb } from '@/services/store';
 import { useRegions } from '@/services/hooks';
 import { fmtDate, fmtDateTime } from '@/lib/format';
@@ -108,6 +109,8 @@ export function ProfileEditor({
   compactNav,
   section,
   onSection,
+  confirm,
+  onSaved,
 }: {
   org: Organization;
   readOnly?: boolean;
@@ -118,6 +121,10 @@ export function ProfileEditor({
   section?: SectionId;
   /** saqlashda xato topilsa — xatoli bo'limga o'tish */
   onSection?: (id: SectionId) => void;
+  /** AKM: saqlashdan oldin to'g'rilikni tasdiqlaydi */
+  confirm?: () => Promise<boolean>;
+  /** saqlangach (AKMda — tasdiq holatini yangilash uchun) */
+  onSaved?: () => void;
 }) {
   const [draft, setDraft] = useState<Organization>(() => structuredClone(org));
   const [busy, setBusy] = useState(false);
@@ -183,14 +190,24 @@ export function ProfileEditor({
       return;
     }
     setErrors({});
+    if (confirm && !(await confirm())) return;
     setBusy(true);
     const patch: Record<string, unknown> = {};
     for (const p of changed) patch[p] = getPath(draft, p);
     // muhim maydonlar alohida yo'l bilan
     if (changed.includes('profile.fullName')) patch['profile.fullName'] = draft.profile.fullName;
     if (changed.includes('profile.stir')) patch['profile.stir'] = draft.profile.stir;
-    const r = await orgsApi.updateProfile(org.id, patch, { bypassModeration });
-    setBusy(false);
+    let r: { pending: number };
+    try {
+      r = await orgsApi.updateProfile(org.id, patch, { bypassModeration });
+      if (confirm) await confirmOrganization(org.id);
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Saqlab bo'lmadi", { duration: 8000 });
+      return;
+    } finally {
+      setBusy(false);
+    }
+    onSaved?.();
     toast.success(r.pending ? `Saqlandi. ${r.pending} ta muhim o'zgarish boshqaruvchi tasdig'ini kutmoqda` : 'Profil saqlandi');
   };
   const reset = () => {
@@ -245,6 +262,12 @@ export function ProfileEditor({
             </Callout>
           )
         ))}
+
+      {section && confirm && !readOnly && active !== 'history' && (
+        <Callout tone="tip" icon={<ShieldCheck />} title="Bu bo'limdagi o'zgarishlar boshqaruvchi tasdig'idan keyin kuchga kiradi">
+          {active === 'building' ? "Pastdagi «Qo'shimcha maydonlar», «Bino ma'lumotlari» va savolnoma esa saqlanishi bilan yangilanadi." : 'Pasportdagi raqamlar esa saqlanishi bilan yangilanadi.'}
+        </Callout>
+      )}
 
       {pending.length > 0 && (
         <Callout tone="warning" icon={<Clock />} title={`Tasdiqlash kutilmoqda (${pending.length})`}>
@@ -553,7 +576,7 @@ export function ProfileEditor({
           )}
           {buildingOpened && (
             <div hidden={active !== 'building'}>
-              <BuildingData orgId={org.id} stacked={stacked} canEdit={Boolean(bypassModeration) && !readOnly} />
+              <BuildingData orgId={org.id} stacked={stacked} canEdit={(Boolean(bypassModeration) || Boolean(confirm)) && !readOnly} confirm={confirm} onSaved={onSaved} />
             </div>
           )}
 

@@ -14,20 +14,23 @@ import { Count, LineTabsList, LineTabsTrigger } from '@/components/common/LineTa
 import { Section } from '@/components/common/PageHeader';
 import { EmptyState, ErrorState, PageSkeleton } from '@/components/common/states';
 import { StoredImg } from '@/components/common/StoredImg';
-import { Bar, OrgAvatar } from '@/components/common/visual';
+import { Bar, OrgAvatar, ProgressRing } from '@/components/common/visual';
 import { OrgMap } from '@/components/map/OrgMap';
 import { PassportSheet } from '@/components/passport/PassportSheet';
 import { usePassport, usePassportEditor } from '@/components/passport/usePassport';
 import { ProfileEditor, SECTIONS, type SectionId } from '@/components/profile/ProfileEditor';
 import { fmtDateTime } from '@/lib/format';
 import { mapLink } from '@/lib/passport';
+import { profileCompleteness } from '@/lib/profile';
 import { periodShort } from '@/lib/periods';
 import { orgsApi } from '@/services/api';
 import { orgCampaignResult, subScore } from '@/services/evaluation';
-import { useAllOrgSubmissions, useCampaigns, useOrg, useSource } from '@/services/hooks';
+import { useAllOrgSubmissions, useCampaigns, useCurrentOrg, useOrg, useSource } from '@/services/hooks';
+import { confirmOrganization } from '@/services/passports';
 import { useDb } from '@/services/store';
+import { AccuracyStatus, useAccuracyConfirm } from './Accuracy';
 import type { OrgLinks } from './AreaPassport';
-import { Chip, Crumbs, FullscreenButton, OrgStatusPill, Sigla, type Crumb } from './parts';
+import { Chip, Crumbs, FullscreenButton, LEVEL_LABEL, OrgStatusPill, Sigla, type Crumb } from './parts';
 
 /** Profil bo'limlari sahifaning o'z tablari sifatida chiqadi — suratlar va bino ma'lumoti ichkarida yashirinib qolmasin */
 const PROFILE_TABS: SectionId[] = ['photos', 'building', 'basic', 'director', 'address', 'contacts', 'social', 'points'];
@@ -38,14 +41,41 @@ const label = (id: SectionId) => SHORT[id] ?? SECTIONS.find((s) => s.id === id)?
 const SENT = ['submitted', 'in_review', 'accepted'];
 const isProfileTab = (tab: string): tab is SectionId => SECTIONS.some((s) => s.id === tab);
 
-export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?: boolean; links: OrgLinks; onMove: () => void }) {
+/** Yuborilgan hisobot qayerda ochiladi */
+const REPORT_PATH = { manager: '/manager/review', leader: '/leader/reports', akm: '/akm/reports' } as const;
+
+/**
+ * `viewer`: boshqaruvchi — tahrir va amallar; rahbar — faqat o'qish; AKM — o'z tashkilotini tasdiqlab tahrirlaydi, viloyat AKM
+ * tumaninikini faqat o'qiydi. Ball va foydalanuvchilar AKMga ko'rsatilmaydi.
+ */
+export function OrgPage({ id, viewer, links, onMove }: { id: string; viewer: keyof typeof REPORT_PATH; links: Partial<OrgLinks>; onMove?: () => void }) {
   const org = useOrg(id);
+  const own = useCurrentOrg();
+  const akm = viewer === 'akm';
+  const owner = akm && own?.id === id;
+  const manager = viewer === 'manager';
+  const readOnly = !manager && !owner;
   const src = useSource();
   const users = useDb((s) => s.users);
   const campaigns = useCampaigns();
   const subs = useAllOrgSubmissions(id);
   const { data: passport, error, reload, replace } = usePassport('organization', id);
-  const editor = usePassportEditor(passport, !readOnly && Boolean(passport?.blocks.length), replace, reload);
+  const accuracy = useAccuracyConfirm();
+  const editor = usePassportEditor(passport, !readOnly && Boolean(passport?.blocks.length), replace, reload, owner ? accuracy.ask : undefined);
+  const [confirming, setConfirming] = useState(false);
+  const confirmAll = async () => {
+    if (!(await accuracy.ask())) return;
+    setConfirming(true);
+    try {
+      await confirmOrganization(id);
+      reload();
+      toast.success("Ma'lumotlar tasdiqlandi");
+    } catch (e) {
+      toast.error(e instanceof Error ? e.message : "Tasdiqlab bo'lmadi", { duration: 8000 });
+    } finally {
+      setConfirming(false);
+    }
+  };
   const [tab, setTab] = useState('passport');
   // profil bo'limi bir marta ochilgach joyida turadi: boshqa tabga o'tilganda saqlanmagan tahrir yo'qolmaydi
   const [section, setSection] = useState<SectionId | null>(null);
@@ -55,10 +85,11 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
     // profil yoki bino ma'lumoti boshqa tabda o'zgargan bo'lishi mumkin
     if (next === 'passport') reload();
   };
+  const parent = useOrg(org?.parentId);
   const orgUsers = users.filter((u) => u.orgId === id);
   const scores = useMemo(
-    () => campaigns.filter((c) => subs.some((s) => s.campaignId === c.id)).map((c) => ({ c, r: orgCampaignResult(src, c.id, id) })),
-    [campaigns, subs, src, id],
+    () => (akm ? [] : campaigns.filter((c) => subs.some((s) => s.campaignId === c.id)).map((c) => ({ c, r: orgCampaignResult(src, c.id, id) }))),
+    [akm, campaigns, subs, src, id],
   );
 
   if (!org) return <ErrorState title="Tashkilot topilmadi" description="Havola eskirgan bo'lishi mumkin." />;
@@ -66,10 +97,11 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
   const row = passport?.organizations[0];
   const national = org.level === 'national';
   const photos = [...org.profile.photos].sort((a, b) => Number(b.isMain) - Number(a.isMain));
-  const crumbs: Crumb[] = [{ label: 'Tashkilotlar', href: links.home }];
+  const completeness = owner ? profileCompleteness(org) : null;
+  const crumbs: Crumb[] = links.home ? [{ label: 'Tashkilotlar', href: links.home }] : [];
   if (passport && !national) {
-    crumbs.push({ label: passport.region.name, href: links.region(passport.region.id) });
-    if (passport.district) crumbs.push({ label: passport.district.name, href: links.district(passport.district.id) });
+    crumbs.push({ label: passport.region.name, href: links.region?.(passport.region.id) });
+    if (passport.district) crumbs.push({ label: passport.district.name, href: links.district?.(passport.district.id) });
   }
   crumbs.push({ label: org.shortName });
   const external = row ? mapLink(row) : null;
@@ -87,12 +119,23 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
               </span>
             )}
             {!national && <Chip>{org.type}</Chip>}
+            {owner && <Chip>{LEVEL_LABEL[org.level]} darajasi</Chip>}
+            {owner && parent && <Chip>Yuqori tashkilot: {parent.shortName}</Chip>}
             {org.status === 'archived' && <OrgStatusPill status="archived" />}
           </div>
         </div>
+        {completeness && (
+          <div className="flex items-center gap-3">
+            <ProgressRing value={completeness.pct / 100} size={56} stroke={6} />
+            <div className="min-w-0 text-[14px]">
+              <div className="font-semibold">Profil to&apos;liqligi</div>
+              <div className="max-w-72 text-muted-foreground">{completeness.missing.length ? `To'ldirilmagan: ${completeness.missing.join(', ')}` : "Barcha asosiy ma'lumotlar kiritilgan"}</div>
+            </div>
+          </div>
+        )}
         <div className="flex flex-wrap items-center gap-2.5">
           <FullscreenButton />
-          {!readOnly && !national && (
+          {manager && !national && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
                 <Button variant="outline" size="icon" aria-label="Boshqa amallar">
@@ -119,6 +162,8 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
         </div>
       </header>
 
+      {passport && passport.blocks.length > 0 && !national && <AccuracyStatus value={passport.confirmation} onConfirm={owner ? () => void confirmAll() : undefined} busy={confirming} />}
+
       <Tabs value={tab} onValueChange={openTab} className="gap-0">
         <div className="overflow-x-auto">
           {/* keng ekranda hamma tab ko'rinadi (sig'masa — ikkinchi qator), telefonda — gorizontal surish */}
@@ -129,13 +174,15 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
                 {label(id)} {id === 'photos' && <Count n={photos.length} />}
               </LineTabsTrigger>
             ))}
-            <LineTabsTrigger value="users">
-              Foydalanuvchilar <Count n={orgUsers.length} />
-            </LineTabsTrigger>
+            {!akm && (
+              <LineTabsTrigger value="users">
+                Foydalanuvchilar <Count n={orgUsers.length} />
+              </LineTabsTrigger>
+            )}
             <LineTabsTrigger value="reports">
               Hisobotlar tarixi <Count n={subs.length} />
             </LineTabsTrigger>
-            <LineTabsTrigger value="scores">Ball</LineTabsTrigger>
+            {!akm && <LineTabsTrigger value="scores">Ball</LineTabsTrigger>}
             <LineTabsTrigger value="history">{label('history')}</LineTabsTrigger>
           </LineTabsList>
         </div>
@@ -199,7 +246,7 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
         </TabsContent>
         {section && (
           <div hidden={tab !== section} role="tabpanel" aria-label={label(section)} className="mt-5">
-            <ProfileEditor key={org.id} org={org} readOnly={readOnly} bypassModeration section={section} onSection={openTab} />
+            <ProfileEditor key={org.id} org={org} readOnly={readOnly} bypassModeration={!akm} section={section} onSection={openTab} confirm={owner ? accuracy.ask : undefined} onSaved={reload} />
           </div>
         )}
         <TabsContent value="users" className="mt-5">
@@ -235,7 +282,7 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
                       <th className="text-left">Shakl</th>
                       <th className="text-left">Holat</th>
                       <th className="text-left">Yuborilgan</th>
-                      <th className="text-right">Ball</th>
+                      {!akm && <th className="text-right">Ball</th>}
                     </tr>
                   </thead>
                   <tbody>
@@ -245,8 +292,8 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
                       .map((s) => (
                         <tr key={s.id} className="transition-colors hover:[&>td]:bg-secondary/60 [&>td]:border-b [&>td]:px-3.5 [&>td]:py-3 [&:last-child>td]:border-b-0">
                           <td className="whitespace-nowrap tabular">
-                            {SENT.includes(s.status) ? (
-                              <Link href={readOnly ? `/leader/reports/${s.id}` : `/manager/review/${s.id}`} className="font-medium text-[var(--color-primary-hex)] underline-offset-4 hover:underline">
+                            {owner || SENT.includes(s.status) ? (
+                              <Link href={`${REPORT_PATH[viewer]}/${s.id}`} className="font-medium text-[var(--color-primary-hex)] underline-offset-4 hover:underline">
                                 {periodShort(src.campaign(s.campaignId)!.period)}
                               </Link>
                             ) : (
@@ -260,9 +307,11 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
                             <StatusBadge status={s.status} />
                           </td>
                           <td className="whitespace-nowrap text-muted-foreground tabular">{fmtDateTime(s.submittedAt)}</td>
-                          <td className="text-right">
-                            <ScoreBadge score={subScore(src, s)} />
-                          </td>
+                          {!akm && (
+                            <td className="text-right">
+                              <ScoreBadge score={subScore(src, s)} />
+                            </td>
+                          )}
                         </tr>
                       ))}
                   </tbody>
@@ -293,6 +342,7 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
         </TabsContent>
       </Tabs>
       {editor.dialog}
+      {accuracy.dialog}
     </div>
   );
 }

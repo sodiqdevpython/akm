@@ -412,8 +412,7 @@ function acceptOne(id: string, note?: string) {
   const history = [...reviewing.history, event('in_review', 'accepted', note, undefined, score)];
   putSubmission({ ...reviewing, status: 'accepted', acceptedAt: nowIso(), frozenScore: score, history, updatedAt: nowIso() });
   const t = getSource().template(sub.templateId);
-  const shown = Math.max(0, score - sub.returnCount * getSource().settings(getSource().campaign(sub.campaignId)).returnedForRevision.penalty);
-  notify({ userRole: 'akm', orgId: sub.orgId, kind: 'report_accepted', title: `Hisobot qabul qilindi: ${t?.title}`, body: `Yakuniy ball: ${shown}`, href: `/akm/reports/${sub.id}` });
+  notify({ userRole: 'akm', orgId: sub.orgId, kind: 'report_accepted', title: `Hisobot qabul qilindi: ${t?.title}`, body: "Ma'lumotlar tasdiqlandi", href: `/akm/reports/${sub.id}` });
 }
 
 const reviewCore = {
@@ -457,7 +456,7 @@ const reviewCore = {
       orgId: sub.orgId,
       kind: 'justification_decided',
       title: accept ? 'Izohingiz qabul qilindi' : 'Izohingiz rad etildi',
-      body: `${j.ruleId}: ${accept ? 'ball qaytarildi' : note ?? ''}`,
+      body: `${j.ruleId}: ${accept ? 'asoslash qabul qilindi' : note ?? ''}`,
       href: `/akm/reports/${sub.id}`,
     });
   },

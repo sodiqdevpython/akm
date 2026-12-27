@@ -1,23 +1,20 @@
-// O'qish qamrovi (server): /api/sync va amal javoblari rol bo'yicha filtrlanadi, /api/akm/results — hudud xulosasi
-// (qiymatlarsiz), /api/admin/reset-demo — ruxsatlar, yangi davr va qayta sinxronlash. Baza — xotiradagi PGlite.
-import { afterEach, beforeAll, describe, expect, it } from 'vitest';
+// O'qish qamrovi (server): /api/sync va amal javoblari rol bo'yicha filtrlanadi; hudud reytingi AKMga
+// berilmaydi, /api/admin/reset-demo — ruxsatlar, yangi davr va qayta sinxronlash. Baza — xotiradagi PGlite.
+import { beforeAll, describe, expect, it } from 'vitest';
+import { existsSync } from 'node:fs';
 import { sql } from 'drizzle-orm';
 import { getDb, resetDbForTests, rows } from './db';
 import { __resetWorldForTests, readMeta, syncFromDb } from './world';
 import { __resetLoginLimitsForTests } from './auth';
-import { __clearResultsCacheForTests } from './results';
 import { POST as loginPOST } from '@/app/api/auth/login/route';
 import { GET as meGET } from '@/app/api/auth/me/route';
 import { POST as commandsPOST } from '@/app/api/commands/route';
 import { GET as syncGET } from '@/app/api/sync/route';
-import { GET as resultsGET } from '@/app/api/akm/results/route';
 import { POST as resetPOST } from '@/app/api/admin/reset-demo/route';
-import { dbStore, sourceFrom } from '@/services/dbStore';
-import { orgCampaignResult } from '@/services/evaluation';
+import { dbStore } from '@/services/dbStore';
 import { CURRENT_CAMPAIGN_ID, KOSONSOY_ID, SAMPLE_ORG_ID } from '@/services/mock/world';
 import { newSeed } from '@/services/commandContext';
 import { isMyNotification } from '@/services/visibility';
-import type { RegionCampaignResults } from '@/services/regionResults';
 import type { AppNotification, Campaign, ModerationRequest, Organization } from '@/types';
 
 const BASE = 'http://localhost:3000';
@@ -169,42 +166,9 @@ describe('amal javoblari qamrovi', () => {
   });
 });
 
-describe('/api/akm/results', () => {
-  afterEach(() => __clearResultsCacheForTests());
-
-  it("hudud bo'yicha xulosa: faqat o'z viloyati, qiymatlarsiz; o'rin lokal hisob bilan bir xil", async () => {
-    const res = await resultsGET(req(`/api/akm/results?campaigns=${CURRENT_CAMPAIGN_ID},cmp-2026-q2`, { cookie: kosonsoy }));
-    expect(res.status).toBe(200);
-    const text = await res.text();
-    const body = JSON.parse(text) as { regionId: string; results: Record<string, RegionCampaignResults> };
-    expect(body.regionId).toBe('nm');
-    expect(text).not.toMatch(/"values"|"comments"|"attachments"|"justifications"|"history"/);
-    const state = dbStore.getState();
-    const regionIds = Object.values(state.orgs).filter((o) => o.regionId === 'nm' && o.level !== 'national' && o.status === 'active').map((o) => o.id);
-    for (const cid of [CURRENT_CAMPAIGN_ID, 'cmp-2026-q2']) {
-      const r = body.results[cid];
-      expect(r.orgs.length).toBe(regionIds.length);
-      expect(r.orgs.every((o) => state.orgs[o.orgId].regionId === 'nm')).toBe(true);
-      // UI'dagi (lokal rejim) hisob bilan solishtirish
-      const src = sourceFrom(state);
-      const all = regionIds.map((id) => orgCampaignResult(src, cid, id)).filter((x) => x?.score);
-      all.sort((a, b) => b!.score!.total - a!.score!.total);
-      const i = all.findIndex((x) => x!.orgId === KOSONSOY_ID);
-      const mine = r.orgs.find((o) => o.orgId === KOSONSOY_ID)!;
-      expect(mine.rank).toBe(i >= 0 ? i + 1 : null);
-      expect(r.ranked).toBe(all.length);
-      expect(r.avg).toBeCloseTo(all.reduce((a, x) => a + x!.score!.total, 0) / all.length, 6);
-      expect(mine.total).toBeGreaterThan(0);
-      expect(Object.values(mine.statusCounts).reduce((a, n) => a + (n ?? 0), 0)).toBe(mine.total);
-    }
-  });
-
-  it('ruxsatlar va argumentlar', async () => {
-    expect((await resultsGET(req(`/api/akm/results?campaigns=${CURRENT_CAMPAIGN_ID}`, { cookie: manager }))).status).toBe(403);
-    expect((await resultsGET(req(`/api/akm/results?campaigns=${CURRENT_CAMPAIGN_ID}`))).status).toBe(401);
-    expect((await resultsGET(req('/api/akm/results', { cookie: kosonsoy }))).status).toBe(400);
-    const unknown = await resultsGET(req('/api/akm/results?campaigns=cmp-yoq', { cookie: kosonsoy }));
-    expect(((await unknown.json()) as { results: Record<string, unknown> }).results['cmp-yoq']).toBeNull();
+describe('hudud reytingi', () => {
+  it("AKM uchun endpoint yo'q — reyting va ball faqat rahbar va boshqaruvchida", () => {
+    expect(existsSync('app/api/akm')).toBe(false);
   });
 });
 

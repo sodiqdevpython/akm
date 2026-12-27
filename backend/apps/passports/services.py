@@ -15,6 +15,7 @@ from rest_framework.request import Request
 from apps.core import audit
 from apps.core.exceptions import VersionConflict
 from apps.core.scope import Scope
+from apps.organizations import confirmation
 from apps.organizations.models import District, Organization, OrgLevel, OrgStatus, Region
 from apps.organizations.payloads import iso
 
@@ -204,6 +205,11 @@ def _region_ref(region: Region) -> dict[str, Any]:
     return {"id": region.pk, "code": region.code, "name": region.name, "shortName": region.short_name}
 
 
+def _can_read_region(scope: Scope, region_id: int) -> bool:
+    """Hudud pasporti: boshqaruvchi va rahbar — hammasi, viloyat AKM — faqat o'z viloyati va uning tumanlari."""
+    return scope.unrestricted or Organization.objects.filter(pk=scope.org_id, level=OrgLevel.REGION, region_id=region_id).exists()
+
+
 def payload(kind: str, pk: int, scope: Scope) -> dict[str, Any]:
     """`GET /api/passports/<kind>s/<pk>`."""
     districts: list[dict[str, Any]] = []
@@ -216,14 +222,14 @@ def payload(kind: str, pk: int, scope: Scope) -> dict[str, Any]:
         sheet = data.organizations[pk]
     elif kind == DISTRICT:
         district = District.objects.select_related("region").filter(pk=pk).first()
-        if district is None:
+        if district is None or not _can_read_region(scope, district.region_id):
             raise NotFound()
         name, region = district.name, district.region
         data = _load(_active_orgs(district=district))
         sheet = data.districts.get(pk) or _area_sheet([], _manual(DISTRICT, [pk]).get(pk, {}))
     else:
         region, district = Region.objects.filter(pk=pk).first(), None
-        if region is None:
+        if region is None or not _can_read_region(scope, region.pk):
             raise NotFound()
         name = region.name
         data = _load(_active_orgs(region=region))
@@ -246,6 +252,7 @@ def payload(kind: str, pk: int, scope: Scope) -> dict[str, Any]:
         "version": record.version if record else 0,
         "updatedAt": iso(record.updated_at) if record else None,
         "updatedBy": record.updated_by.full_name if record and record.updated_by else None,
+        "confirmation": confirmation.payload(pk) if kind == ORGANIZATION else None,
         "blocks": _blocks(kind, sheet),
         "districts": districts,
         "organizations": [_org_row(o, data.organizations[o.pk]) for o in data.orgs],
@@ -307,7 +314,8 @@ def ensure_exists(kind: str, pk: int) -> None:
 
 
 @transaction.atomic
-def edit(request: Request, kind: str, pk: int, version: int, values: Mapping[str, Any]) -> None:
+@transaction.atomic
+def edit(request: Request, scope: Scope, kind: str, pk: int, version: int, values: Mapping[str, Any]) -> None:
     """`PATCH`: faqat yuborilgan kalitlar; versiya mos kelmasa — 409, hech narsa yozilmaydi."""
     cleaned: dict[str, Any] = {}
     errors: dict[str, list[str]] = {}
@@ -324,6 +332,8 @@ def edit(request: Request, kind: str, pk: int, version: int, values: Mapping[str
         raise VersionConflict()
     before = dict(record.values or {}) if record else {}
     after = {k: v for k, v in {**before, **cleaned}.items() if v is not None}
+    if kind == ORGANIZATION:
+        confirmation.after_edit(request, scope, pk, after != before)
     if after == before:
         return
     if record is None:

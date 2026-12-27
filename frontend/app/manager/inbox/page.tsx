@@ -6,7 +6,7 @@
 import { Suspense, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Activity, ArrowRight, CheckCheck, CheckCircle2, Clock, Eye, Hourglass, Info, MessageSquareText, MoreHorizontal, PencilRuler, Sparkles } from 'lucide-react';
+import { Activity, ArrowRight, CheckCheck, CheckCircle2, Clock, Eye, Hourglass, Info, MessageSquareText, MoreHorizontal, Sparkles } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -248,11 +248,6 @@ function InboxView() {
                 <DropdownMenuItem asChild>
                   <Link href={`/manager/campaigns/${r.c.id}`}>
                     <Activity /> Hisobot yuborish monitoringi
-                  </Link>
-                </DropdownMenuItem>
-                <DropdownMenuItem asChild>
-                  <Link href={`/manager/templates/${r.t.id}`}>
-                    <PencilRuler /> {r.t.code} shakli
                   </Link>
                 </DropdownMenuItem>
               </DropdownMenuContent>

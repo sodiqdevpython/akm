@@ -1,9 +1,10 @@
 'use client';
 
 // Viloyat AKM: tuman (shahar) AKMlarining joriy e'lon bo'yicha holati va hudud bo'yicha avtomatik yig'ilgan jami.
+// Ball va reyting ko'rsatilmaydi — ular faqat rahbar va boshqaruvchida.
 
 import { useMemo, useState } from 'react';
-import { AlertTriangle, Award, Building2, CheckCircle2, Download, Info, MapPinned } from 'lucide-react';
+import { AlertTriangle, Building2, CheckCircle2, Download, FileText, Info, MapPinned } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { FilterTabs } from '@/components/common/FilterTabs';
 import { Switch } from '@/components/ui/switch';
@@ -11,13 +12,13 @@ import { PageHeader, Section } from '@/components/common/PageHeader';
 import { KpiCard } from '@/components/common/KpiCard';
 import { DataTable, type Column } from '@/components/common/DataTable';
 import { EmptyState, PageSkeleton, ProgressLine } from '@/components/common/states';
-import { ScoreBadge, STATUS_DOT, TONE } from '@/components/common/badges';
+import { STATUS_DOT } from '@/components/common/badges';
 import { Bar, Callout, OrgAvatar } from '@/components/common/visual';
 import { AggregateView, useAggregate } from '@/components/stats/AggregateView';
 import { useCampaignResults, useCurrentOrg, useOrgActiveCampaign, useOrgs, useSource } from '@/services/hooks';
 import { effectiveDeadline } from '@/services/api';
 import { aggregate } from '@/services/stats';
-import { fmtDateTime, fmtNum, fmtPct } from '@/lib/format';
+import { fmtDateTime, fmtPct } from '@/lib/format';
 import { periodTitle } from '@/lib/periods';
 import { useT } from '@/lib/i18n/react';
 import { cn } from '@/lib/utils';
@@ -63,8 +64,6 @@ export default function RegionPage() {
   const dRes = districts.map((o) => results.get(o.id)).filter((r): r is OrgCampaignResult => Boolean(r));
   const complete = dRes.filter((r) => r.total > 0 && r.submitted >= r.total).length;
   const lagging = dRes.filter((r) => r.submitted < r.total).length;
-  const scoredD = dRes.filter((r) => r.score);
-  const avgScore = scoredD.length ? scoredD.reduce((a, r) => a + r.score!.total, 0) / scoredD.length : null;
   const sentForms = dRes.reduce((a, r) => a + r.submitted, 0);
   const totalForms = dRes.reduce((a, r) => a + r.total, 0);
 
@@ -127,7 +126,6 @@ export default function RegionPage() {
       exportValue: (x) => Math.round((x.r?.completeness ?? 0) * 100),
       hideBelow: 'lg',
     },
-    { key: 'score', header: 'Ball', align: 'right', cell: (x) => <ScoreBadge score={x.r?.score?.total ?? null} />, sort: (x) => x.r?.score?.total, exportValue: (x) => x.r?.score?.total ?? '' },
     {
       key: 'deadline',
       header: 'Muddat',
@@ -140,7 +138,7 @@ export default function RegionPage() {
   const download = async () => {
     const { XLSX, buildSheet, downloadWorkbook } = await loadExcel();
     const sheets: { name: string; ws: WorkSheet }[] = [];
-    const overview = [['Tashkilot', 'Yuborilgan', 'Jami shakl', 'Ball'], ...rows.map((x) => [x.org.name, x.r?.submitted ?? 0, x.r?.total ?? 0, x.r?.score?.total ?? ''])];
+    const overview = [['Tashkilot', 'Yuborilgan', 'Jami shakl'], ...rows.map((x) => [x.org.name, x.r?.submitted ?? 0, x.r?.total ?? 0])];
     sheets.push({ name: "Umumiy ko'rinish", ws: XLSX.utils.aoa_to_sheet(overview) });
     for (const c of codes) {
       for (const [label, set] of [
@@ -166,12 +164,6 @@ export default function RegionPage() {
     const sentN = dRes.filter((r) => r.parts.some((p) => p.code === c && SENT.includes(p.status))).length;
     return { code: c, title: campaign.templateIds.map((x) => src.template(x.templateId)).find((tt) => tt?.code === c)?.title ?? '', sent: sentN, share: districts.length ? sentN / districts.length : 0 };
   });
-  // tuman AKMlari reytingi (ball bo'yicha)
-  const ranking = districts
-    .map((o) => ({ org: o, score: results.get(o.id)?.score?.total ?? null }))
-    .filter((x): x is { org: Organization; score: number } => x.score !== null)
-    .sort((a, b) => b.score - a.score);
-
   return (
     <div className="space-y-6">
       <PageHeader
@@ -190,24 +182,23 @@ export default function RegionPage() {
         <KpiCard
           label="To'liq yuborgan"
           value={ready ? `${complete}/${districts.length}` : '…'}
-          sub={ready ? `${sentForms}/${totalForms} ta shakl yuborilgan` : 'hisoblanmoqda…'}
+          sub={ready ? 'barcha shakllarini' : 'hisoblanmoqda…'}
           icon={<CheckCircle2 />}
           accent="green"
           progress={ready && districts.length ? complete / districts.length : null}
         />
         <KpiCard label="Ortda qolayotgan" value={ready ? lagging : '…'} sub={lagging ? "hali to'liq yubormagan" : "hamma o'z vaqtida"} icon={<AlertTriangle />} accent={lagging ? 'amber' : 'slate'} tone={ready && lagging ? 'warn' : undefined} />
-        <KpiCard label="O'rtacha ball" value={avgScore === null ? '—' : fmtNum(avgScore, 1)} sub="tuman AKMlari bo'yicha" icon={<Award />} accent="violet" />
+        <KpiCard label="Yuborilgan shakllar" value={ready ? `${sentForms}/${totalForms}` : '…'} sub="tuman AKMlari bo'yicha" icon={<FileText />} accent="violet" progress={ready && totalForms ? sentForms / totalForms : null} />
       </div>
 
-      <div className="grid gap-5 lg:grid-cols-2">
         <Section title="Shakllar bo'yicha yuborilganlik" description="Har bir shaklni yuborgan tuman AKMlari ulushi">
           {!ready ? (
             // ro'yxat balandligi oldindan band — hisob tugaganda sahifa sakramaydi
-            <div className="min-h-[400px]">
+            <div className="min-h-[200px]">
               <ProgressLine value={progress} />
             </div>
           ) : (
-            <ul className="space-y-4">
+            <ul className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
               {formShare.map((f) => (
                 <li key={f.code}>
                   <div className="flex items-center justify-between gap-3 text-[14px]">
@@ -225,36 +216,8 @@ export default function RegionPage() {
             </ul>
           )}
         </Section>
-        <Section title="Tuman AKMlari reytingi" description="Joriy hisobot yuborish bo'yicha kutilayotgan ball">
-          {!ready ? (
-            // ro'yxat balandligi oldindan band — hisob tugaganda sahifa sakramaydi
-            <div className="min-h-[400px]">
-              <ProgressLine value={progress} />
-            </div>
-          ) : ranking.length === 0 ? (
-            <EmptyState title="Hali ball yo'q" description="Tuman AKMlari hisobot yuborgach reyting shu yerda ko'rinadi." icon={<Award />} className="border-0 py-8" />
-          ) : (
-            <ol className="space-y-3">
-              {ranking.slice(0, 8).map((x, i) => (
-                <li key={x.org.id} className="flex items-center gap-3">
-                  <span className={cn('flex size-6 shrink-0 items-center justify-center rounded-full text-[12px] font-semibold tabular', i < 3 ? TONE.violet : TONE.slate)}>{i + 1}</span>
-                  <OrgAvatar name={x.org.shortName} />
-                  <span className="min-w-0 flex-1">
-                    <span className="flex items-center justify-between gap-2 text-[14px]">
-                      <span className="truncate font-medium">{x.org.shortName}</span>
-                      <span className="shrink-0 text-[13px] text-muted-foreground tabular">{fmtNum(x.score, 1)}</span>
-                    </span>
-                    <Bar value={x.score / 100} tone="auto" className="mt-1.5 h-1.5" />
-                  </span>
-                </li>
-              ))}
-              {ranking.length > 8 && <li className="pl-9 text-[12.5px] text-muted-foreground">yana {ranking.length - 8} ta — jadvalda</li>}
-            </ol>
-          )}
-        </Section>
-      </div>
 
-      <Section title="Tuman AKMlari holati" description="Har bir tashkilotning shakllari, yuborilganlik ulushi va kutilayotgan bali">
+      <Section title="Tuman AKMlari holati" description="Har bir tashkilotning shakllari, yuborilganlik ulushi va muddati">
         {!ready && <ProgressLine value={progress} className="mb-3" />}
         <DataTable rows={rows} columns={columns} rowKey={(x) => x.org.id} loading={!ready && results.size === 0} searchText={(x) => x.org.name} exportName="hudud_holati" pageSize={20} />
       </Section>

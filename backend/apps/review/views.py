@@ -125,7 +125,13 @@ class ReviewQueueView(NoStoreMixin, APIView):
             keys = {f.get("key") for f in s.findings or []}
             waiting = sum(1 for key in pending.get(s.pk, []) if key in keys)
             bad = any(f.get("severity") in ("block", "error") for f in s.findings or [])
-            results.append({**payloads.summary(s, deadlines), "clean": not bad and not waiting, "pendingJustifications": waiting})
+            results.append(
+                {
+                    **payloads.summary(s, current_scope(request), deadlines),
+                    "clean": not bad and not waiting,
+                    "pendingJustifications": waiting,
+                }
+            )
         return Response({"results": results})
 
 

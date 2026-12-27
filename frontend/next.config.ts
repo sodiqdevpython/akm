@@ -48,6 +48,10 @@ const nextConfig: NextConfig = {
     return [
       { source: "/leader/regions/:id", destination: "/leader/organizations?region=:id", permanent: false },
       { source: "/leader/orgs/:id", destination: "/leader/organizations?org=:id", permanent: false },
+      // olib tashlangan sahifalar: «Konstruktor» va AKMning «Ballarim» (reyting va ball — faqat rahbar va boshqaruvchida)
+      { source: "/manager/templates", destination: "/manager/dashboard", permanent: false },
+      { source: "/manager/templates/:id", destination: "/manager/dashboard", permanent: false },
+      { source: "/akm/scores", destination: "/akm/statistics", permanent: false },
     ];
   },
   async rewrites() {

@@ -8,6 +8,9 @@ savolnomalar shu tartibga o'tkaziladi.
 Loyiha egasi (2026-12-20): boshqaruvchi «Bino va jihozlar» bo'limini qo'lda tahrirlay oladi va yangi maydon qo'sha
 oladi; yangi maydon — qo'lda yoziladigan matn (1.3, 4.2).
 
+Loyiha egasi (2026-12-27): bu bo'limni AKMning o'zi ham to'ldiradi — faqat o'z tashkilotinikini va to'g'riligini tasdiqlab
+(docs/passport-spec.md 4.1). Quyida «boshqaruvchi tahriri» deyilgan qoidalar AKM tahririga ham tegishli.
+
 ## 1. Ma'lumotlar
 
 ### 1.1. Tashkilotga biriktirilgan shakl qiymatlari — `OrganizationFormData`
@@ -85,7 +88,7 @@ asosiy binodan olinadi (`docs/org-import-spec.md`).
 
 ### 4.2. Tahrirlash
 
-`PATCH /api/organizations/{id}/building` — faqat boshqaruvchi. Javob — 4.1 dagi to'liq ko'rinish. Tanada ikkitadan
+`PATCH /api/organizations/{id}/building` — boshqaruvchi; AKM — faqat o'z tashkiloti va tanada `confirmed: true` bilan. Javob — 4.1 dagi to'liq ko'rinish. Tanada ikkitadan
 kamida bittasi (ikkalasi bo'lsa — bitta tranzaksiyada):
 
 ```json
@@ -102,7 +105,7 @@ kamida bittasi (ikkalasi bo'lsa — bitta tranzaksiyada):
   (bor bo'lsa — 409 `conflict`). Maydon nomi va qiymati — matn. Nomi ham, qiymati ham bo'sh qator va nomsiz bo'sh
   bo'lim tashlanadi; qiymati bor, nomi yo'q qator — 400. Nomi bor, qiymati bo'sh qator saqlanadi.
 - Chegaralar: 50 bo'lim, jami 500 qator, bo'lim nomi 200, maydon nomi 300, qiymat 5000 belgi.
-- Xatolar tartibi: rol (403) → tashkilot / yozuv (404; boshqa tashkilotning savolnomasi ham 404) → tana (400) →
+- Xatolar tartibi: rol (403) → tashkilot / yozuv (404; boshqa tashkilotning savolnomasi ham 404) → AKMda egalik (403) → tana (400) →
   `version` (409 `conflict`).
 - Shakl ustunining turi (son / ro'yxat) serverda tekshirilmaydi (`organizations` shakllarni bilmaydi): mijoz sonli
   ustunga faqat son, ro'yxatli ustunga faqat variantlardan birini yuboradi, aks holda oldindan to'ldirilgan hisobot
@@ -119,7 +122,7 @@ savolnoma — bo'limlar bo'yicha jadval. Boshqaruvchida uch joyda «Tahrirlash»
 - «Bino ma'lumotlari» (shakl) — son, ro'yxat va matn kataklari;
 - har bir savolnoma — maydon nomi va qiymati matn, maydon va bo'lim qo'shish, maydonni olib tashlash.
 
-AKM va rahbar faqat o'qiydi.
+AKM o'z tashkilotinikini xuddi shunday tahrirlaydi, har saqlashda tasdiqlab. Rahbar, viloyat AKM (tumaninikini) — faqat o'qiydi.
 
 ## 5. Hisobotni oldindan to'ldirish
 

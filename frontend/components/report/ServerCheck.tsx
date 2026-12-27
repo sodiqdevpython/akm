@@ -11,21 +11,17 @@ import { buildValidateInput } from '@/services/evaluation';
 import { useSource } from '@/services/hooks';
 import { useValidationEnabled } from '@/services/useValidationEnabled';
 import { compareFindings, serverEngineHealth, validateOnServer, type EngineDiff } from '@/services/serverEngine';
-import { fmtNum } from '@/lib/format';
 
 export interface ServerCheckItem {
   subId: string;
   code: string;
-  /** brauzerdagi (TS dvigatel) topilmalar va ball */
+  /** brauzerdagi (TS dvigatel) topilmalar */
   findings: Finding[];
-  score: number;
   justifications: Justification[];
 }
 
 interface Row {
   code: string;
-  local: number;
-  server: number;
   diff: EngineDiff;
   canSubmit: boolean;
   total: number;
@@ -43,7 +39,7 @@ export function ServerCheck({ items, beforeCheck }: { items: ServerCheckItem[]; 
   const validationOn = useValidationEnabled();
   const [state, setState] = useState<State>({ state: 'off' });
   // tekshiruv faqat mazmun o'zgarganda qayta ishlaydi (har bir render'da emas)
-  const signature = useMemo(() => (validationOn ? '' : 'off|') + items.map((i) => `${i.subId}:${i.score}:${i.findings.map((f) => `${f.key}~${f.stamp ?? ''}`).join(',')}`).join('|'), [items, validationOn]);
+  const signature = useMemo(() => (validationOn ? '' : 'off|') + items.map((i) => `${i.subId}:${i.findings.map((f) => `${f.key}~${f.stamp ?? ''}`).join(',')}`).join('|'), [items, validationOn]);
 
   useEffect(() => {
     if (!items.length || !validationOn) return;
@@ -66,7 +62,7 @@ export function ServerCheck({ items, beforeCheck }: { items: ServerCheckItem[]; 
           const input = buildValidateInput(src, item.subId);
           if (!input) continue;
           const res = await validateOnServer(input, item.justifications, ctrl.signal);
-          rows.push({ code: item.code, local: item.score, server: res.score.total, diff: compareFindings(item.findings, res.findings), canSubmit: res.canSubmit, total: res.findings.length });
+          rows.push({ code: item.code, diff: compareFindings(item.findings, res.findings), canSubmit: res.canSubmit, total: res.findings.length });
         }
         if (!cancelled) setState({ state: 'done', rows, version: health.engine.version, ms: performance.now() - t0 });
       } catch (e) {
@@ -101,7 +97,7 @@ export function ServerCheck({ items, beforeCheck }: { items: ServerCheckItem[]; 
     );
   }
 
-  const bad = state.rows.filter((r) => !r.diff.same || r.local !== r.server);
+  const bad = state.rows.filter((r) => !r.diff.same);
   const findings = state.rows.reduce((a, r) => a + r.total, 0);
 
   if (!bad.length) {
@@ -109,7 +105,7 @@ export function ServerCheck({ items, beforeCheck }: { items: ServerCheckItem[]; 
       <div className="flex items-center gap-2 rounded-xl border border-[color-mix(in_oklab,var(--tone-green-fg),transparent_78%)] bg-[var(--tone-green-bg)] px-3.5 py-2.5 text-[12.5px] text-[var(--tone-green-fg)]" aria-live="polite" data-testid="server-check" data-state="match">
         <ShieldCheck className="size-4 shrink-0" />
         <span className="min-w-0 flex-1">
-          <b className="font-semibold">Server tekshiruvi mos keldi:</b> {state.rows.length} ta shakl, {findings} ta topilma — ball va topilmalar brauzerdagi bilan bir xil.
+          <b className="font-semibold">Server tekshiruvi mos keldi:</b> {state.rows.length} ta shakl, {findings} ta topilma — brauzerdagi bilan bir xil.
         </span>
         <span className="shrink-0 tabular opacity-80" title={`${Math.round(state.ms)} ms`}>
           dvigatel v{state.version}
@@ -126,7 +122,7 @@ export function ServerCheck({ items, beforeCheck }: { items: ServerCheckItem[]; 
       <ul className="space-y-1">
         {bad.map((r) => (
           <li key={r.code} className="rounded-[10px] bg-card px-3 py-2">
-            <b>{r.code}</b> · ball: brauzer {fmtNum(r.local, r.local % 1 ? 1 : 0)}, server {fmtNum(r.server, r.server % 1 ? 1 : 0)}
+            <b>{r.code}</b>
             {r.diff.onlyServer.length > 0 && ` · faqat serverda: ${r.diff.onlyServer.slice(0, 3).join(', ')}${r.diff.onlyServer.length > 3 ? '…' : ''}`}
             {r.diff.onlyLocal.length > 0 && ` · faqat brauzerda: ${r.diff.onlyLocal.slice(0, 3).join(', ')}${r.diff.onlyLocal.length > 3 ? '…' : ''}`}
             {r.diff.changed.length > 0 && ` · farqli: ${r.diff.changed.slice(0, 3).join(', ')}${r.diff.changed.length > 3 ? '…' : ''}`}

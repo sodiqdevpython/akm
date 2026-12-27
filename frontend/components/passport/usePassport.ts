@@ -55,8 +55,11 @@ export function usePassport(kind: PassportKind, id: string) {
 
 export type PassportEditor = ReturnType<typeof usePassportEditor>;
 
-/** Tahrir holati: faqat o'zgartirilgan maydonlar matni; saqlashda serverga ham faqat shular ketadi */
-export function usePassportEditor(passport: Passport | undefined, canEdit: boolean, onSaved: (next: Passport) => void, onConflict: () => void) {
+/**
+ * Tahrir holati: faqat o'zgartirilgan maydonlar matni; saqlashda serverga ham faqat shular ketadi.
+ * `confirm` — AKM: saqlashdan oldin to'g'rilikni tasdiqlaydi.
+ */
+export function usePassportEditor(passport: Passport | undefined, canEdit: boolean, onSaved: (next: Passport) => void, onConflict: () => void, confirm?: () => Promise<boolean>) {
   const target = passport ? `${passport.kind}:${passport.id}` : '';
   const [state, setState] = useState<{ target: string; draft: Record<string, string>; focus?: string } | null>(null);
   const [busy, setBusy] = useState(false);
@@ -74,11 +77,12 @@ export function usePassportEditor(passport: Passport | undefined, canEdit: boole
   const save = async () => {
     if (!passport || invalid) return;
     if (!count) return setState(null);
+    if (confirm && !(await confirm())) return;
     setBusy(true);
     try {
-      onSaved(await savePassport(passport.kind, passport.id, passport.version, values));
+      onSaved(await savePassport(passport.kind, passport.id, passport.version, values, Boolean(confirm)));
       setState(null);
-      toast.success('Saqlandi');
+      toast.success(confirm ? 'Saqlandi va tasdiqlandi' : 'Saqlandi');
     } catch (e) {
       if (e instanceof DrfError && e.code === 'conflict') {
         // faqat o'zgargan maydonlar yuboriladi — yangi versiya olinadi, kiritilgani ekranda qoladi

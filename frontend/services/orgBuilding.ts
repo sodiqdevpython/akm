@@ -1,9 +1,9 @@
 /**
  * Tashkilotga biriktirilgan bino ma'lumotlari (backend `docs/org-building-spec.md`): «Bino» shakli qiymatlari —
- * savolnoma importidan, qabul qilingan «Bino» hisobotidan yoki boshqaruvchi tahriridan — va savolnomalar jadvali
+ * savolnoma importidan, qabul qilingan «Bino» hisobotidan yoki qo'lda tahrirdan — va savolnomalar jadvali
  * («Qo'shimcha maydonlar» ham shu yerda). Yangi «Bino» hisoboti shu ma'lumot bilan oldindan to'ldiriladi.
  *
- * DRF rejimida — `GET` / `PATCH /api/organizations/{id}/building` (tahrir — faqat boshqaruvchi); lokal (demo) rejimda ma'lumot yo'q (`null`).
+ * DRF rejimida — `GET` / `PATCH /api/organizations/{id}/building` (tahrir — boshqaruvchi yoki AKMning o'zi, tasdiqlab); lokal (demo) rejimda ma'lumot yo'q (`null`).
  */
 
 import type { ValueGrid } from "@/types";
@@ -11,9 +11,9 @@ import * as drf from "./drf";
 
 export interface OrgFormData {
   values: ValueGrid;
-  /** `import` — savolnomadan, `report` — qabul qilingan hisobotdan, `manual` — boshqaruvchi tahrirlagan */
+  /** `import` — savolnomadan, `report` — qabul qilingan hisobotdan, `manual` — qo'lda tahrirlangan */
   source: "import" | "report" | "manual";
-  /** manba nomi: savolnoma fayli, «Hisobot yuborish» nomi yoki tahrirlagan boshqaruvchi */
+  /** manba nomi: savolnoma fayli, «Hisobot yuborish» nomi yoki tahrirlagan kishi */
   note: string;
   submissionId: string | null;
   updatedAt: string | null;
@@ -24,7 +24,7 @@ export interface OrgQuestionnaire {
   id: string;
   version: number;
   source: string;
-  /** boshqaruvchi qo'shgan «Qo'shimcha maydonlar» */
+  /** qo'lda qo'shilgan «Qo'shimcha maydonlar» */
   manual: boolean;
   editedBy: string | null;
   editedAt: string | null;
@@ -52,6 +52,8 @@ export interface OrgBuildingPatch {
     version: number;
     sections: OrgQuestionnaire["sections"];
   };
+  /** AKM uchun majburiy: ma'lumotlar to'g'riligini tasdiqladi */
+  confirmed?: true;
 }
 
 export async function saveOrgBuilding(

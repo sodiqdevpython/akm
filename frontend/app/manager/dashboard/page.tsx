@@ -2,7 +2,7 @@
 
 // B1. Boshqaruvchi bosh sahifasi (Trendora Dashboard): sarlavha va amallar, 4 ta KPI, hisobotlar oqimi grafigi,
 // "Bugun nima qilish kerak", hududlar bo'yicha topshirish, issiqlik xaritasi, oxirgi kelgan hisobotlar,
-// shakllar holati va eng ko'p buziladigan qoidalar.
+// shakllar holati.
 
 import { useMemo, useState } from 'react';
 import dynamic from 'next/dynamic';
@@ -24,23 +24,23 @@ import {
   Sparkles,
   UserCog,
 } from 'lucide-react';
-import type { Severity, SubmissionStatus } from '@/types';
+import type { SubmissionStatus } from '@/types';
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
 import { PageHeader, Section } from '@/components/common/PageHeader';
 import { KpiCard } from '@/components/common/KpiCard';
-import { Bar, Callout, NextSteps, OrgAvatar, type StepItem } from '@/components/common/visual';
+import { Bar, NextSteps, OrgAvatar, type StepItem } from '@/components/common/visual';
 import { EmptyState, PageSkeleton, ProgressLine } from '@/components/common/states';
-import { ScoreBadge, SeverityIcon, STATUS_DOT, StatusBadge } from '@/components/common/badges';
+import { ScoreBadge, STATUS_DOT, StatusBadge } from '@/components/common/badges';
 import { CampaignStatus } from '@/components/common/CampaignStatus';
 import { Legend } from '@/components/charts/chart-kit';
 import { ChartSkeleton } from '@/components/charts/ChartSkeleton';
 import type { FlowPoint } from './FlowChart';
 import { useActiveCampaign, useCampaignResults, useNow, useOrgs, useRegions, useSource } from '@/services/hooks';
 import { useDb } from '@/services/store';
-import { campaignSubs, campaignSummary, laggingOrgs, regionProgress, topRules } from '@/services/campaignStats';
+import { campaignSubs, campaignSummary, laggingOrgs, regionProgress } from '@/services/campaignStats';
 import { subScore } from '@/services/evaluation';
 import type { SubmissionRecord } from '@/services/mock/world';
 import { deadlineInfo, fmtDateTime, fmtNum, fmtRelative } from '@/lib/format';
@@ -153,7 +153,6 @@ export default function ManagerDashboard() {
   const subs = useMemo(() => campaignSubs(src, campaign), [src, campaign]);
   const summary = useMemo(() => campaignSummary(results, subs), [results, subs]);
   const regionsP = useMemo(() => regionProgress(regions, orgs, subs), [regions, orgs, subs]);
-  const rules = useMemo(() => (ready ? topRules(src, subs) : []), [ready, src, subs]);
   const latest = useMemo(
     () => subs.filter((s) => s.submittedAt).sort((a, b) => (b.submittedAt ?? '').localeCompare(a.submittedAt ?? '')).slice(0, 8),
     [subs],
@@ -239,7 +238,6 @@ export default function ManagerDashboard() {
   // "to'liq yubormagan" — KPI (To'liq yuborgan n/N) bilan bir xil: kamida bitta shakli yuborilmagan (qaytarilganlar ham)
   const lagging = laggingOrgs(results);
   const statusCounts = STATUS_ORDER.map((st) => ({ st, n: subs.filter((s) => s.status === st).length })).filter((x) => x.n > 0);
-  const maxRuleOrgs = Math.max(1, ...rules.map((r) => r.orgs));
   const segRows = [...regionsP]
     .map((r) => ({ ...r, v: segMetric === 'sent' ? r.pct : r.total ? r.accepted / r.total : 0 }))
     .sort((a, b) => b.v - a.v);
@@ -614,48 +612,6 @@ export default function ManagerDashboard() {
         </Section>
       </div>
 
-      <Section title="Eng ko'p buziladigan 10 ta qoida" description="Ko'p tashkilotda takrorlanadigan xato — shakldagi noaniqlik belgisi">
-        {rules.length === 0 ? (
-          <div className="text-sm text-muted-foreground">{ready ? "Topilma yo'q" : 'Hisoblanmoqda…'}</div>
-        ) : (
-          <>
-            <ol className="grid gap-x-8 gap-y-4 lg:grid-cols-2">
-              {rules.map((r, i) => (
-                <li key={r.ruleId} className="flex min-w-0 items-start gap-3">
-                  <span
-                    className={cn(
-                      'flex size-6 shrink-0 items-center justify-center rounded-full text-[11.5px] font-semibold tabular',
-                      i < 3 ? 'bg-[var(--color-primary-soft)] text-[var(--color-primary-hex)]' : 'bg-secondary text-muted-foreground',
-                    )}
-                  >
-                    {i + 1}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-start gap-1.5">
-                      <SeverityIcon severity={r.severity as Severity} className="mt-1" />
-                      <span className="min-w-0 flex-1 truncate text-[14px]" title={r.message}>
-                        {r.message}
-                      </span>
-                      <span className="shrink-0 text-[13px] tabular">
-                        <b className="font-semibold">{r.orgs}</b> <span className="text-muted-foreground">AKM · {r.count} ta</span>
-                      </span>
-                    </div>
-                    <div className="mt-1.5 flex items-center gap-2">
-                      <span className="shrink-0 font-mono text-[11px] text-[var(--color-text-faint)]">{r.ruleId}</span>
-                      <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-[var(--chart-grid)]">
-                        <div className={cn('h-full rounded-full', r.severity === 'warning' ? 'bg-[#f4b342]' : 'bg-[#df1c41]')} style={{ width: `${(r.orgs / maxRuleOrgs) * 100}%` }} />
-                      </div>
-                    </div>
-                  </div>
-                </li>
-              ))}
-            </ol>
-            <Callout tone="tip" className="mt-5">
-              Qoidani konstruktorda aniqlashtirish yoki shakl izohini yangilash tavsiya etiladi.
-            </Callout>
-          </>
-        )}
-      </Section>
     </div>
   );
 }

@@ -81,7 +81,7 @@ export function OrgRegistry({ readOnly }: { readOnly?: boolean }) {
     document.getElementById('app-main')?.scrollTo({ top: 0 });
   }, [place]);
 
-  const links: OrgLinks = {
+  const links: OrgLinks & { home: string } = {
     home: pathname,
     region: (id) => `${pathname}?region=${id}`,
     district: (id) => `${pathname}?district=${id}`,
@@ -91,7 +91,7 @@ export function OrgRegistry({ readOnly }: { readOnly?: boolean }) {
   const onMove = (orgId: string) => setDialog({ kind: 'move', orgId });
 
   let page: ReactNode;
-  if (org) page = <OrgPage key={org} id={org} readOnly={readOnly} links={links} onMove={() => onMove(org)} />;
+  if (org) page = <OrgPage key={org} id={org} viewer={readOnly ? 'leader' : 'manager'} links={links} onMove={() => onMove(org)} />;
   else if (district) page = <AreaPassport key={`d${district}`} kind="district" id={district} canEdit={!readOnly} links={links} onOpen={open} />;
   else if (region) page = <AreaPassport key={`r${region}`} kind="region" id={region} canEdit={!readOnly} links={links} onOpen={open} />;
   else if (tab === 'moderation' && !readOnly)

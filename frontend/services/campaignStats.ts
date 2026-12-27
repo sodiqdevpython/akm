@@ -1,7 +1,7 @@
 // E'lon bo'yicha umumiy ko'rsatkichlar (Boshqaruvchi / Rahbar panellari uchun).
 
 import type { Campaign, Organization, Region } from '@/types';
-import { evaluate, type EvalSource, type OrgCampaignResult } from './evaluation';
+import { type EvalSource, type OrgCampaignResult } from './evaluation';
 import type { SubmissionRecord } from './mock/world';
 
 const SENT = new Set(['submitted', 'in_review', 'accepted']);
@@ -54,41 +54,6 @@ export function regionProgress(regions: Region[], orgs: Organization[], subs: Su
       return { region: r, total: list.length, sent, accepted, pct: list.length ? sent / list.length : 0 };
     })
     .sort((a, b) => b.pct - a.pct);
-}
-
-export interface RuleStat {
-  ruleId: string;
-  templateCode: string;
-  message: string;
-  severity: string;
-  count: number;
-  orgs: number;
-}
-
-/** Eng ko'p buziladigan qoidalar — shakldagi noaniqlikni ko'rsatadi */
-export function topRules(src: EvalSource, subs: SubmissionRecord[], limit = 10): RuleStat[] {
-  const m = new Map<string, RuleStat & { orgSet: Set<string> }>();
-  for (const s of subs) {
-    if (s.status === 'not_started' || s.status === 'missed') continue;
-    const ev = evaluate(src, s.id);
-    if (!ev) continue;
-    for (const f of ev.findings) {
-      if (f.severity === 'info') continue;
-      const k = f.ruleId.replace(/-AUTO-(SUM|SUB|EQ)-.+$/, '-AUTO-$1');
-      let r = m.get(k);
-      if (!r) {
-        r = { ruleId: k, templateCode: f.templateCode, message: f.message.split(':')[0], severity: f.severity, count: 0, orgs: 0, orgSet: new Set() };
-        m.set(k, r);
-      }
-      r.count++;
-      r.orgSet.add(s.orgId);
-    }
-  }
-  return [...m.values()]
-    .map((r) => ({ ...r, orgs: r.orgSet.size }))
-    .sort((a, b) => b.orgs - a.orgs || b.count - a.count)
-    .slice(0, limit)
-    .map(({ orgSet, ...r }) => (void orgSet, r));
 }
 
 export function campaignSubs(src: EvalSource & { indexes: { byCampaign: Map<string, string[]> } }, campaign: Campaign | null): SubmissionRecord[] {

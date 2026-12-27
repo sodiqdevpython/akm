@@ -12,7 +12,7 @@ import pytest
 from rest_framework.test import APIClient
 
 from apps.core.models import AuditLog
-from apps.organizations.models import BuildingQuestionnaire, OrganizationFormData
+from apps.organizations.models import BuildingQuestionnaire, DataConfirmation, OrganizationFormData
 
 from .test_building_data import bino_docx, building_url
 from .test_buildings_import import coded, extract, media_root, run_import  # noqa: F401
@@ -151,18 +151,45 @@ def test_ozgarishsiz_saqlash_yozilmaydi(
 # ───────────── ruxsat, mavjudlik, tekshiruv ─────────────
 
 
-def test_faqat_boshqaruvchi(
-    district_akm: APIClient,
+def test_boshqaruvchi_va_AKMning_ozidan_boshqaga_403(
     region_akm: APIClient,
     leader: APIClient,
     coded: Tree,  # noqa: F811
     document: BuildingQuestionnaire,
 ) -> None:
-    for client in (district_akm, region_akm, leader):
+    for client in (region_akm, leader):  # viloyat AKM o'z tumaninikini faqat o'qiydi
         assert patch(client, coded.kosonsoy.pk, questionnaire=questionnaire_body([], document)).status_code == 403
     assert APIClient().patch(building_url(coded.kosonsoy.pk), {}, format="json").status_code == 401
     document.refresh_from_db()
     assert document.sections == SECTIONS
+
+
+def test_AKM_ozinikini_tasdiqlab_saqlaydi(
+    manager: APIClient,
+    district_akm: APIClient,
+    coded: Tree,  # noqa: F811
+    bino: OrganizationFormData,
+    document: BuildingQuestionnaire,
+) -> None:
+    """docs/passport-spec.md 4.1: to'g'riligiga AKMning o'zi javobgar — tasdiqsiz saqlanmaydi."""
+    pk = coded.kosonsoy.pk
+    form = {"code": "BINO", "version": bino.version, "values": {"7.1": {"maydon": 500}}}
+    r = patch(district_akm, pk, form=form)
+    assert r.status_code == 400 and "confirmed" in r.json()["errors"], r.content
+    assert patch(district_akm, pk, confirmed=True).status_code == 400  # o'zgarish yuborilmadi
+    assert patch(district_akm, coded.chust.pk, form={**form, "version": 0}, confirmed=True).status_code == 404
+    bino.refresh_from_db()
+    assert bino.values == {"7.1": {"maydon": 443.6}} and not DataConfirmation.objects.exists()
+
+    r = patch(district_akm, pk, form=form, questionnaire=questionnaire_body([], document), confirmed=True)
+    assert r.status_code == 200, r.content
+    assert r.json()["forms"]["BINO"]["values"] == {"7.1": {"maydon": 500}}
+    assert DataConfirmation.objects.get(organization=coded.kosonsoy).is_current is True
+
+    # boshqaruvchi keyin o'zgartirsa — tasdiq eskiradi
+    version = r.json()["forms"]["BINO"]["version"]
+    assert patch(manager, pk, form={**form, "version": version, "values": {"7.1": {"maydon": 501}}}).status_code == 200
+    assert DataConfirmation.objects.get(organization=coded.kosonsoy).is_current is False
 
 
 def test_topilmasa_404(manager: APIClient, coded: Tree, document: BuildingQuestionnaire) -> None:  # noqa: F811

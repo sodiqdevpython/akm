@@ -501,6 +501,8 @@ export function ReportWorkspace({
     (c) => c.kind === "manager" && !c.resolved,
   );
   const blockers = counts.block;
+  // ball va reyting AKMga ko'rsatilmaydi — faqat boshqaruvchi va rahbarga
+  const showScore = mode !== "akm";
   const displayScore = lockedStatus
     ? subScore(src, sub)
     : (ed.score?.total ?? null);
@@ -577,7 +579,7 @@ export function ReportWorkspace({
           findings={ed.findings}
           model={ed.model}
           justifications={sub.justifications}
-          impacts={ed.impacts}
+          impacts={showScore ? ed.impacts : null}
           mode={
             mode === "akm"
               ? readOnly &&
@@ -628,7 +630,7 @@ export function ReportWorkspace({
         />
       </TabsContent>
       <TabsContent value="history" className="min-h-0 flex-1 overflow-y-auto">
-        <Timeline sub={sub} template={template} />
+        <Timeline sub={sub} template={template} showScore={showScore} />
       </TabsContent>
     </Tabs>
   );
@@ -742,6 +744,7 @@ export function ReportWorkspace({
                 )}
               </div>
             )}
+            {showScore && (
             <ScoreChip
               score={expected}
               breakdown={ed.score}
@@ -758,6 +761,7 @@ export function ReportWorkspace({
                   : undefined
               }
             />
+            )}
             {ed.validationMs !== null && (
               <span
                 className="hidden text-[11px] text-[var(--color-text-faint)] tabular 2xl:inline"
@@ -799,9 +803,6 @@ export function ReportWorkspace({
               <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-[13.5px] font-semibold sm:text-[14px]">
                 <RotateCcw className="size-3.5 shrink-0 sm:hidden" />
                 Hisobot qaytarildi — tuzatib qayta yuboring
-                <span className="inline-flex h-5 items-center rounded-full bg-card/80 px-1.5 text-[11.5px] font-medium sm:hidden">
-                  −{settings.returnedForRevision.penalty} ball
-                </span>
               </div>
               <div className="mt-0.5 line-clamp-3 opacity-90 sm:line-clamp-none">
                 <span className="tabular">{fmtDateTime(returnedEvent.at)}</span>
@@ -833,9 +834,6 @@ export function ReportWorkspace({
                 </div>
               )}
             </div>
-            <span className="hidden h-[22px] shrink-0 items-center self-start rounded-full bg-card/80 px-2 text-[12px] font-medium sm:inline-flex">
-              Qayta yuborilganda −{settings.returnedForRevision.penalty} ball
-            </span>
           </div>
         </div>
       )}
@@ -858,7 +856,7 @@ export function ReportWorkspace({
             )}
             <span className="min-w-0">
               {sub.status === "accepted"
-                ? `Hisobot qabul qilingan (${fmtDateTime(sub.acceptedAt)}). Yakuniy ball: ${expected ?? "—"}. Faqat o'qish rejimi.`
+                ? `Hisobot qabul qilingan (${fmtDateTime(sub.acceptedAt)}). Faqat o'qish rejimi.`
                 : sub.status === "missed"
                   ? "Muddat o'tgan — hisobot yuborilmagan. Muddat uzaytirilsa qayta ochiladi."
                   : `Hisobot yuborilgan (${fmtDateTime(sub.submittedAt)}) — boshqaruvchi ko'rib chiqmoqda. Ogohlantirishlarga izoh qo'shish mumkin.`}
@@ -919,7 +917,7 @@ export function ReportWorkspace({
                     >
                       {t.title}
                     </span>
-                    {s.status !== "not_started" && (
+                    {showScore && s.status !== "not_started" && (
                       <ScoreBadge
                         score={score}
                         className="h-5 min-w-8 px-1.5 text-[11px]"
@@ -984,7 +982,7 @@ export function ReportWorkspace({
               findings={ed.findings}
               comments={sub.comments}
               justifiedKeys={justifiedKeys}
-              impacts={ed.impacts}
+              impacts={showScore ? ed.impacts : null}
               attachments={ed.attachments}
               prev={prevForGrid}
               showPrev={showPrev}

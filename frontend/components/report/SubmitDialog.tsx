@@ -1,24 +1,22 @@
 'use client';
 
 // A4. Yuborish oynasi: shakllar bo'yicha xulosa, bloklovchi xatolar, asoslanmagan ogohlantirishlar,
-// yakuniy ball va tasdiq belgisi. Imzolash bosqichi yo'q — tasdiqlangach darhol yuboriladi.
+// tasdiq belgisi. Ball AKMga ko'rsatilmaydi. Imzolash bosqichi yo'q — tasdiqlangach darhol yuboriladi.
 
 import { useMemo, useState } from 'react';
 import { AlertOctagon, AlertTriangle, Loader2, Send } from 'lucide-react';
 import { toast } from 'sonner';
-import type { Finding, ScoringSettings } from '@/types';
+import type { Finding } from '@/types';
 import { Button } from '@/components/ui/button';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { ScoreBadge, SeverityIcon, StatusBadge } from '@/components/common/badges';
+import { SeverityIcon, StatusBadge } from '@/components/common/badges';
 import { evaluate } from '@/services/evaluation';
-import { effectiveDeadline, reportsApi } from '@/services/api';
+import { reportsApi } from '@/services/api';
 import { useSource } from '@/services/hooks';
-import { campaignScore, justificationState, lateDays, scoreImpacts, templateScore } from '@/lib/scoring';
+import { justificationState } from '@/lib/scoring';
 import type { SubmissionRecord } from '@/services/mock/world';
 import { cn } from '@/lib/utils';
-import { fmtNum } from '@/lib/format';
-import { Bar } from '@/components/common/visual';
 import { ServerCheck } from './ServerCheck';
 
 interface Props {
@@ -44,7 +42,6 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
       const t = src.template(s.templateId)!;
       const ev = s.status === 'not_started' ? null : evaluate(src, s.id);
       const findings = s.id === currentId ? liveFindings : ev?.findings ?? [];
-      const settings = src.settings(src.campaign(s.campaignId));
       const jByKey = new Map(s.justifications.map((j) => [j.findingKey, j]));
       // asoslangan: izoh rad etilmagan va eskirmagan (yozilgandan keyin qiymat o'zgarmagan)
       const justified = (f: Finding) => {
@@ -53,16 +50,12 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
       };
       const blockers = findings.filter((f) => f.severity === 'block');
       const warnings = findings.filter((f) => f.severity === 'warning' && !justified(f));
-      const pen = findings.filter((f) => f.penalty > 0).length;
-      const score = s.id === currentId ? null : ev?.score.total ?? null;
-      // ayirmalar ball bilan bir xil hisobdan (qoida bo'yicha maks −perRuleCap)
-      const impacts = scoreImpacts(findings, settings, s.justifications);
       // bo'sh shakl (birorta ko'rsatkich kiritilmagan) tanlanmaydi va yuborilmaydi
       const empty = findings.some((f) => f.ruleType === 'not_empty' && f.severity === 'block');
       const editable = s.status === 'draft' || s.status === 'returned' || (s.id === currentId && s.status === 'not_started');
       // joriy shakl tahrirlanmagan bo'lsa ham (masalan profildan to'lgan J5) yuborilishi mumkin — bo'sh bo'lmasa
       const canSubmit = editable && !empty;
-      return { s, t, findings, blockers, warnings, pen, score, canSubmit, empty: editable && empty, impacts, settings };
+      return { s, t, findings, blockers, warnings, canSubmit, empty: editable && empty };
     });
   }, [subs, src, currentId, liveFindings]);
 
@@ -71,27 +64,6 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
   const blockers = selected.flatMap((r) => r.blockers.map((f) => ({ r, f })));
   const warnings = selected.flatMap((r) => r.warnings.map((f) => ({ r, f })));
   const campaign = src.campaign(subs[0]?.campaignId ?? '');
-  // kechikish: birinchi marta yuborilayotgan shakllar uchun hozirgi sana, qayta yuborilganlar uchun — birinchi yuborilgan sana
-  const late = campaign
-    ? Math.max(
-        0,
-        ...rows.map((r) => r.s.lateDays ?? 0),
-        selected.some((r) => !r.s.versions.length) ? lateDays(new Date().toISOString(), effectiveDeadline(campaign, subs[0].orgId)) : 0,
-      )
-    : 0;
-
-  // arzon hisob — memoizatsiyasiz (React Compiler o'zi optimallashtiradi)
-  const projected = (() => {
-    if (!campaign) return null;
-    const settings = src.settings(campaign);
-    // hali boshlanmagan boshqa shakllar prognozga kirmaydi (e'lon ochiq)
-    const parts = rows.flatMap((r) => {
-      const sc = r.s.id === currentId ? scoreOf(liveFindings, r) : r.s.status === 'missed' ? 0 : r.s.frozenScore ?? r.score;
-      return sc === null || sc === undefined ? [] : [{ code: r.t.code, score: sc }];
-    });
-    return campaignScore(parts, { lateDays: late, returnCount: rows.reduce((a, r) => a + r.s.returnCount, 0) }, settings, campaign.latePolicy);
-  })();
-
   const ready = selected.length > 0 && blockers.length === 0 && (warnings.length === 0 || agreeWarnings) && confirm;
   // tugma nega o'chirilganini footerda aytamiz (tasdiq belgisi ko'pincha ro'yxat ostida, ko'rinmay qoladi)
   const blockedReason =
@@ -100,7 +72,7 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
       : blockers.length > 0
         ? `${blockers.length} ta bloklovchi xatoni tuzating`
         : warnings.length > 0 && !agreeWarnings
-          ? 'Ogohlantirishlarni asoslang yoki ayirilishiga rozilik bering'
+          ? "Ogohlantirishlarni asoslang yoki shu holicha yuborishni belgilang"
           : !confirm
             ? "Ma'lumotlar to'g'riligini tasdiqlang"
             : null;
@@ -127,7 +99,7 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
       <DialogContent className="flex max-h-[90vh] flex-col gap-0 overflow-hidden p-0 sm:max-w-2xl">
         <DialogHeader className="px-6 pt-6 pb-5">
           <DialogTitle>Hisobotni yuborish</DialogTitle>
-          <DialogDescription>{campaign?.title ?? ''} — yuboriladigan shakllarni tanlang. Yakuniy ball yuborilgan paytda qotiriladi.</DialogDescription>
+          <DialogDescription>{campaign?.title ?? ''} — yuboriladigan shakllarni tanlang.</DialogDescription>
         </DialogHeader>
 
         <div className="min-h-0 flex-1 overflow-y-auto border-t px-6 py-5">
@@ -145,7 +117,6 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
                       <th className="px-2 py-2.5 text-center font-medium" title="Asoslanmagan ogohlantirishlar">
                         Ogohl.
                       </th>
-                      <th className="px-3 py-2.5 text-right font-medium">Ball</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -184,9 +155,6 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
                         <td className="px-2 text-center tabular">
                           {r.warnings.length ? <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-[var(--tone-amber-bg)] px-1.5 font-medium text-[var(--tone-amber-fg)]">{r.warnings.length}</span> : <span className="text-muted-foreground">—</span>}
                         </td>
-                        <td className="px-3 text-right">
-                          <ScoreBadge score={displayOf(r.s.id === currentId ? scoreOf(liveFindings, r) : r.s.frozenScore ?? r.score, r)} />
-                        </td>
                       </tr>
                     ))}
                   </tbody>
@@ -195,7 +163,7 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
 
               {/* DRF backend ulangan bo'lsa — tanlangan shakllar serverda (Python dvigatel) qayta tekshiriladi */}
               <ServerCheck
-                items={selected.map((r) => ({ subId: r.s.id, code: r.t.code, findings: r.findings, score: scoreOf(r.findings, r), justifications: r.s.justifications }))}
+                items={selected.map((r) => ({ subId: r.s.id, code: r.t.code, findings: r.findings, justifications: r.s.justifications }))}
                 beforeCheck={beforeSubmit}
               />
 
@@ -233,14 +201,14 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
                   <div className="mb-1 flex items-center gap-1.5 text-[14px] font-semibold text-[var(--tone-amber-fg)]">
                     <AlertTriangle className="size-4 shrink-0" /> {warnings.length} ta asoslanmagan ogohlantirish
                   </div>
-                  <div className="mb-2 text-[var(--tone-amber-fg)] opacity-90">Har biriga izoh yozing yoki ball ayirilishiga rozilik bildiring.</div>
+                  <div className="mb-2 text-[var(--tone-amber-fg)] opacity-90">Har biriga izoh yozing yoki shu holicha yuborishni belgilang.</div>
                   <ul className="mb-2 max-h-36 space-y-1.5 overflow-y-auto">
                     {warnings.map(({ r, f }) => (
                       <li key={r.s.id + f.key} className="flex items-center justify-between gap-2 rounded-[10px] bg-card px-3 py-2">
                         <span className="flex min-w-0 items-start gap-1.5">
                           <SeverityIcon severity="warning" className="mt-0.5" />
                           <span>
-                            <b>{r.t.code}</b> · {f.message} <ImpactNote impact={r.impacts.byKey.get(f.key)} fallback={f.penalty} />
+                            <b>{r.t.code}</b> · {f.message}
                           </span>
                         </span>
                         <Button size="xs" variant="outline" className="shrink-0" onClick={() => onGoTo(r.s.id, f)}>
@@ -250,23 +218,8 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
                     ))}
                   </ul>
                   <label className="flex cursor-pointer items-center gap-2 font-medium text-[var(--tone-amber-fg)]">
-                    <Checkbox checked={agreeWarnings} onCheckedChange={(v) => setAgreeWarnings(Boolean(v))} className="bg-card" /> Ball ayirilishiga roziman
+                    <Checkbox checked={agreeWarnings} onCheckedChange={(v) => setAgreeWarnings(Boolean(v))} className="bg-card" /> Ogohlantirishlarni ko&apos;rib chiqdim, shu holicha yuboraman
                   </label>
-                </div>
-              )}
-
-              {projected && (
-                <div className="flex items-center justify-between gap-4 rounded-2xl border bg-[var(--color-subtle)] p-4 text-sm">
-                  <div className="min-w-0 flex-1">
-                    <div className="mono-label">Yakuniy ball (hisobot yuborish bo&apos;yicha)</div>
-                    <div className="mt-1 text-[13px] text-muted-foreground">
-                      Vaznli o&apos;rtacha {fmtNum(projected.weighted, 1)}
-                      {projected.latePenalty > 0 && ` · kechikish −${projected.latePenalty}`}
-                      {projected.returnPenalty > 0 && ` · qaytarilganlik −${projected.returnPenalty}`}
-                    </div>
-                    <Bar value={projected.total / 100} tone="auto" className="mt-2.5 max-w-72" />
-                  </div>
-                  <span className="text-[28px] leading-none font-semibold tracking-[-0.02em] tabular">{fmtNum(projected.total, projected.total % 1 ? 1 : 0)}</span>
                 </div>
               )}
 
@@ -293,26 +246,4 @@ export function SubmitDialog({ open, onOpenChange, subs, currentId, liveFindings
       </DialogContent>
     </Dialog>
   );
-}
-
-/** Ogohlantirishning ballga ta'siri: qoida bo'yicha cheklovga yetgan bo'lsa — "maks −15" */
-function ImpactNote({ impact, fallback }: { impact?: { penalty: number; capped: boolean; cap: number; ruleTotal: number }; fallback: number }) {
-  const pen = impact?.penalty ?? fallback;
-  return (
-    <span className="text-muted-foreground tabular" title={impact?.capped ? `Qoida bo'yicha jami ayirma ${impact.cap} ball bilan cheklangan — ballda −${impact.ruleTotal}` : undefined}>
-      (−{pen}
-      {impact?.capped ? `, qoida bo'yicha maks −${impact.cap}` : ''})
-    </span>
-  );
-}
-
-/** Shakl bali (jarimasiz) — e'lon prognozi uchun; qaytarilganlik campaignScore'da bir marta ayriladi */
-function scoreOf(findings: Finding[], r: { s: SubmissionRecord; settings: ScoringSettings }) {
-  return templateScore(findings, r.settings, r.s.justifications).total;
-}
-
-/** Ko'rsatish uchun: "yangi ball − qaytarilganlik jarimasi" */
-function displayOf(raw: number | null | undefined, r: { s: SubmissionRecord; settings: ScoringSettings }) {
-  if (raw === null || raw === undefined) return raw ?? null;
-  return Math.max(0, raw - r.s.returnCount * r.settings.returnedForRevision.penalty);
 }

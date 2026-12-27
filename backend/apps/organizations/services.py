@@ -23,7 +23,7 @@ from apps.core import audit
 from apps.core.exceptions import StateConflict, VersionConflict
 from apps.core.scope import Scope
 
-from . import profile
+from . import confirmation, profile
 from .models import (
     TYPES_BY_LEVEL,
     MobilePoint,
@@ -140,6 +140,7 @@ def update_profile(request: Request, scope: Scope, org_id: int, data: Any) -> tu
             before={path: old for path, (old, _new) in changes.items()},
             after={path: new for path, (_old, new) in changes.items()},
         )
+        confirmation.invalidate(org.pk)
     return org, None
 
 

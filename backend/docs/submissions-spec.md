@@ -192,6 +192,12 @@ Qamrovdan tashqaridagi hisobot — **`404 not_found`** (mavjudligi ham oshkor qi
 jumladan fayl yuklab olishda (22-invariant). Ko'rinish joriy tashkilotlar daraxtidan aniqlanadi (tuman boshqa viloyatga
 ko'chirilsa, uning eski hisobotlarini yangi viloyat AKMi ko'radi); `regionId` esa o'zgarmaydi.
 
+**Ball va reyting** (loyiha egasi, 2026-12-27): reyting (o'rin) va boshqa tashkilotning bali faqat boshqaruvchi va rahbarga
+beriladi. Viloyat AKM o'z tumanining hisobotini va statistikasini ko'radi, lekin javobda `frozenScore`, `score`,
+`history[].score`, `versions[].score` — `null`; `org-result` — 404; `GET /api/analytics/campaigns/<id>/results` AKMga —
+403. AKMning o'z hisobotidagi `score` API javobida qoladi (brauzerdagi tekshiruv ham shu hisobni bajaradi), lekin AKM
+ekranlarida ball ko'rsatilmaydi va bildirishnomalarda yozilmaydi.
+
 **Yozish** (qiymatlarni saqlash, izoh, fayl yuklash / o'chirish, asoslash, yuborish) — **faqat AKM va faqat o'z
 tashkilotining hisoboti** (`scope.is_own_org`):
 
@@ -225,7 +231,7 @@ Noma'lum kalitli tana — `400` (jim o'tkazilmaydi).
 | `DELETE /api/submissions/<id>/attachments/<fayl id>` | AKM (o'ziniki) | `204` |
 | `POST /api/submissions/<id>/justifications` | AKM (o'ziniki) | `201` asoslash |
 | `GET /api/submissions/<id>/versions/<raqam>` | barcha rollar (qamrov) | `200` yuborish nusxasi (qiymatlari bilan) |
-| `GET /api/submissions/org-result` | barcha rollar (qamrov) | `200` tashkilotning e'lon bo'yicha bali |
+| `GET /api/submissions/org-result` | boshqaruvchi, rahbar; AKM — faqat o'ziniki | `200` tashkilotning e'lon bo'yicha bali |
 
 ### 4.1. `GET /api/submissions` — ro'yxat
 
@@ -413,7 +419,7 @@ Tartib: tana (`400`) → har bir id mavjud va qamrovda (`404` — bittasi topilm
 ### 4.10. `GET /api/submissions/org-result` — tashkilotning e'lon bo'yicha bali
 
 So'rov: `campaignId` (majburiy), `orgId` (AKM uchun ixtiyoriy — standart o'z tashkiloti; boshqaruvchi va rahbar uchun
-majburiy, aks holda `400`). E'lon topilmasa yoki qoralama bo'lsa, tashkilot qamrovda bo'lmasa yoki shu e'londa hisoboti
+majburiy, aks holda `400`). E'lon topilmasa yoki qoralama bo'lsa, tashkilot qamrovda bo'lmasa (AKM uchun — o'zidan boshqa har qanday tashkilot) yoki shu e'londa hisoboti
 bo'lmasa — `404`.
 
 ```json

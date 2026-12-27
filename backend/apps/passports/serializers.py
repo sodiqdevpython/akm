@@ -33,3 +33,4 @@ class PassportPatchSerializer(PatchMixin, UzSerializer):
     always_required = ("version", "values")
     version = serializers.IntegerField(min_value=0, help_text="Mijoz o'qigan versiya; yozuv yo'q bo'lsa — 0")
     values = PassportValuesField(help_text="Faqat o'zgargan maydonlar; null — qo'lda kiritilgani olib tashlanadi")
+    confirmed = serializers.BooleanField(help_text="AKM uchun majburiy: ma'lumotlar to'g'riligini tasdiqlayman")

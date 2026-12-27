@@ -66,6 +66,13 @@ export interface PassportDistrict {
   summary: PassportSummary;
 }
 
+/** AKMning «ma'lumotlar to'g'ri» tasdig'i; `current: false` — keyin boshqa kishi o'zgartirgan, qayta tasdiqlash kerak */
+export interface Confirmation {
+  confirmedAt: string;
+  confirmedBy: string;
+  current: boolean;
+}
+
 export interface Passport {
   kind: PassportKind;
   id: string;
@@ -75,6 +82,8 @@ export interface Passport {
   version: number;
   updatedAt: string | null;
   updatedBy: string | null;
+  /** faqat AKM pasportida */
+  confirmation: Confirmation | null;
   blocks: PassportBlock[];
   districts: PassportDistrict[];
   organizations: PassportOrg[];
@@ -181,6 +190,7 @@ function localPassport(kind: PassportKind, target: string): Passport {
     version: 0,
     updatedAt: null,
     updatedBy: null,
+    confirmation: null,
     blocks: [],
     districts: org ? [] : organizations.filter((o) => o.districtId).map((o) => ({ id: o.id, name: o.districtName ?? o.shortName, orgIds: [o.id], summary: o.summary })),
     organizations,
@@ -200,7 +210,15 @@ export async function fetchPassport(kind: PassportKind, target: string): Promise
   return toPassport(await drf.fetchPassport(kind, target));
 }
 
-/** Faqat o'zgargan maydonlar; `null` — qo'lda kiritilgani olib tashlanadi (avtomatik qiymatga qaytadi) */
-export async function savePassport(kind: PassportKind, target: string, version: number, values: Record<string, PassportValue>): Promise<Passport> {
-  return toPassport(await drf.updatePassport(kind, target, { version, values }));
+/**
+ * Faqat o'zgargan maydonlar; `null` — qo'lda kiritilgani olib tashlanadi (avtomatik qiymatga qaytadi).
+ * `confirmed` — AKM to'g'riligini tasdiqladi (AKM uchun majburiy).
+ */
+export async function savePassport(kind: PassportKind, target: string, version: number, values: Record<string, PassportValue>, confirmed = false): Promise<Passport> {
+  return toPassport(await drf.updatePassport(kind, target, { version, values, ...(confirmed ? { confirmed } : {}) }));
+}
+
+/** AKM: o'z tashkiloti ma'lumotlari to'g'riligini tasdiqlash */
+export async function confirmOrganization(target: string): Promise<void> {
+  if (drf.DRF_ENABLED) await drf.confirmOrganization(target);
 }

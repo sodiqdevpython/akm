@@ -41,12 +41,21 @@ def visible(user: Any, role: str) -> QuerySet[Notification]:
     return rows.annotate(is_read=Exists(read))
 
 
+def _body(n: Any) -> str:
+    """AKMga ball ko'rsatilmaydi: 2026-12-27 gacha yozilgan xabarlardagi ball ham (yozuvning o'zi o'zgartirilmaydi)."""
+    if n.role == Role.AKM and n.kind == "report_accepted" and n.body.startswith("Yakuniy ball"):
+        return "Ma'lumotlar tasdiqlandi"
+    if n.role == Role.AKM and n.kind == "justification_decided":
+        return str(n.body).replace("ball qaytarildi", "asoslash qabul qilindi")
+    return str(n.body)
+
+
 def payload(n: Any) -> dict[str, Any]:
     return {
         "id": n.pk,
         "kind": n.kind,
         "title": n.title,
-        "body": n.body,
+        "body": _body(n),
         "href": n.href,
         "orgId": n.organization_id,
         "at": timezone.localtime(n.created_at).isoformat(),

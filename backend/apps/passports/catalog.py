@@ -1,4 +1,4 @@
-"""Pasport bloklari va maydonlari (docs/passport-spec.md 2-bo'lim; manba — «Блоклар.docx»)."""
+"""Pasport bloklari va maydonlari (docs/passport-spec.md 2-bo'lim; manba — «Блоклар.docx», «Формулалар.docx»)."""
 
 from __future__ import annotations
 
@@ -50,16 +50,31 @@ _FIELDS = (
     Field("seats", "O'rinlar soni", unit="ta"),
     Field("internet", "Internet ulangan", FLAG),
     Field("newItems", "Yangi kelib tushgan", unit="nusxa"),
+    Field("purchased", "Sotib olingan", unit="nusxa"),
+    ratio("fundPerCapita", "Aholining kitob bilan ta'minlanganligi", "nusxa / kishi", "fund", "population", 1, "Jami fond ÷ Aholi soni"),
     ratio("fundPer1000", "1000 aholiga fond", "nusxa", "fund", "population", 1000, "Jami fond ÷ Aholi soni × 1000"),
     ratio("renewal", "Fondning yangilanishi", "%", "newItems", "fund", 100, "Yangi kelib tushgan ÷ Jami fond × 100"),
+    ratio("fundTurnover", "Fond aylanishi", "marta", "issued", "fund", 1, "Berilgan resurslar ÷ Jami fond"),
     Field("staffUnits", "Shtat birligi", DECIMAL, "ta"),
     Field("staffActual", "Amaldagi shtat", unit="kishi"),
     Field("libraryEducated", "Kutubxona ma'lumotiga ega", unit="kishi"),
     Field("vacancies", "Bo'sh ish o'rinlari", DECIMAL, "ta"),
     Field("trained", "Malaka oshirganlar", unit="kishi"),
+    ratio(
+        "specialistShare",
+        "Mutaxassislar bilan ta'minlanganlik",
+        "%",
+        "libraryEducated",
+        "staffActual",
+        100,
+        "Kutubxona ma'lumotiga ega ÷ Amaldagi shtat × 100",
+    ),
+    ratio("vacancyRate", "Bo'sh ish o'rinlari darajasi", "%", "vacancies", "staffUnits", 100, "Bo'sh ish o'rinlari ÷ Shtat birligi × 100"),
     Field("visits", "Tashriflar", unit="ta"),
     Field("issued", "Berilgan resurslar", unit="ta"),
     ratio("visitsPerUser", "Bir foydalanuvchining tashrifi", "marta", "visits", "users", 1, "Tashriflar ÷ Foydalanuvchilar"),
+    ratio("visitsPer1000", "1000 aholiga tashrif", "ta", "visits", "population", 1000, "Tashriflar ÷ Aholi soni × 1000"),
+    ratio("issuedPerUser", "Bir foydalanuvchiga berilgan resurs", "ta", "issued", "users", 1, "Berilgan resurslar ÷ Foydalanuvchilar"),
     Field("eResources", "Elektron resurslar", unit="ta"),
     Field("catalogued", "Elektron katalogga kiritilgan", unit="nusxa"),
     ratio("catalogCoverage", "Elektron katalog qamrovi", "%", "catalogued", "fund", 100, "Elektron katalogga kiritilgan ÷ Jami fond × 100"),
@@ -73,6 +88,15 @@ _FIELDS = (
     Field("spent", "Sarflangan mablag'", DECIMAL, "mln so'm"),
     ratio("absorption", "O'zlashtirilgan mablag'", "%", "spent", "budget", 100, "Sarflangan ÷ Ajratilgan mablag' × 100"),
     Field("fundBudget", "Fond uchun mablag'", DECIMAL, "mln so'm"),
+    ratio(
+        "purchasedPerMillion",
+        "1 mln so'mga sotib olingan",
+        "nusxa",
+        "purchased",
+        "fundBudget",
+        1,
+        "Sotib olingan ÷ Fond uchun mablag' (mln so'm)",
+    ),
 )
 FIELDS: dict[str, Field] = {f.key: f for f in _FIELDS}
 
@@ -81,10 +105,10 @@ BLOCKS: tuple[tuple[str, str, tuple[str, ...]], ...] = (
     ("main", "Asosiy ma'lumotlar", ("population", "orgCount", "buildings", "rooms", "fund", "users", "coverage")),
     ("building", "Bino", ("mainBuildings", "extraBuildings", "overhaul", "emergency", "adapted", "accessible", "area")),
     ("equipment", "Moddiy-texnik baza", ("computers", "oldComputers", "seats", "internet")),
-    ("fund", "Fond", ("fund", "newItems", "fundPer1000", "renewal")),
-    ("staff", "Kadrlar", ("staffUnits", "staffActual", "libraryEducated", "vacancies", "trained")),
-    ("service", "Xizmat ko'rsatish", ("users", "visits", "issued", "visitsPerUser")),
+    ("fund", "Fond", ("fund", "newItems", "purchased", "fundPerCapita", "fundPer1000", "renewal", "fundTurnover")),
+    ("staff", "Kadrlar", ("staffUnits", "staffActual", "libraryEducated", "vacancies", "trained", "specialistShare", "vacancyRate")),
+    ("service", "Xizmat ko'rsatish", ("users", "visits", "issued", "visitsPerUser", "visitsPer1000", "issuedPerUser")),
     ("digital", "Raqamlashtirish", ("eResources", "catalogued", "catalogCoverage", "digitized", "eServices")),
     ("events", "Madaniy-ma'rifiy tadbirlar", ("events", "participants", "youthParticipants", "outreachEvents")),
-    ("finance", "Moliya", ("budget", "spent", "absorption", "fundBudget")),
+    ("finance", "Moliya", ("budget", "spent", "absorption", "fundBudget", "purchasedPerMillion")),
 )

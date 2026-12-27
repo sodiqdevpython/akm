@@ -14,6 +14,7 @@ from rest_framework.views import APIView
 
 from apps.core import audit
 from apps.core.auth_views import NoStoreMixin
+from apps.core.models import Role
 from apps.core.permissions import current_scope
 from apps.core.serializers import UzSerializer
 from apps.organizations.models import Organization, Region
@@ -35,10 +36,12 @@ def filters(request: Request) -> dict[str, Any]:
 
 
 class ResultsView(NoStoreMixin, APIView):
+    allowed_roles = (Role.MANAGER, Role.LEADER)
+
     @extend_schema(operation_id="analytics_results", tags=[TAG], responses={200: OpenApiTypes.OBJECT})
     def get(self, request: Request, pk: int) -> Response:
-        """Tashkilotlar natijalari (ball, sifat indeksi, o'rin), hududlar kesimi. AKM — faqat o'z hududi (qiymatlarsiz)."""
-        return Response(services.results(services.campaign_or_404(pk), current_scope(request), request.user))
+        """Tashkilotlar natijalari (ball, sifat indeksi, o'rin), hududlar kesimi. Ball va reyting AKMga berilmaydi — 403."""
+        return Response(services.results(services.campaign_or_404(pk)))
 
 
 class AggregateView(NoStoreMixin, APIView):
@@ -77,7 +80,7 @@ class ExportView(NoStoreMixin, APIView):
             subtitle += " · " + (Region.objects.filter(pk=f["region_id"]).values_list("name", flat=True).first() or "")
         rows = None
         if scope.unrestricted and not f["org_id"]:
-            rows = services.results(campaign, scope, request.user)["results"]
+            rows = services.results(campaign)["results"]
             if f["region_id"]:
                 rows = [r for r in rows if r["regionId"] == f["region_id"]]
         content = export.workbook(services.aggregates(campaign, scope, **f), rows, subtitle)

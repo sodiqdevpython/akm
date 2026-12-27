@@ -103,7 +103,12 @@ class SubmissionListView(NoStoreMixin, APIView):
         more = len(page) > limit
         page = page[:limit]
         deadlines = payloads.Deadlines()
-        return Response({"results": [payloads.summary(s, deadlines) for s in page], "nextAfter": page[-1].pk if more and page else None})
+        return Response(
+            {
+                "results": [payloads.summary(s, current_scope(request), deadlines) for s in page],
+                "nextAfter": page[-1].pk if more and page else None,
+            }
+        )
 
 
 class SubmissionDumpView(NoStoreMixin, APIView):
@@ -393,7 +398,7 @@ class VersionDetailView(NoStoreMixin, APIView):
         responses={200: VersionSerializer, 401: NOT_AUTHENTICATED, 403: ROLE_REQUIRED, 404: NOT_FOUND},
     )
     def get(self, request: Request, pk: int, number: int) -> Response:
-        return Response(payloads.version(services.version_of(request, pk, number)))
+        return Response(payloads.version(services.version_of(request, pk, number), current_scope(request)))
 
 
 class PrefillSourceView(NoStoreMixin, APIView):
@@ -424,7 +429,8 @@ class OrgResultView(NoStoreMixin, APIView):
         tags=[TAG],
         description=(
             "Tashkilotning e'lon bo'yicha bali: shakllar vaznli o'rtachasi − kechikish − qaytarilganlik (jarima faqat shu yerda, "
-            "e'lon balida ayriladi). `orgId` — AKM uchun ixtiyoriy (standart o'z tashkiloti). Qamrovdan tashqaridagi tashkilot — 404."
+            "e'lon balida ayriladi). `orgId` — AKM uchun ixtiyoriy (standart o'z tashkiloti). "
+            "Qamrovdan tashqaridagi tashkilot, AKM uchun — o'zidan boshqa har qanday tashkilot — 404."
         ),
         parameters=[OrgResultQuerySerializer],
         responses={200: OrgResultSerializer, 400: VALIDATION_ERROR, 401: NOT_AUTHENTICATED, 403: ROLE_REQUIRED, 404: NOT_FOUND},

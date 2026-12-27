@@ -14,11 +14,10 @@ import { KpiCard } from '@/components/common/KpiCard';
 import { Callout, ProgressRing } from '@/components/common/visual';
 import { DataTable, type Column } from '@/components/common/DataTable';
 import { EmptyState, PageSkeleton } from '@/components/common/states';
-import { ScoreBadge, StatusBadge, TONE } from '@/components/common/badges';
+import { StatusBadge, TONE } from '@/components/common/badges';
 import { FormTiles } from '@/components/report/FormTiles';
 import { useAllOrgSubmissions, useCurrentOrg, useNow, useSource } from '@/services/hooks';
 import { effectiveDeadline } from '@/services/api';
-import { subScore } from '@/services/evaluation';
 import { deadlineInfo, fmtDateTime } from '@/lib/format';
 import { periodShort, periodTitle } from '@/lib/periods';
 import { cn } from '@/lib/utils';
@@ -125,7 +124,6 @@ export default function AkmReportsPage() {
       hideBelow: 'sm',
     },
     { key: 'status', header: 'Holat', cell: (r) => <StatusBadge status={r.s.status} />, sort: (r) => r.s.status, exportValue: (r) => r.s.status },
-    { key: 'score', header: 'Ball', align: 'right', cell: (r) => <ScoreBadge score={subScore(src, r.s)} />, sort: (r) => subScore(src, r.s), exportValue: (r) => subScore(src, r.s) ?? '' },
     { key: 'updated', header: "Oxirgi o'zgarish", cell: (r) => <span className="whitespace-nowrap text-muted-foreground tabular">{fmtDateTime(r.s.updatedAt)}</span>, sort: (r) => r.s.updatedAt, exportValue: (r) => fmtDateTime(r.s.updatedAt), hideBelow: '2xl' },
   ];
 
@@ -226,7 +224,7 @@ export default function AkmReportsPage() {
         ) : (
           <div className="space-y-4">
             <Callout tone="info" title="Qaytarilgan shaklni qanday tuzatish kerak?">
-              Shaklni oching — boshqaruvchi izohlari yuqorida ko&apos;rsatiladi, izohli kataklar belgilangan. Tuzatgach «Yuborish» tugmasini bosing. Qayta yuborishda ball jarimasi qo&apos;llanadi.
+              Shaklni oching — boshqaruvchi izohlari yuqorida ko&apos;rsatiladi, izohli kataklar belgilangan. Tuzatgach «Yuborish» tugmasini bosing.
             </Callout>
             <FormTiles subs={tabs.returned.map((r) => r.s)} showReturnNote view={view} meta={(s) => src.campaign(s.campaignId)?.title} />
           </div>

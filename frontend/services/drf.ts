@@ -436,6 +436,11 @@ export async function fetchPassport(kind: string, id: string): Promise<J> {
   return http('GET', `/passports/${kind}s/${N(id)}`);
 }
 
+/** AKM: o'z tashkiloti ma'lumotlari to'g'riligini tasdiqlash (docs/passport-spec.md 4.1) */
+export async function confirmOrganization(orgId: string): Promise<J> {
+  return http('POST', `/organizations/${N(orgId)}/confirm`);
+}
+
 /** Versiya eskirgan bo'lsa — DrfError `conflict` */
 export async function updatePassport(kind: string, id: string, body: unknown): Promise<J> {
   return http('PATCH', `/passports/${kind}s/${N(id)}`, body);

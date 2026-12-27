@@ -41,7 +41,8 @@ const DOT: Record<SubmissionStatus, string> = {
   missed: 'bg-[var(--tone-rose-bg)] text-[var(--tone-rose-fg)]',
 };
 
-export function Timeline({ sub, template }: { sub: SubmissionRecord; template: ReportTemplate }) {
+/** `showScore` — ball faqat boshqaruvchi va rahbarga ko'rsatiladi */
+export function Timeline({ sub, template, showScore }: { sub: SubmissionRecord; template: ReportTemplate; showScore: boolean }) {
   const t = useT();
   const events = [...sub.history].reverse();
   return (
@@ -59,7 +60,7 @@ export function Timeline({ sub, template }: { sub: SubmissionRecord; template: R
               <div className="min-w-0 flex-1 pt-0.5">
                 <div className="flex flex-wrap items-baseline gap-x-1.5 text-[13.5px] font-semibold">
                   {e.from === 'returned' && e.to === 'draft' ? 'Tuzatish boshlandi' : e.to === 'submitted' && e.note ? 'Qayta yuborildi' : LABEL[e.to] ?? t(`status.${e.to}`)}
-                  {e.score !== undefined && <span className="text-[12.5px] font-normal text-muted-foreground">· {e.score} ball</span>}
+                  {showScore && e.score !== undefined && <span className="text-[12.5px] font-normal text-muted-foreground">· {e.score} ball</span>}
                 </div>
                 <div className="mt-0.5 text-[12px] text-[var(--color-text-faint)]">
                   {fmtDateTime(e.at)} · {e.by}

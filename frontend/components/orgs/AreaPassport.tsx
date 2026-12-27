@@ -16,7 +16,8 @@ import type { PassportOrg } from '@/services/passports';
 import { Crumbs, FullscreenButton, Sigla } from './parts';
 
 export interface OrgLinks {
-  home: string;
+  /** «Tashkilotlar» bosh sahifasi; viloyat AKMda yo'q — uning boshi o'z hududi */
+  home?: string;
   region: (id: string) => string;
   district: (id: string) => string;
   org: (id: string) => string;
@@ -67,7 +68,7 @@ export function AreaPassport({ kind, id, canEdit, links, onOpen }: { kind: 'regi
     <div className="space-y-6">
       <header className="flex flex-col gap-4 xl:flex-row xl:items-end">
         <div className="min-w-0 flex-1 space-y-2">
-          <Crumbs items={[{ label: 'Tashkilotlar', href: links.home }, ...(kind === 'district' ? [{ label: passport.region.name, href: links.region(passport.region.id) }] : []), { label: passport.name }]} />
+          <Crumbs items={[...(links.home ? [{ label: 'Tashkilotlar', href: links.home }] : []), ...(kind === 'district' ? [{ label: passport.region.name, href: links.region(passport.region.id) }] : []), { label: passport.name }]} />
           <h1 className="text-[28px] leading-tight font-semibold tracking-[-0.02em] md:text-[32px]">
             {passport.name} <span className="font-medium text-muted-foreground">· hudud pasporti</span>
           </h1>

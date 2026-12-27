@@ -23,6 +23,7 @@ from apps.core import audit
 from apps.core.exceptions import VersionConflict
 from apps.core.scope import Scope
 
+from . import confirmation
 from .models import BuildingQuestionnaire, FormDataSource, Organization, OrganizationFormData
 from .payloads import iso
 
@@ -110,6 +111,7 @@ def apply_import(org: Organization, form_code: str, values: dict[str, Any], note
     record.values, record.note, record.source = merged, note, FormDataSource.IMPORT
     record.save()
     _audit(record, before)
+    confirmation.invalidate(org.pk)
     return changed
 
 
@@ -158,6 +160,7 @@ def save_questionnaire(org: Organization, source: str, sections: list[dict[str, 
         object_id=org.pk,
         after={"source": source, "sections": len(sections), "rows": sum(len(s.get("rows", [])) for s in sections)},
     )
+    confirmation.invalidate(org.pk)
     return True
 
 
@@ -181,16 +184,20 @@ def ensure_exists(org_id: int) -> None:
 
 
 @transaction.atomic
-def edit(request: Request, org_id: int, data: Mapping[str, Any]) -> None:
-    """Boshqaruvchi tahriri: `form` va / yoki `questionnaire` (tekshirilgan `BuildingDataPatchSerializer` ma'lumoti) yozuvni
+def edit(request: Request, scope: Scope, org_id: int, data: Mapping[str, Any]) -> None:
+    """Boshqaruvchi yoki (tasdiqlab) AKMning o'zi tahriri: `form` va / yoki `questionnaire` (tekshirilgan `BuildingDataPatchSerializer` ma'lumoti) yozuvni
     to'liq almashtiradi. Versiya mos kelmasa — 409, hech narsa yozilmaydi."""
     org = Organization.objects.filter(pk=org_id).first()
     if org is None:
         raise NotFound()
+    changed = False
     if form := data.get("form"):
-        _edit_form(request, org, form["code"], clean_values(form["values"]), form["version"])
+        changed |= _edit_form(request, org, form["code"], clean_values(form["values"]), form["version"])
     if questionnaire := data.get("questionnaire"):
-        _edit_questionnaire(request, org, questionnaire["id"], clean_sections(questionnaire["sections"]), questionnaire["version"])
+        changed |= _edit_questionnaire(
+            request, org, questionnaire["id"], clean_sections(questionnaire["sections"]), questionnaire["version"]
+        )
+    confirmation.after_edit(request, scope, org_id, changed)
 
 
 def _save(record: OrganizationFormData | BuildingQuestionnaire, version: int, fields: list[str]) -> None:
@@ -205,12 +212,13 @@ def _save(record: OrganizationFormData | BuildingQuestionnaire, version: int, fi
         raise VersionConflict() from e
 
 
-def _edit_form(request: Request, org: Organization, code: str, values: dict[str, dict[str, Any]], version: int) -> None:
+def _edit_form(request: Request, org: Organization, code: str, values: dict[str, dict[str, Any]], version: int) -> bool:
+    """Qaytaradi: o'zgarish yozildimi."""
     record = form_data(org.pk, code)
     if version != (record.version if record is not None else 0):
         raise VersionConflict()
     if values == (record.values if record is not None else {}):
-        return
+        return False
     before = {"source": record.source, "note": record.note, "values": record.values} if record is not None else {}
     if record is None:
         record = OrganizationFormData(organization=org, form_code=code)
@@ -218,9 +226,11 @@ def _edit_form(request: Request, org: Organization, code: str, values: dict[str,
     record.note = str(request.user.full_name or request.user.login)[:300]
     _save(record, version, ["values", "source", "submission_id", "note"])
     _audit(record, before, request=request)
+    return True
 
 
-def _edit_questionnaire(request: Request, org: Organization, pk: int | None, sections: list[dict[str, Any]], version: int) -> None:
+def _edit_questionnaire(request: Request, org: Organization, pk: int | None, sections: list[dict[str, Any]], version: int) -> bool:
+    """Qaytaradi: o'zgarish yozildimi."""
     records = BuildingQuestionnaire.objects.filter(organization=org)
     if pk is None:
         record = records.filter(source=MANUAL_SOURCE).first()
@@ -231,7 +241,7 @@ def _edit_questionnaire(request: Request, org: Organization, pk: int | None, sec
     if version != (record.version if record is not None else 0):
         raise VersionConflict()
     if sections == (record.sections if record is not None else []):
-        return
+        return False
     before = {"source": record.source, "sections": record.sections} if record is not None else {}
     if record is None:
         record = BuildingQuestionnaire(organization=org, source=MANUAL_SOURCE)
@@ -245,6 +255,7 @@ def _edit_questionnaire(request: Request, org: Organization, pk: int | None, sec
         before=before,
         after={"source": record.source, "sections": sections},
     )
+    return True
 
 
 # ───────────── javob ─────────────

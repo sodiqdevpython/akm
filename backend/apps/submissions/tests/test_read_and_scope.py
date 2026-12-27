@@ -584,13 +584,13 @@ def test_yuborish_nusxasi_qiymatlari_bilan(manager: APIClient, district_akm: API
     (ref,) = body["versions"]
     assert "values" not in ref and "dynamicRows" not in ref  # hisobot ichida — qiymatlarsiz
 
-    for client in (district_akm, region_akm, manager):
+    for client, score in ((district_akm, 100), (region_akm, None), (manager, 100)):  # tuman balini viloyat AKM ko'rmaydi
         r = get_version(client, own, 1)
         assert r.status_code == 200, r.content
         version = r.json()
         assert set(version) == VERSION_KEYS
-        assert {key: version[key] for key in VERSION_REF_KEYS} == ref
-        assert (version["version"], version["score"], version["by"]) == (1, 100, person("kosonsoy"))
+        assert {key: version[key] for key in VERSION_REF_KEYS} == {**ref, "score": score}
+        assert (version["version"], version["score"], version["by"]) == (1, score, person("kosonsoy"))
         assert (version["values"], version["dynamicRows"]) == (clean_values(), {})
 
 
@@ -708,6 +708,27 @@ def test_viloyat_akm_tumanining_qiymat_izoh_va_faylini_oqiy_oladi(region_akm: AP
     r = download(region_akm, chust_sub, secret["attachment"])
     assert r.status_code == 200
     assert get_version(region_akm, chust_sub, 1).json()["values"]["2"]["a"] == SECRET_NUMBER
+
+
+def test_viloyat_akm_tumanining_balini_kormaydi(
+    manager: APIClient, region_akm: APIClient, neighbour_akm: APIClient, chust_sub: int, secret: dict[str, int]
+) -> None:
+    """Viloyat AKM tumanining ma'lumotini ko'radi, balini esa yo'q (3-bo'lim, «Ball va reyting»)."""
+
+    def scores(body: dict[str, Any]) -> list[Any]:
+        return [body["frozenScore"], body["score"], *(e["score"] for e in body["history"]), *(v["score"] for v in body["versions"])]
+
+    def listed(client: APIClient, query: str) -> dict[str, Any]:
+        return next(row for row in client.get(f"/api/submissions{query}").json()["results"] if row["id"] == chust_sub)
+
+    seen = fetch(manager, chust_sub)
+    assert seen["frozenScore"] is not None and seen["score"] is not None and seen["versions"][0]["score"] is not None
+    assert scores(fetch(neighbour_akm, chust_sub)) == scores(seen)  # o'ziniki
+    assert set(scores(fetch(region_akm, chust_sub))) == {None}
+    assert listed(region_akm, "")["frozenScore"] is None
+    assert listed(manager, "")["frozenScore"] == seen["frozenScore"]
+    assert set(scores(listed(region_akm, "/dump"))) == {None}
+    assert get_version(region_akm, chust_sub, 1).json()["score"] is None
 
 
 # ───────────── 23-invariant: hisobotlar o'chirilmaydi ─────────────

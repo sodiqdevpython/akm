@@ -14,6 +14,7 @@ from django.db.models import Count, Q, QuerySet
 
 from apps.campaigns import coverage
 from apps.campaigns.models import Campaign, CampaignStatus
+from apps.core.models import Role
 from apps.core.scope import Scope
 from apps.engine_api.services import clean
 from apps.organizations.payloads import iso
@@ -74,7 +75,12 @@ def fill(s: Submission) -> dict[str, int]:
     return {key: int(data.get(key) or 0) for key in ("rows", "filledRows", "cells", "filledCells")}
 
 
-def summary(s: Submission, deadlines: Deadlines) -> dict[str, Any]:
+def sees_scores(scope: Scope, org_id: int) -> bool:
+    """Boshqa tashkilotning bali AKMga berilmaydi (viloyat AKMga o'z tumaniniki ham) — javobda `null` (3-bo'lim)."""
+    return scope.role != Role.AKM or scope.is_own_org(org_id)
+
+
+def summary(s: Submission, scope: Scope, deadlines: Deadlines) -> dict[str, Any]:
     """Qisqa hisobot (ro'yxat elementi)."""
     return {
         "id": s.pk,
@@ -88,7 +94,7 @@ def summary(s: Submission, deadlines: Deadlines) -> dict[str, Any]:
         "status": s.status,
         "fill": fill(s),
         "findingCounts": finding_counts(s.findings),
-        "frozenScore": number(s.frozen_score),
+        "frozenScore": number(s.frozen_score) if sees_scores(scope, s.organization_id) else None,
         "lateDays": s.late_days,
         "returnCount": s.return_count,
         "firstSubmittedAt": iso(s.first_submitted_at),
@@ -146,7 +152,7 @@ def justification(j: Justification) -> dict[str, Any]:
     }
 
 
-def event(e: SubmissionEvent) -> dict[str, Any]:
+def event(e: SubmissionEvent, scores: bool) -> dict[str, Any]:
     return {
         "id": e.pk,
         "from": e.from_status or None,
@@ -156,16 +162,17 @@ def event(e: SubmissionEvent) -> dict[str, Any]:
         "byRole": e.actor_role,
         "note": e.note or None,
         "cells": list(e.cells or []),
-        "score": number(e.score),
+        "score": number(e.score) if scores else None,
     }
 
 
-def version_meta(v: SubmissionVersion) -> dict[str, Any]:
-    return {"version": v.number, "at": iso(v.created_at), "score": number(v.score), "by": person(v.created_by)}
+def version_meta(v: SubmissionVersion, scores: bool) -> dict[str, Any]:
+    score = number(v.score) if scores else None
+    return {"version": v.number, "at": iso(v.created_at), "score": score, "by": person(v.created_by)}
 
 
-def version(v: SubmissionVersion) -> dict[str, Any]:
-    return {**version_meta(v), "values": v.values, "dynamicRows": v.dynamic_rows or {}}
+def version(v: SubmissionVersion, scope: Scope) -> dict[str, Any]:
+    return {**version_meta(v, sees_scores(scope, v.submission.organization_id)), "values": v.values, "dynamicRows": v.dynamic_rows or {}}
 
 
 def is_editable(s: Submission, scope: Scope) -> bool:
@@ -176,11 +183,11 @@ def is_editable(s: Submission, scope: Scope) -> bool:
 def submission(s: Submission, scope: Scope, deadlines: Deadlines | None = None) -> dict[str, Any]:
     """To'liq hisobot: qisqa hisobot + qiymatlar, topilmalar, izohlar, fayllar, asoslashlar, tarix, nusxalar."""
     return {
-        **summary(s, deadlines or Deadlines()),
+        **summary(s, scope, deadlines or Deadlines()),
         "values": s.values or {},
         "dynamicRows": s.dynamic_rows or {},
         "findings": list(s.findings or []),
-        "score": s.score,
+        "score": s.score if sees_scores(scope, s.organization_id) else None,
         "comments": [comment(c) for c in CellComment.objects.filter(submission=s).select_related("author").order_by("id")],
         "attachments": [
             attachment(a)
@@ -192,9 +199,12 @@ def submission(s: Submission, scope: Scope, deadlines: Deadlines | None = None) 
             .select_related("author", "decided_by")
             .order_by("id")
         ],
-        "history": [event(e) for e in SubmissionEvent.objects.filter(submission=s).select_related("actor").order_by("id")],
+        "history": [
+            event(e, sees_scores(scope, s.organization_id))
+            for e in SubmissionEvent.objects.filter(submission=s).select_related("actor").order_by("id")
+        ],
         "versions": [
-            version_meta(v)
+            version_meta(v, sees_scores(scope, s.organization_id))
             for v in SubmissionVersion.objects.filter(submission=s)
             .select_related("created_by")
             .defer("values", "dynamic_rows")
@@ -207,6 +217,7 @@ def submission(s: Submission, scope: Scope, deadlines: Deadlines | None = None) 
 def bulk(items: list[Submission], scope: Scope) -> list[dict[str, Any]]:
     """Bir nechta TO'LIQ hisobot — bog'langan yozuvlar har biri uchun alohida emas, to'plab o'qiladi (sinxronlash uchun)."""
     ids = [s.pk for s in items]
+    scored = {s.pk for s in items if sees_scores(scope, s.organization_id)}
 
     def grouped(rows: Any, convert: Any) -> dict[int, list[dict[str, Any]]]:
         out: dict[int, list[dict[str, Any]]] = {}
@@ -224,22 +235,25 @@ def bulk(items: list[Submission], scope: Scope) -> list[dict[str, Any]]:
         .order_by("id"),
         justification,
     )
-    history = grouped(SubmissionEvent.objects.filter(submission_id__in=ids).select_related("actor").order_by("id"), event)
+    history = grouped(
+        SubmissionEvent.objects.filter(submission_id__in=ids).select_related("actor").order_by("id"),
+        lambda e: event(e, e.submission_id in scored),
+    )
     versions = grouped(
         SubmissionVersion.objects.filter(submission_id__in=ids)
         .select_related("created_by")
         .defer("values", "dynamic_rows")
         .order_by("number"),
-        version_meta,
+        lambda v: version_meta(v, v.submission_id in scored),
     )
     deadlines = Deadlines()
     return [
         {
-            **summary(s, deadlines),
+            **summary(s, scope, deadlines),
             "values": s.values or {},
             "dynamicRows": s.dynamic_rows or {},
             "findings": list(s.findings or []),
-            "score": s.score,
+            "score": s.score if sees_scores(scope, s.organization_id) else None,
             "comments": comments.get(s.pk, []),
             "attachments": attachments.get(s.pk, []),
             "justifications": justifications.get(s.pk, []),

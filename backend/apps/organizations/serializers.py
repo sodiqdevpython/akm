@@ -553,8 +553,9 @@ class BuildingQuestionnairePatchSerializer(PatchMixin, UzSerializer):
 class BuildingDataPatchSerializer(PatchMixin, UzSerializer):
     form = BuildingFormPatchSerializer()
     questionnaire = BuildingQuestionnairePatchSerializer()
+    confirmed = serializers.BooleanField(help_text="AKM uchun majburiy: ma'lumotlar to'g'riligini tasdiqlayman")
 
     def validate(self, attrs: dict[str, Any]) -> dict[str, Any]:
-        if not attrs:
+        if "form" not in attrs and "questionnaire" not in attrs:
             raise serializers.ValidationError("O'zgarish yuborilmadi: `form` yoki `questionnaire` kerak")
         return attrs

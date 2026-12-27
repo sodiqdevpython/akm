@@ -28,7 +28,7 @@ from apps.engine_api.services import clean, result_payload
 from apps.organizations.models import Organization
 from engine import __version__ as ENGINE_VERSION
 
-from . import checks, evaluation, files, hooks, transitions
+from . import checks, evaluation, files, hooks, payloads, transitions
 from .models import (
     EDITABLE,
     FINAL,
@@ -336,14 +336,19 @@ def version_of(request: Request, pk: int, number: int) -> SubmissionVersion:
 
 
 def org_result(request: Request, campaign_id: int, org_id: int | None) -> dict[str, Any]:
-    """Tashkilotning e'lon bo'yicha bali — faqat qamrovdagi tashkilot uchun (aks holda 404)."""
+    """Tashkilotning e'lon bo'yicha bali — faqat qamrovdagi tashkilot uchun, AKM — faqat o'ziniki (aks holda 404)."""
     scope = current_scope(request)
     if org_id is None:
         org_id = scope.org_id
     if org_id is None:
         raise serializers.ValidationError({"orgId": ["Bu maydon majburiy"]})
     campaign = Campaign.objects.exclude(status=CampaignStatus.DRAFT).filter(pk=campaign_id).first()
-    if campaign is None or not scope.can_read_org(org_id) or not Organization.objects.filter(pk=org_id).exists():
+    if (
+        campaign is None
+        or not payloads.sees_scores(scope, org_id)
+        or not scope.can_read_org(org_id)
+        or not Organization.objects.filter(pk=org_id).exists()
+    ):
         raise NotFound()
     result = evaluation.org_campaign_result(campaign, org_id)
     if result is None:

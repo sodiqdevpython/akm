@@ -7,7 +7,7 @@
 //  • hammaga ochiq: shablonlar, e'lonlar (boshqa tashkilotlarga berilgan alohida muddat uzaytirishlarisiz), sozlamalar,
 //    hududlar, tashkilotlar ma'lumotnomasi (qamrovdan tashqaridagilar — faqat nom/daraja/hudud, profil tafsilotlarisiz);
 //  • bildirishnomalar va moderatsiya so'rovlari — faqat o'ziniki.
-// Qamrovdan tashqaridagi tashkilotlarning reyting/o'rtacha ko'rsatkichlari — serverda hisoblanadi (/api/akm/results).
+// Qamrovdan tashqaridagi tashkilotlarning reyting va ballari AKMga berilmaydi.
 
 import type { AppNotification, Campaign, ModerationRequest, Organization, Role } from '@/types';
 import type { Change, DataState } from './overlay';

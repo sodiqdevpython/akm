@@ -90,8 +90,10 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
     return () => mo.disconnect();
   }, [pageTitle]);
 
-  // ish maydoni ekranlarida (hisobot grid'i, konstruktor, tashkilot pasportlari) sidebar avtomatik ikonka rejimida
-  const workspace = /\/(reports|review|templates)\/[^/]+$|^\/(manager|leader)\/organizations$/.test(pathname);
+  // ish maydoni ekranlarida (hisobot grid'i) sidebar avtomatik ikonka rejimida
+  const workspace = /\/(reports|review)\/[^/]+$/.test(pathname);
+  // pasport sahifalari — to'liq kenglikda, menyu esa boshqa sahifalardagidek qoladi
+  const wide = workspace || /^\/(manager|leader|akm)\/organizations$|^\/akm\/profile$/.test(pathname);
   const [openHere, setOpenHere] = useState(false);
   const [lastPath, setLastPath] = useState(pathname);
   if (lastPath !== pathname) {
@@ -157,9 +159,9 @@ export function AppShell({ role, children }: { role: Role; children: ReactNode }
       </Sheet>
       <div className="flex min-h-0 min-w-0 flex-1 flex-col">
         <Topbar role={role} onMenu={() => setMobileOpen(true)} onSearch={() => setCmdOpen(true)} />
-        {/* ish maydoni ekranlari (grid, konstruktor) — to'liq kenglik; qolganlari markazlashgan konteynerda */}
-        <main id="app-main" tabIndex={-1} data-workspace={workspace || undefined} className={cn('min-h-0 outline-none min-w-0 flex-1 overflow-y-auto p-4 md:p-6', !workspace && 'lg:px-8 lg:pt-6 lg:pb-10')}>
-          {workspace ? ok ? children : <PageSkeleton /> : <div className="mx-auto w-full max-w-[1440px]">{ok ? children : <PageSkeleton />}</div>}
+        {/* ish maydoni ekranlari (grid, pasportlar) — to'liq kenglik; qolganlari markazlashgan konteynerda */}
+        <main id="app-main" tabIndex={-1} data-workspace={wide || undefined} className={cn('min-h-0 outline-none min-w-0 flex-1 overflow-y-auto p-4 md:p-6', !wide && 'lg:px-8 lg:pt-6 lg:pb-10')}>
+          {wide ? ok ? children : <PageSkeleton /> : <div className="mx-auto w-full max-w-[1440px]">{ok ? children : <PageSkeleton />}</div>}
         </main>
       </div>
       <CommandPalette role={role} open={cmdOpen} onOpenChange={setCmdOpen} />
@@ -364,7 +366,7 @@ function PromoCard({ role, inbox }: { role: Role; inbox: number }) {
       cta = "Hisobotni to'ldirish";
     } else {
       title = 'Hisobotlarim';
-      body = "Faol hisobot yuborish yo'q — yuborilgan hisobotlar va baholarni ko'ring.";
+      body = "Faol hisobot yuborish yo'q — yuborilgan hisobotlarni ko'ring.";
       cta = "Ko'rish";
     }
     href = '/akm/reports';
@@ -410,7 +412,6 @@ function detailTitle(pathname: string): string {
   if (pathname.includes('/reports/')) return 'Hisobot';
   if (pathname.includes('/campaigns/new')) return "Yangi hisobot yuborish";
   if (pathname.includes('/campaigns/')) return "Hisobot yuborish monitoringi";
-  if (pathname.includes('/templates/')) return 'Shakl tahriri';
   return '';
 }
 

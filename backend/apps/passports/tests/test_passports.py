@@ -11,7 +11,7 @@ from rest_framework.test import APIClient
 
 from apps.campaigns.models import Campaign
 from apps.core.models import AuditLog
-from apps.organizations.models import BuildingQuestionnaire, District, Organization, OrganizationFormData
+from apps.organizations.models import BuildingQuestionnaire, DataConfirmation, District, Organization, OrganizationFormData
 from apps.organizations.tests.utils import DISTRICT, T_CITY, Tree, make_org
 from apps.passports.models import Passport
 from apps.staff.models import Employee, Position, StaffUnits
@@ -24,12 +24,12 @@ BLOCKS = {
     "main": ["population", "orgCount", "buildings", "rooms", "fund", "users", "coverage"],
     "building": ["mainBuildings", "extraBuildings", "overhaul", "emergency", "adapted", "accessible", "area"],
     "equipment": ["computers", "oldComputers", "seats", "internet"],
-    "fund": ["fund", "newItems", "fundPer1000", "renewal"],
-    "staff": ["staffUnits", "staffActual", "libraryEducated", "vacancies", "trained"],
-    "service": ["users", "visits", "issued", "visitsPerUser"],
+    "fund": ["fund", "newItems", "purchased", "fundPerCapita", "fundPer1000", "renewal", "fundTurnover"],
+    "staff": ["staffUnits", "staffActual", "libraryEducated", "vacancies", "trained", "specialistShare", "vacancyRate"],
+    "service": ["users", "visits", "issued", "visitsPerUser", "visitsPer1000", "issuedPerUser"],
     "digital": ["eResources", "catalogued", "catalogCoverage", "digitized", "eServices"],
     "events": ["events", "participants", "youthParticipants", "outreachEvents"],
-    "finance": ["budget", "spent", "absorption", "fundBudget"],
+    "finance": ["budget", "spent", "absorption", "fundBudget", "purchasedPerMillion"],
 }
 REGIONS = "/api/passports/regions"
 
@@ -114,6 +114,7 @@ def test_bosh_pasport_barcha_maydonlari_bilan(manager: APIClient, tree: Tree) ->
     assert data["district"] == {"id": tree.kosonsoy.district_id, "name": "Kosonsoy"}
     assert {f["key"] for b in data["blocks"] for f in b["fields"] if not f["editable"]} == {
         "coverage", "fundPer1000", "renewal", "visitsPerUser", "catalogCoverage", "absorption",
+        "fundPerCapita", "fundTurnover", "specialistShare", "vacancyRate", "visitsPer1000", "issuedPerUser", "purchasedPerMillion",
     }  # fmt: skip
 
 
@@ -135,12 +136,23 @@ def test_qabul_qilingan_hisobotlardan(manager: APIClient, tree: Tree) -> None:
         "population": 200000, "fund": 40000, "users": 4000, "coverage": 2.0, "computers": 14, "internet": True, "newItems": 800,
         "fundPer1000": 200.0, "renewal": 2.0, "staffUnits": 12, "staffActual": 10, "libraryEducated": 5, "vacancies": 2, "trained": 3,
         "visits": 10000, "issued": 7520, "visitsPerUser": 2.5, "fundBudget": 14.75,
+        # «Формулалар.docx»: 10000/200000×1000, 7520/4000, 7520/40000, 40000/200000, 500/14.75, 5/10×100, 2/12×100
+        "visitsPer1000": 50.0, "issuedPerUser": 1.88, "fundTurnover": 0.19, "fundPerCapita": 0.2, "purchased": 500,
+        "purchasedPerMillion": 33.9, "specialistShare": 50.0, "vacancyRate": 16.67,
     }  # fmt: skip
     assert (cell(data, "fund")["source"], cell(data, "population")["source"], cell(data, "coverage")["source"]) == (
         "report",
         "profile",
         "formula",
     )
+
+
+def test_formula_maxraji_bosh_yoki_nol_bolsa_bosh(manager: APIClient, tree: Tree) -> None:
+    pk = tree.kosonsoy.pk
+    assert patch(manager, "organization", pk, 0, visits=100, issued=50, purchased=10, users=0, vacancies=1).status_code == 200
+    data = get(manager, "organization", pk)
+    for key in ("visitsPer1000", "issuedPerUser", "fundTurnover", "purchasedPerMillion", "specialistShare", "vacancyRate"):
+        assert value(data, key) is None, key
 
 
 def test_faqat_qabul_qilingan_va_eng_oxirgisi(manager: APIClient, tree: Tree) -> None:
@@ -162,7 +174,7 @@ def test_xodimlar_moduli_KADRdan_ustun(manager: APIClient, tree: Tree) -> None:
     Employee.objects.create(full_name="Ikkinchi", education="higher_other", rate="0.50", **common)
     Employee.objects.create(full_name="Ketgan", education="higher_specialist", dismissed_at=date(2024, 1, 1), **common)
     data = get(manager, "organization", org.pk)
-    assert [value(data, k) for k in BLOCKS["staff"]] == [5.5, 2, 1, 4, 1]
+    assert [value(data, k) for k in BLOCKS["staff"]] == [5.5, 2, 1, 4, 1, 50.0, 72.73]
     assert cell(data, "staffUnits")["source"] == "staff"
 
 
@@ -346,14 +358,87 @@ def test_AKM_faqat_oz_qamrovini_koradi(district_akm: APIClient, region_akm: APIC
     assert district_akm.get(url("organization", tree.chust.pk)).status_code == 404
     assert region_akm.get(url("organization", tree.chust.pk)).status_code == 200
     assert region_akm.get(url("organization", tree.olot.pk)).status_code == 404
-    assert region_akm.get(url("region", tree.nm.pk)).status_code == 403
     assert district_akm.get(REGIONS).status_code == 403
+    assert region_akm.get(REGIONS).status_code == 403
 
 
-def test_yozish_faqat_boshqaruvchiga(leader: APIClient, district_akm: APIClient, tree: Tree) -> None:
-    for client in (leader, district_akm):
+def test_viloyat_AKM_oz_hududi_pasportini_koradi(region_akm: APIClient, district_akm: APIClient, tree: Tree) -> None:
+    """Viloyat AKM — o'z viloyati va uning tumanlari; boshqa viloyat va tuman AKM uchun — 404."""
+    data = get(region_akm, "region", tree.nm.pk)
+    assert {o["id"] for o in data["organizations"]} >= {tree.namangan.pk, tree.kosonsoy.pk, tree.chust.pk}
+    assert data["confirmation"] is None
+    assert get(region_akm, "district", tree.kosonsoy.district_id or 0)["organizations"][0]["id"] == tree.kosonsoy.pk
+    assert region_akm.get(url("region", tree.olot.region_id)).status_code == 404
+    assert region_akm.get(url("district", tree.olot.district_id or 0)).status_code == 404
+    assert district_akm.get(url("region", tree.nm.pk)).status_code == 404
+    assert district_akm.get(url("district", tree.kosonsoy.district_id or 0)).status_code == 404
+    for kind, pk in (("region", tree.nm.pk), ("district", tree.kosonsoy.district_id or 0)):
+        assert patch(region_akm, kind, pk, 0, computers=1).status_code == 403  # faqat o'qish
+
+
+def test_yozish_boshqaruvchi_va_AKMning_oziga(leader: APIClient, region_akm: APIClient, district_akm: APIClient, tree: Tree) -> None:
+    for client in (leader, region_akm):  # viloyat AKM o'z tumaninikini faqat o'qiydi
         assert patch(client, "organization", tree.kosonsoy.pk, 0, events=1).status_code == 403
+    assert patch(district_akm, "organization", tree.chust.pk, 0, events=1).status_code == 404
+    assert not Passport.objects.exists()
     assert leader.get(url("district", tree.kogon.district_id or 0)).status_code == 200
+
+
+# ───────────── AKM tahriri va tasdiq (4.1) ─────────────
+
+
+def confirmed_patch(client: APIClient, pk: int, version: int, **values: Any) -> Any:
+    return client.patch(url("organization", pk), {"version": version, "values": values, "confirmed": True}, format="json")
+
+
+def test_AKM_oz_pasportini_faqat_tasdiqlab_saqlaydi(district_akm: APIClient, tree: Tree) -> None:
+    pk = tree.kosonsoy.pk
+    assert get(district_akm, "organization", pk)["confirmation"] is None
+    for body in ({}, {"confirmed": False}):
+        r = district_akm.patch(url("organization", pk), {"version": 0, "values": {"events": 5}, **body}, format="json")
+        assert r.status_code == 400 and "confirmed" in r.json()["errors"], r.content
+    assert not Passport.objects.exists() and not DataConfirmation.objects.exists()
+
+    r = confirmed_patch(district_akm, pk, 0, events=5)
+    assert r.status_code == 200, r.content
+    data = r.json()
+    assert value(data, "events") == 5
+    assert data["confirmation"]["current"] is True
+    assert data["confirmation"]["confirmedAt"] and data["confirmation"]["confirmedBy"] == data["updatedBy"]
+    log = AuditLog.objects.get(action="organization.confirm", object_id=str(pk))
+    assert log.actor is not None and log.role == "akm"
+
+
+def test_eski_versiyada_tasdiq_ham_yozilmaydi(manager: APIClient, district_akm: APIClient, tree: Tree) -> None:
+    assert patch(manager, "organization", tree.kosonsoy.pk, 0, events=1).status_code == 200
+    assert confirmed_patch(district_akm, tree.kosonsoy.pk, 0, events=2).status_code == 409
+    assert not DataConfirmation.objects.exists()
+
+
+def test_boshqaruvchi_ozgartirsa_tasdiq_eskiradi(manager: APIClient, district_akm: APIClient, tree: Tree) -> None:
+    pk = tree.kosonsoy.pk
+    version = confirmed_patch(district_akm, pk, 0, events=5).json()["version"]
+    data = patch(manager, "organization", pk, version, events=5).json()  # o'zgarish yo'q — tasdiq kuchda
+    assert data["confirmation"]["current"] is True
+    data = patch(manager, "organization", pk, data["version"], events=6).json()
+    assert data["confirmation"]["current"] is False
+
+    # AKM tekshirib, o'zgartirmasdan qayta tasdiqlaydi
+    r = district_akm.post(f"/api/organizations/{pk}/confirm")
+    assert r.status_code == 200, r.content
+    assert r.json()["confirmation"]["current"] is True
+    assert get(manager, "organization", pk)["confirmation"]["current"] is True
+    assert value(get(manager, "organization", pk), "events") == 6
+    assert AuditLog.objects.filter(action="organization.confirm", object_id=str(pk)).count() == 2
+
+
+def test_tasdiqlash_faqat_oziniki(
+    manager: APIClient, leader: APIClient, region_akm: APIClient, district_akm: APIClient, tree: Tree
+) -> None:
+    for client in (manager, leader, region_akm):
+        assert client.post(f"/api/organizations/{tree.kosonsoy.pk}/confirm").status_code == 403
+    assert district_akm.post(f"/api/organizations/{tree.chust.pk}/confirm").status_code == 404
+    assert not DataConfirmation.objects.exists()
 
 
 def test_mavjud_emas_404(manager: APIClient, tree: Tree) -> None:

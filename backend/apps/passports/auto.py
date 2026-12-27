@@ -163,6 +163,7 @@ def _report_values(forms: dict[str, dict[str, Any]]) -> dict[str, Any]:
         "internet": net != "Internet yo'q" if net else None,
         "fund": cells(fond, "1/nusxada"),
         "newItems": cells(fond, "2.1/soni", "2.2/soni", "2.3/soni"),
+        "purchased": cells(fond, "2.2/soni"),
         "fundBudget": cells(fond, "3.1/mablag", "3.2/mablag", "3.3/mablag"),
         "staffUnits": cells(kadr, "1/soni"),
         "staffActual": cells(kadr, "2/soni"),

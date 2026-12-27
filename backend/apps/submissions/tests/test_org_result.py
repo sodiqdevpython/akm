@@ -125,11 +125,10 @@ def test_akm_uchun_org_id_standart_oz_tashkiloti(
     assert org_result(region_akm, campaign)["orgId"] == world.tree.namangan.pk
 
 
-def test_viloyat_akm_tumanining_balini_koradi(
-    region_akm: APIClient, district_akm: APIClient, world: World, campaign: dict[str, Any]
-) -> None:
-    assert org_result(region_akm, campaign, world.tree.kosonsoy) == org_result(district_akm, campaign)
-    assert org_result(region_akm, campaign, world.tree.chust)["orgId"] == world.tree.chust.pk
+def test_viloyat_akm_tumanining_balini_kormaydi(region_akm: APIClient, world: World, campaign: dict[str, Any]) -> None:
+    """Loyiha egasi (2026-12-27): boshqa tashkilotning bali faqat boshqaruvchi va rahbarga (3-bo'lim)."""
+    for org in (world.tree.kosonsoy, world.tree.chust):
+        assert_error(get_org_result(region_akm, campaign, org), 404, "not_found")
 
 
 def test_boshqaruvchi_va_rahbar_istalgan_tashkilot_balini_koradi(

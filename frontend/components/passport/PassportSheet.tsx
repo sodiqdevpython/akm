@@ -98,8 +98,8 @@ function Value({ field, editor, className, unitClassName, large }: { field: Pass
     return <span className={cn('text-[var(--color-text-faint)]', className)}>—</span>;
   }
   return (
-    <span className={cn('whitespace-nowrap tabular', className)} title={hint(field)}>
-      {showValue(field)}
+    <span className={cn('tabular', large ? 'inline-flex flex-wrap items-baseline' : 'whitespace-nowrap', className)} title={hint(field)}>
+      <span className="whitespace-nowrap">{showValue(field)}</span>
       {field.unit && typeof field.value === 'number' && <span className={cn('ml-1.5 font-medium text-muted-foreground', unitClassName)}>{field.unit}</span>}
     </span>
   );
@@ -135,7 +135,7 @@ function Row({ field, kind, editor }: { field: PassportField; kind: PassportKind
         {field.label}
         {field.source === 'manual' && !editor.editing && <ManualMark />}
         {note && !editor.editing && <span className="block text-[12.5px] text-muted-foreground">{note}</span>}
-        {editor.editing && field.formula && <span className="block text-[12.5px] text-muted-foreground">{field.formula}</span>}
+        {field.formula && <span className="block text-[12.5px] text-muted-foreground">{field.formula}</span>}
       </span>
       {editor.editing && field.editable ? (
         <FieldInput field={field} kind={kind} editor={editor} />
@@ -152,14 +152,14 @@ export function PassportSheet({ passport, editor }: { passport: Passport; editor
   return (
     <div className="space-y-5">
       {main && (
-        <section aria-label={main.title} className={cn('grid grid-cols-2 gap-4', area ? 'xl:grid-cols-4 min-[100rem]:grid-cols-7' : 'md:grid-cols-3 min-[100rem]:grid-cols-6')}>
+        <section aria-label={main.title} className={cn('grid grid-cols-2 gap-4', area ? 'xl:grid-cols-4 min-[110rem]:grid-cols-7' : 'md:grid-cols-3 min-[110rem]:grid-cols-6')}>
           {main.fields.map((f, i) => (
             // hududda 7 ta plitka: birinchisi ikki ustunni egallaydi — qator to'liq chiqadi (eng keng ekranda — hammasi bir qatorda)
-            <Tile key={f.key} field={f} kind={passport.kind} editor={editor} className={area && i === 0 ? 'col-span-2 min-[100rem]:col-span-1' : undefined} />
+            <Tile key={f.key} field={f} kind={passport.kind} editor={editor} className={area && i === 0 ? 'col-span-2 min-[110rem]:col-span-1' : undefined} />
           ))}
         </section>
       )}
-      <div className="grid gap-5 lg:grid-cols-2 min-[100rem]:grid-cols-4">
+      <div className="grid gap-5 lg:grid-cols-2 min-[110rem]:grid-cols-4">
         {blocks.map((b) => (
           <section key={b.key} aria-label={b.title} className="flex min-w-0 flex-col rounded-2xl border bg-card shadow-[var(--shadow-card)]">
             <h2 className="flex items-center gap-3 border-b px-5 py-4 text-[18px] font-semibold tracking-[-0.01em]">

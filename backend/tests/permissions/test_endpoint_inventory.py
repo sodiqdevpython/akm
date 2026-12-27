@@ -50,7 +50,8 @@ INVENTORY: dict[str, dict[str, object]] = {
     "api/organizations/<int:pk>/activate": {"post": MANAGER},
     "api/organizations/<int:pk>/move": {"post": MANAGER},
     "api/organizations/<int:pk>/photos/<int:photo_id>/file": {"get": ANY_ROLE},
-    "api/organizations/<int:pk>/building": {"get": ANY_ROLE, "patch": MANAGER},
+    "api/organizations/<int:pk>/building": {"get": ANY_ROLE, "patch": AKM_OR_MANAGER},  # AKM — faqat o'ziniki, tasdiqlab
+    "api/organizations/<int:pk>/confirm": {"post": AKM},
     "api/organizations/profile-requests": {"get": ANY_ROLE},
     "api/organizations/profile-requests/<int:pk>/decision": {"post": MANAGER},
     # 4-bosqich: templates
@@ -115,11 +116,11 @@ INVENTORY: dict[str, dict[str, object]] = {
     "api/notifications/<int:pk>/read": {"post": ANY_ROLE},
     # hudud va AKM pasportlari (docs/passport-spec.md)
     "api/passports/regions": {"get": MANAGER_OR_LEADER},
-    "api/passports/regions/<int:pk>": {"get": MANAGER_OR_LEADER, "patch": MANAGER},
-    "api/passports/districts/<int:pk>": {"get": MANAGER_OR_LEADER, "patch": MANAGER},
-    "api/passports/organizations/<int:pk>": {"get": ANY_ROLE, "patch": MANAGER},
+    "api/passports/regions/<int:pk>": {"get": ANY_ROLE, "patch": MANAGER},  # AKM — faqat o'z viloyati, aks holda 404
+    "api/passports/districts/<int:pk>": {"get": ANY_ROLE, "patch": MANAGER},
+    "api/passports/organizations/<int:pk>": {"get": ANY_ROLE, "patch": AKM_OR_MANAGER},
     # 9-bosqich: analytics
-    "api/analytics/campaigns/<int:pk>/results": {"get": ANY_ROLE},
+    "api/analytics/campaigns/<int:pk>/results": {"get": MANAGER_OR_LEADER},
     "api/analytics/campaigns/<int:pk>/aggregate": {"get": ANY_ROLE},
     "api/analytics/campaigns/<int:pk>/kpi": {"get": ANY_ROLE},
     "api/analytics/campaigns/<int:pk>/export": {"get": ANY_ROLE},

@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from typing import Any
 
+from django.db import transaction
 from django.db.models import Q
 from django.http import FileResponse
 from drf_spectacular.types import OpenApiTypes
@@ -23,7 +24,7 @@ from apps.core.permissions import current_scope
 from apps.core.schema import NOT_AUTHENTICATED, VALIDATION_ERROR, error
 from apps.core.scope import Scope
 
-from . import building, payloads, services
+from . import building, confirmation, payloads, services
 from .models import OrgStatus, ProfileChangeRequest, Region
 from .serializers import (
     BuildingDataPatchSerializer,
@@ -314,7 +315,7 @@ class OrganizationPhotoFileView(NoStoreMixin, APIView):
 class OrganizationBuildingView(NoStoreMixin, APIView):
     """Tashkilot binosi ma'lumotlari: biriktirilgan shakl qiymatlari va savolnomalar (docs/org-building-spec.md)."""
 
-    allowed_roles = {"GET": None, "PATCH": (Role.MANAGER,)}
+    allowed_roles = {"GET": None, "PATCH": (Role.AKM, Role.MANAGER)}
 
     @extend_schema(
         operation_id="organizations_building",
@@ -329,7 +330,7 @@ class OrganizationBuildingView(NoStoreMixin, APIView):
     @extend_schema(
         operation_id="organizations_building_update",
         tags=[TAG],
-        description="Boshqaruvchi tahriri: «Bino» shakli qiymatlari (`form`) va / yoki savolnoma mazmuni (`questionnaire`) to'liq "
+        description="Tahrir — boshqaruvchi yoki AKM (faqat o'ziniki, `confirmed: true` bilan): «Bino» shakli qiymatlari (`form`) va / yoki savolnoma mazmuni (`questionnaire`) to'liq "
         "almashtiriladi. `id: null` — «Qo'shimcha maydonlar» yozuvi yaratiladi. `version` — mijoz o'qigan versiya (yozuv yo'q "
         "bo'lsa 0). Javob — `GET` dagi ko'rinish.",
         request=BuildingDataPatchSerializer,
@@ -337,14 +338,41 @@ class OrganizationBuildingView(NoStoreMixin, APIView):
             200: OpenApiTypes.OBJECT,
             400: VALIDATION_ERROR,
             401: NOT_AUTHENTICATED,
-            403: MANAGER_ONLY,
+            403: error("Boshqa tashkilot yoki rahbar (`permission_denied`); rol tanlanmagan (`role_required`)"),
             404: NOT_FOUND,
             409: error("Ma'lumot boshqa foydalanuvchi tomonidan o'zgartirilgan (`conflict`)"),
         },
     )
     def patch(self, request: Request, pk: int) -> Response:
+        scope = current_scope(request)
         building.ensure_exists(pk)
+        confirmation.authorize(scope, pk)
         body = BuildingDataPatchSerializer(data=request.data)
         body.is_valid(raise_exception=True)
-        building.edit(request, pk, body.validated_data)
-        return Response(building.payload(current_scope(request), pk))
+        confirmation.require(scope, pk, body.validated_data.get("confirmed"))
+        building.edit(request, scope, pk, body.validated_data)
+        return Response(building.payload(scope, pk))
+
+
+class OrganizationConfirmView(NoStoreMixin, APIView):
+    """AKM: «ma'lumotlarni tekshirdim, to'g'ri» (docs/passport-spec.md 4.1)."""
+
+    allowed_roles = (Role.AKM,)
+
+    @extend_schema(
+        operation_id="organizations_confirm",
+        tags=[TAG],
+        description="O'z tashkiloti ma'lumotlari (pasport, bino, profil) to'g'riligini tasdiqlash. Kim va qachon tasdiqlagani saqlanadi.",
+        request=None,
+        responses={
+            200: OpenApiTypes.OBJECT,
+            401: NOT_AUTHENTICATED,
+            403: error("AKM emas yoki boshqa tashkilot (`permission_denied`)"),
+            404: NOT_FOUND,
+        },
+    )
+    def post(self, request: Request, pk: int) -> Response:
+        confirmation.authorize(current_scope(request), pk)
+        with transaction.atomic():
+            confirmation.confirm(request, pk)
+        return Response({"confirmation": confirmation.payload(pk)})

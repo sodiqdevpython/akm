@@ -1,15 +1,15 @@
 'use client';
 
-// ⌘K / Ctrl+K — sahifalar, hisobotlar, shablonlar va hududlar bo'yicha tez o'tish.
+// ⌘K / Ctrl+K — sahifalar, hisobotlar va hududlar bo'yicha tez o'tish.
 
-import { useEffect, useMemo, type ReactNode } from 'react';
+import { useEffect, type ReactNode } from 'react';
 import { useRouter } from 'next/navigation';
-import { ArrowDown, ArrowUp, Building2, CornerDownLeft, FileText, PencilRuler } from 'lucide-react';
+import { ArrowDown, ArrowUp, Building2, CornerDownLeft, FileText } from 'lucide-react';
 import type { Role } from '@/types';
 import { Command, CommandDialog, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList, CommandSeparator, CommandShortcut } from '@/components/ui/command';
 import { cn } from '@/lib/utils';
 import { useT } from '@/lib/i18n/react';
-import { useCurrentOrg, useOrgActiveCampaign, useOrgSubmissions, useRegions, useSource, useTemplates } from '@/services/hooks';
+import { useCurrentOrg, useOrgActiveCampaign, useOrgSubmissions, useRegions, useSource } from '@/services/hooks';
 import { NAV } from './nav';
 import { guardedPush } from './navGuard';
 
@@ -20,7 +20,6 @@ export function CommandPalette({ role, open, onOpenChange }: { role: Role; open:
   const campaign = useOrgActiveCampaign(role === 'akm' ? org?.id : null);
   const subs = useOrgSubmissions(campaign?.id, org?.id);
   const src = useSource();
-  const templates = useTemplates();
   const regions = useRegions();
 
   useEffect(() => {
@@ -42,8 +41,6 @@ export function CommandPalette({ role, open, onOpenChange }: { role: Role; open:
   // guruh sarlavhalari: kichik, katta harfli; ikonka — rangli kichik plitkada
   const group = '**:[[cmdk-group-heading]]:px-3 **:[[cmdk-group-heading]]:pt-3 **:[[cmdk-group-heading]]:text-[11.5px] **:[[cmdk-group-heading]]:font-medium **:[[cmdk-group-heading]]:tracking-[0.02em] **:[[cmdk-group-heading]]:uppercase **:[[cmdk-group-heading]]:text-[var(--color-text-faint)] **:[[cmdk-item]]:gap-3 **:[[cmdk-item]]:rounded-[10px] **:[[cmdk-item]]:px-3 **:[[cmdk-item]]:py-2 **:[[cmdk-item]]:text-[15px]';
   const tile = (cls: string) => cn('flex size-8 shrink-0 items-center justify-center rounded-lg border bg-card shadow-[var(--shadow-xs)] [&_svg]:size-4!', cls);
-
-  const tpls = useMemo(() => templates.filter((x) => x.status !== 'archived').sort((a, b) => a.code.localeCompare(b.code, 'uz', { numeric: true })), [templates]);
 
   return (
     <CommandDialog open={open} onOpenChange={onOpenChange} title="Qidirish" description="Sahifa yoki hisobotni toping">
@@ -81,20 +78,6 @@ export function CommandPalette({ role, open, onOpenChange }: { role: Role; open:
                   </CommandItem>
                 );
               })}
-            </CommandGroup>
-          )}
-          {role === 'manager' && <CommandSeparator />}
-          {role === 'manager' && (
-            <CommandGroup heading="Konstruktor" className={group}>
-              {tpls.map((tp) => (
-                <CommandItem key={tp.id} value={`shablon ${tp.code} ${tp.title} v${tp.version}`} onSelect={() => go(`/manager/templates/${tp.id}`)}>
-                  <span className={tile('text-[var(--tone-violet-fg)]')}>
-                    <PencilRuler />
-                  </span>
-                  <span className="font-mono text-xs font-semibold">{tp.code}</span> <span className="truncate">{tp.title}</span>
-                  <CommandShortcut>v{tp.version}</CommandShortcut>
-                </CommandItem>
-              ))}
             </CommandGroup>
           )}
           {role !== 'akm' && <CommandSeparator />}

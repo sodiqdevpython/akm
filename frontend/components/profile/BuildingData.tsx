@@ -2,7 +2,7 @@
 
 // Tashkilot profili → «Bino va jihozlar»: tashkilotga biriktirilgan «Bino» shakli ma'lumotlari va import qilingan
 // savolnomalar (backend docs/org-building-spec.md). Ma'lumot «Bino» hisoboti qabul qilinganda yangilanadi, yangi
-// «Bino» hisoboti esa shu ma'lumot bilan oldindan to'ldirilgan holda ochiladi. Boshqaruvchi (`canEdit`) uch joyda
+// «Bino» hisoboti esa shu ma'lumot bilan oldindan to'ldirilgan holda ochiladi. Boshqaruvchi yoki AKMning o'zi (`canEdit`) uch joyda
 // tahrirlaydi: qo'shimcha maydonlar, shakl qiymatlari, savolnoma — har biri alohida saqlanadi.
 
 import { useEffect, useMemo, useState } from "react";
@@ -158,11 +158,16 @@ export function BuildingData({
   orgId,
   stacked,
   canEdit,
+  confirm,
+  onSaved,
 }: {
   orgId: string;
   stacked?: boolean;
-  /** boshqaruvchi: tahrirlash va yangi maydon qo'shish */
+  /** boshqaruvchi yoki AKMning o'zi: tahrirlash va yangi maydon qo'shish */
   canEdit?: boolean;
+  /** AKM: saqlashdan oldin to'g'rilikni tasdiqlaydi */
+  confirm?: () => Promise<boolean>;
+  onSaved?: () => void;
 }) {
   // javob qaysi tashkilotniki — boshqa tashkilotga o'tilganda eski ma'lumot ko'rinmaydi (yuklanmoqda holati)
   const [loaded, setLoaded] = useState<{ orgId: string; data: OrgBuilding | null; failed: boolean } | null>(null);
@@ -186,12 +191,14 @@ export function BuildingData({
   const [editing, setEditing] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const save = async (patch: OrgBuildingPatch) => {
+    if (confirm && !(await confirm())) return;
     setBusy(true);
     try {
-      const next = await saveOrgBuilding(orgId, patch);
+      const next = await saveOrgBuilding(orgId, confirm ? { ...patch, confirmed: true } : patch);
       setLoaded({ orgId, data: next, failed: false });
       setEditing(null);
-      toast.success("Saqlandi");
+      toast.success(confirm ? "Saqlandi va tasdiqlandi" : "Saqlandi");
+      onSaved?.();
     } catch (e) {
       // kiritilgani ekranda qoladi — foydalanuvchi qayta urinishi yoki ko'chirib olishi mumkin
       toast.error(e instanceof Error ? e.message : "Saqlab bo'lmadi", { duration: 8000 });
@@ -282,7 +289,7 @@ export function BuildingData({
     ? record.source === "report"
       ? `Qabul qilingan «Bino» hisobotidan: «${record.note}»`
       : record.source === "manual"
-        ? `Boshqaruvchi qo'lda kiritgan: ${record.note}`
+        ? `Qo'lda kiritgan: ${record.note}`
         : `Bino savolnomasidan: ${record.note}`
     : null;
   const manual = data.questionnaires.find((q) => q.manual);

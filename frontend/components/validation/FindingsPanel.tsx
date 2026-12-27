@@ -85,7 +85,7 @@ export function FindingsPanel({ findings, model, justifications, mode, onGoTo, o
               const total = impacts
                 ? impacts.bySeverity[sev]
                 : groups[sev].filter((f) => justificationState(jByKey.get(f.key), f) !== 'accepted').reduce((s, f) => s + f.penalty, 0);
-              return total > 0 ? (
+              return mode !== 'akm' && total > 0 ? (
                 <span className="text-[12px] font-medium text-[var(--tone-rose-fg)] tabular" title="Ballga haqiqiy ta'sir (qoida bo'yicha cheklovlar hisobga olingan)">
                   −{total}
                 </span>
@@ -158,7 +158,7 @@ function FindingItem({ f, model, j, impact, mode, onGoTo, onJustify, onFix, onDe
               {formWide ? 'Butun shakl' : row ? `${row.code}. ${row.node.label}` : rowCode}
               {col && ` › ${col.labels.join(' › ')}`}
             </span>
-            {penalty > 0 && (
+            {mode !== 'akm' && penalty > 0 && (
               <span
                 className={cn('font-medium', jState === 'accepted' ? 'text-[var(--tone-sky-fg)] line-through' : 'text-[var(--tone-rose-fg)]')}
                 title={impact?.capped ? `Bu qoida bo'yicha jami ayirma ${impact.cap} ball bilan cheklangan — ballda −${impact.ruleTotal}` : undefined}
@@ -205,14 +205,14 @@ function FindingItem({ f, model, j, impact, mode, onGoTo, onJustify, onFix, onDe
                       : 'border-l-[var(--series-3)] bg-[var(--tone-amber-bg)]',
               )}
             >
-              <div className="text-[10.5px] font-semibold tracking-[0.02em] uppercase opacity-90">{J_LABEL[jState]}</div>
+              <div className="text-[10.5px] font-semibold tracking-[0.02em] uppercase opacity-90">{mode === 'akm' && jState === 'accepted' ? 'Izoh qabul qilindi' : J_LABEL[jState]}</div>
               <div className={cn('text-[11px]', jState === 'stale' && 'text-muted-foreground line-through')}>{j.text}</div>
               {jState === 'stale' && (
                 <div className="mt-0.5 text-[11px] font-medium text-[var(--tone-amber-fg)]">
                   {mode === 'manager'
                     ? "Izoh boshqa qiymat uchun yozilgan — qabul qilib bo'lmaydi."
                     : j.status === 'accepted'
-                      ? "Izoh yozilgandan keyin qiymat o'zgardi — qaytarilgan ball bekor bo'ldi. Joriy qiymat uchun qayta asoslang."
+                      ? "Izoh yozilgandan keyin qiymat o'zgardi. Joriy qiymat uchun qayta asoslang."
                       : "Izoh yozilgandan keyin qiymat o'zgardi — joriy qiymat uchun qayta asoslang."}
                 </div>
               )}

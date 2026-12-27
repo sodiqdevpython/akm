@@ -17,7 +17,6 @@ from rest_framework.exceptions import NotFound
 
 from apps.campaigns import coverage
 from apps.campaigns.models import Campaign, CampaignStatus
-from apps.core.models import Role
 from apps.core.scope import Scope
 from apps.engine_api.services import clean
 from apps.organizations.models import Organization, Region
@@ -125,12 +124,9 @@ def _avg(values: list[Any]) -> Any:
     return round(sum(numbers) / len(numbers), 1) if numbers else None
 
 
-def results(campaign: Campaign, scope: Scope, user: Any) -> dict[str, Any]:
-    """Natijalar jadvali + hududlar kesimi. AKM faqat o'z hududini ko'radi (yig'ma natijalar, qiymatlarsiz)."""
+def results(campaign: Campaign) -> dict[str, Any]:
+    """Natijalar jadvali + hududlar kesimi — faqat boshqaruvchi va rahbar uchun (ruxsat — view'da)."""
     rows = org_results(campaign)
-    if scope.role == Role.AKM:
-        region_id = getattr(getattr(user, "organization", None), "region_id", None)
-        rows = [r for r in rows if r["regionId"] == region_id]
     names = {r.pk: r.name for r in Region.objects.all()}
     regions: list[dict[str, Any]] = []
     for region_id in dict.fromkeys(r["regionId"] for r in rows):

@@ -1,15 +1,15 @@
 'use client';
 
 // Shakllar ro'yxati ("Hisobotlarim"): Trendora "Planner — List View" qatorlari yoki kartalar to'ri.
-// Har bir shakl: kod avatari, nom, to'ldirilganlik, holat, ball va keyingi amal.
+// Har bir shakl: kod avatari, nom, to'ldirilganlik, holat va keyingi amal.
 
 import type { ReactNode } from 'react';
 import Link from 'next/link';
 import { ArrowRight, MessageSquareWarning } from 'lucide-react';
 import { cn } from '@/lib/utils';
-import { ScoreBadge, StatusBadge, TONE } from '@/components/common/badges';
+import { StatusBadge, TONE } from '@/components/common/badges';
 import { useSource } from '@/services/hooks';
-import { fillRatio, subScore } from '@/services/evaluation';
+import { fillRatio } from '@/services/evaluation';
 import type { SubmissionRecord } from '@/services/mock/world';
 
 export const FORM_CTA: Record<SubmissionRecord['status'], string> = {
@@ -65,7 +65,7 @@ function CodeAvatar({ code, status, className }: { code: string; status: Submiss
   return <span className={cn('flex size-10 shrink-0 items-center justify-center rounded-full text-[12.5px] font-semibold tabular', AVATAR[status], className)}>{code}</span>;
 }
 
-/** Shakllar ro'yxati: holat, to'ldirilganlik, ball va keyingi amal */
+/** Shakllar ro'yxati: holat, to'ldirilganlik va keyingi amal */
 export function FormTiles({
   subs,
   showReturnNote,
@@ -91,7 +91,6 @@ export function FormTiles({
         s,
         t,
         fill: fillRatio(src, s),
-        score: s.status === 'not_started' ? null : subScore(src, s),
         note: showReturnNote && s.status === 'returned' ? returnNote(s) : undefined,
         extra: meta?.(s),
       },
@@ -101,7 +100,7 @@ export function FormTiles({
   if (view === 'grid')
     return (
       <div className={cn('grid gap-4 sm:grid-cols-2 2xl:grid-cols-3', className)}>
-        {items.map(({ s, t, fill, score, note, extra }) => (
+        {items.map(({ s, t, fill, note, extra }) => (
           <Link key={s.id} href={`/akm/reports/${s.id}`} className="group card-interactive flex min-w-0 flex-col rounded-2xl border bg-card shadow-[var(--shadow-card)] outline-none focus-visible:ring-3 focus-visible:ring-ring/30">
             <div className="flex flex-1 flex-col gap-3 p-4">
               <div className="flex items-start justify-between gap-2">
@@ -126,10 +125,7 @@ export function FormTiles({
                 <FillBar value={fill} status={s.status} />
               </div>
             </div>
-            <div className="flex items-center justify-between gap-2 border-t px-4 py-3">
-              <span className="flex items-center gap-1.5 text-[13px] text-muted-foreground">
-                Ball <ScoreBadge score={score} />
-              </span>
+            <div className="flex items-center justify-end gap-2 border-t px-4 py-3">
               <CtaLabel status={s.status} />
             </div>
           </Link>
@@ -140,20 +136,19 @@ export function FormTiles({
   return (
     <div className={cn('min-w-0 space-y-2', className)}>
       {/* sarlavha qatori (Trendora jadval sarlavhasi) */}
-      <div className="hidden grid-cols-[minmax(0,2.4fr)_minmax(140px,1fr)_150px_64px_128px] items-center gap-4 rounded-[10px] border bg-secondary px-4 py-2.5 text-[13px] font-medium text-muted-foreground md:grid">
+      <div className="hidden grid-cols-[minmax(0,2.4fr)_minmax(140px,1fr)_150px_128px] items-center gap-4 rounded-[10px] border bg-secondary px-4 py-2.5 text-[13px] font-medium text-muted-foreground md:grid">
         <span>Shakl</span>
         <span>To&apos;ldirilganlik</span>
         <span>Holat</span>
-        <span className="text-right">Ball</span>
         <span />
       </div>
       <ul className="space-y-2">
-        {items.map(({ s, t, fill, score, note, extra }) => (
+        {items.map(({ s, t, fill, note, extra }) => (
           <li key={s.id}>
             <Link
               href={`/akm/reports/${s.id}`}
               className={cn(
-                'group grid grid-cols-1 items-center gap-x-4 gap-y-3 rounded-xl border bg-card px-4 py-3 shadow-[var(--shadow-xs)] outline-none transition-colors duration-150 hover:bg-[var(--color-subtle)] focus-visible:ring-3 focus-visible:ring-ring/30 md:grid-cols-[minmax(0,2.4fr)_minmax(140px,1fr)_150px_64px_128px]',
+                'group grid grid-cols-1 items-center gap-x-4 gap-y-3 rounded-xl border bg-card px-4 py-3 shadow-[var(--shadow-xs)] outline-none transition-colors duration-150 hover:bg-[var(--color-subtle)] focus-visible:ring-3 focus-visible:ring-ring/30 md:grid-cols-[minmax(0,2.4fr)_minmax(140px,1fr)_150px_128px]',
                 s.status === 'returned' && 'border-[color-mix(in_oklab,var(--series-3),transparent_45%)]',
               )}
             >
@@ -174,21 +169,17 @@ export function FormTiles({
               <span className="hidden md:block">
                 <StatusBadge status={s.status} />
               </span>
-              <span className="hidden text-right md:block">
-                <ScoreBadge score={score} />
-              </span>
               <span className="hidden justify-end md:flex">
                 <CtaLabel status={s.status} />
               </span>
-              {/* mobil: progress chiziq, ball va amal */}
+              {/* mobil: progress chiziq va amal */}
               <span className="flex items-center gap-2.5 md:hidden">
                 <FillBar value={fill} status={s.status} className="min-w-12 flex-1" />
                 <span className="shrink-0 text-[12.5px] text-muted-foreground tabular">{Math.round(fill * 100)}%</span>
-                {score !== null && <ScoreBadge score={score} />}
                 <CtaLabel status={s.status} />
               </span>
               {note && (
-                <span className="flex items-start gap-2 rounded-[10px] bg-[var(--tone-amber-bg)] px-3 py-2 text-[12.5px] text-[var(--tone-amber-fg)] md:col-span-5">
+                <span className="flex items-start gap-2 rounded-[10px] bg-[var(--tone-amber-bg)] px-3 py-2 text-[12.5px] text-[var(--tone-amber-fg)] md:col-span-4">
                   <MessageSquareWarning className="mt-px size-3.5 shrink-0" />
                   <span className="line-clamp-2 min-w-0">{note}</span>
                 </span>

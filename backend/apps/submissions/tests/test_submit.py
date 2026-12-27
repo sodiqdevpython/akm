@@ -208,9 +208,16 @@ def test_yuborilgan_hisobotni_boshqalar_qotirilgan_holda_koradi(
     manager: APIClient, leader: APIClient, region_akm: APIClient, district_akm: APIClient, own: int
 ) -> None:
     (body,) = submit_after_save(district_akm, own, error_values())
-    for client in (region_akm, manager, leader):
+    for client in (manager, leader):
         seen = fetch(client, own)
         assert {key: seen[key] for key in SUBMISSION_KEYS - {"editable"}} == {key: body[key] for key in SUBMISSION_KEYS - {"editable"}}
+    # viloyat AKM — xuddi shu ma'lumot, faqat ballarsiz (3-bo'lim)
+    same = SUBMISSION_KEYS - {"editable", "score", "frozenScore", "history", "versions"}
+    seen = fetch(region_akm, own)
+    assert {key: seen[key] for key in same} == {key: body[key] for key in same}
+    assert (seen["score"], seen["frozenScore"]) == (None, None)
+    for key in ("history", "versions"):
+        assert seen[key] == [{**row, "score": None} for row in body[key]]
 
 
 # ───────────── bir nechta hisobot ─────────────
