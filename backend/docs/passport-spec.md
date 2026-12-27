@@ -14,7 +14,7 @@ ma'lumoti yo'q maydon bo'sh turadi, lekin tahrirlanadi. AKM manzillari xaritada;
    pasportiga kirmaydi; arxivlangan AKM hisobga olinmaydi.
 3. **Sigla** — AKMning 3 harfli kodi (`Organization.sigla`, unikal, katta lotin harflari). AKM foydalanuvchining logini — sigla
    (login registrga sezgir emas: `XAA` = `adl`).
-4. **Xarita havolasi** — `Organization.map_url` (hujjatda berilgan havola). Koordinata qo'lda o'zgartirilsa, eskirgan havola o'chadi.
+4. **Xarita havolasi** — `Organization.map_url` (hujjatda berilgan havola). «Xaritada ochish» Google Maps'da koordinatani ochadi; havola faqat koordinata bo'lmaganda ishlatiladi. Koordinata qo'lda o'zgartirilsa, eskirgan havola o'chadi.
 
 ## 2. Maydonlar
 

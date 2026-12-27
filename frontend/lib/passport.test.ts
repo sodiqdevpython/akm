@@ -87,10 +87,11 @@ describe('xarita', () => {
     expect(groups.map((g) => g.orgs.map((o) => o.id))).toEqual([['1', '2'], ['3']]);
   });
 
-  it("havola: hujjatdagisi ustun, http(s) bo'lmasa — koordinatadan", () => {
+  it("havola: aniq nuqta ustun, koordinata bo'lmasa — hujjatdagi http(s) havola", () => {
     const location = { lat: 41.5, lng: 71.25 };
-    expect(mapLink({ mapUrl: 'https://maps.app.goo.gl/x', location })).toBe('https://maps.app.goo.gl/x');
-    expect(mapLink({ mapUrl: 'javascript:alert(1)', location })).toBe('https://www.google.com/maps?q=41.5,71.25');
+    expect(mapLink({ mapUrl: 'https://maps.app.goo.gl/x', location })).toBe('https://www.google.com/maps/search/?api=1&query=41.5,71.25');
+    expect(mapLink({ mapUrl: 'https://maps.app.goo.gl/x', location: null })).toBe('https://maps.app.goo.gl/x');
+    expect(mapLink({ mapUrl: 'javascript:alert(1)', location: null })).toBeNull();
     expect(mapLink({ mapUrl: null, location: null })).toBeNull();
   });
 });

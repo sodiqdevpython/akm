@@ -84,8 +84,11 @@ export function groupByLocation(orgs: PassportOrg[]): { lat: number; lng: number
   return [...groups.values()];
 }
 
-/** «Xaritada ochish» havolasi: hujjatdagi havola, bo'lmasa — koordinata. Faqat http(s) */
+/**
+ * «Xaritada ochish»: Google Maps'da aniq nuqta (koordinata hujjatdagi havoladan olingan). Havolaning o'zi emas: ularning bir
+ * qismi joy nomi bo'yicha bo'sh sahifa, yo'nalish yoki Yandex/Apple xaritasini ochadi. Koordinata bo'lmasa — havola (faqat http(s)).
+ */
 export function mapLink(org: Pick<PassportOrg, 'mapUrl' | 'location'>): string | null {
-  if (org.mapUrl && /^https?:\/\//i.test(org.mapUrl)) return org.mapUrl;
-  return org.location ? `https://www.google.com/maps?q=${org.location.lat},${org.location.lng}` : null;
+  if (org.location) return `https://www.google.com/maps/search/?api=1&query=${org.location.lat},${org.location.lng}`;
+  return org.mapUrl && /^https?:\/\//i.test(org.mapUrl) ? org.mapUrl : null;
 }
