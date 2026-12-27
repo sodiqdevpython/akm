@@ -26,9 +26,8 @@ import { periodShort } from '@/lib/periods';
 import { orgsApi } from '@/services/api';
 import { orgCampaignResult, subScore } from '@/services/evaluation';
 import { useAllOrgSubmissions, useCampaigns, useCurrentOrg, useOrg, useSource } from '@/services/hooks';
-import { confirmOrganization } from '@/services/passports';
 import { useDb } from '@/services/store';
-import { AccuracyStatus, useAccuracyConfirm } from './Accuracy';
+import { useAccuracyConfirm } from './Accuracy';
 import type { OrgLinks } from './AreaPassport';
 import { Chip, Crumbs, FullscreenButton, LEVEL_LABEL, OrgStatusPill, Sigla, type Crumb } from './parts';
 
@@ -62,20 +61,6 @@ export function OrgPage({ id, viewer, links, onMove }: { id: string; viewer: key
   const { data: passport, error, reload, replace } = usePassport('organization', id);
   const accuracy = useAccuracyConfirm();
   const editor = usePassportEditor(passport, !readOnly && Boolean(passport?.blocks.length), replace, reload, owner ? accuracy.ask : undefined);
-  const [confirming, setConfirming] = useState(false);
-  const confirmAll = async () => {
-    if (!(await accuracy.ask())) return;
-    setConfirming(true);
-    try {
-      await confirmOrganization(id);
-      reload();
-      toast.success("Ma'lumotlar tasdiqlandi");
-    } catch (e) {
-      toast.error(e instanceof Error ? e.message : "Tasdiqlab bo'lmadi", { duration: 8000 });
-    } finally {
-      setConfirming(false);
-    }
-  };
   const [tab, setTab] = useState('passport');
   // profil bo'limi bir marta ochilgach joyida turadi: boshqa tabga o'tilganda saqlanmagan tahrir yo'qolmaydi
   const [section, setSection] = useState<SectionId | null>(null);
@@ -161,8 +146,6 @@ export function OrgPage({ id, viewer, links, onMove }: { id: string; viewer: key
           )}
         </div>
       </header>
-
-      {passport && passport.blocks.length > 0 && !national && <AccuracyStatus value={passport.confirmation} onConfirm={owner ? () => void confirmAll() : undefined} busy={confirming} />}
 
       <Tabs value={tab} onValueChange={openTab} className="gap-0">
         <div className="overflow-x-auto">

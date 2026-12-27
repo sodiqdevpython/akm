@@ -83,7 +83,9 @@ o'zi javobgar. Ayniqsa «Bino va jihozlar».
    boshqaruvchi tasdiqlagan profil so'rovi) ham bekor qilmaydi.
 5. AKM pasporti javobida `confirmation`: `{confirmedAt, confirmedBy, current}` yoki `null` (hech qachon tasdiqlanmagan; hudud
    pasportida doim `null`).
-6. Profil maydonlari (rahbar, manzil, aloqa…) avvalgidek boshqaruvchi moderatsiyasidan o'tadi.
+6. Ekranda tasdiq holati alohida ko'rsatilmaydi (loyiha egasi, 2026-12-27): ma'lumotni kiritgan admin saqlashda tasdiqlaydi va javobgar
+   o'zi — «tasdiqlanmagan» degan ogohlantirish yo'q. Kim va qachon kiritgani — «Oxirgi tahrir» qatorida va auditda.
+7. Profil maydonlari (rahbar, manzil, aloqa…) avvalgidek boshqaruvchi moderatsiyasidan o'tadi.
 
 ## 5. Yuklash buyruqlari
 
@@ -105,7 +107,7 @@ Eski `/leader/regions/<id>` va `/leader/orgs/<id>` manzillari pasportga yo'nalti
    havolalari ishlaydi; `?tab=all` — barcha tashkilotlar jadvali (yangi tashkilot, ko'chirish, arxivlash, eksport). Sahifa to'liq kenglikda, yon menyu boshqa sahifalardagidek qoladi; «To'liq ekran» tugmasi bor.
 3. AKM sahifasi: birinchi tab — «Pasport», keyin profil bo'limlari alohida tablarda (Suratlar, Bino va jihozlar, Asosiy, Rahbar, Manzil, Aloqa, Ijtimoiy tarmoqlar, Ko'chma punktlar), so'ng Foydalanuvchilar, Hisobotlar tarixi, Ball, O'zgarishlar. Suratlar «Pasport»da ham ko'rinadi. Yon daraxt yo'q.
    Hisobotlar tarixida yuborilgan hisobot davri bosilsa — hisobot ochiladi (rahbar — o'qish, boshqaruvchi — ko'rib chiqish).
-   AKMda «Kutubxona profili» (`/akm/profile`) — o'z tashkilotining xuddi shu sahifasi: tahrirlash, tasdiq holati va profil to'liqligi
+   AKMda «Kutubxona profili» (`/akm/profile`) — o'z tashkilotining xuddi shu sahifasi: tahrirlash va profil to'liqligi
    bilan. «Ball» va «Foydalanuvchilar» tablari AKMga ko'rsatilmaydi. Viloyat AKMda «Hudud pasporti» (`/akm/organizations`) — o'z
    viloyati, tumanlari va AKMlari, faqat o'qish.
 4. Xarita — OpenStreetMap (Leaflet): AKM nuqtalari, bosilganda nomi, manzili, «Xaritada ochish» va pasportiga o'tish. CSP'da faqat
