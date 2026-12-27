@@ -151,11 +151,6 @@ function DashboardPreview() {
                 </div>
               ))}
             </div>
-            <div className="brand-grad mt-auto rounded-[10px] p-2.5">
-              <div className="text-[10px] font-semibold">Yangi hisobot yuborish</div>
-              <div className="mt-0.5 text-[8px] leading-snug text-white/80">Hisobotni bir necha qadamda AKMlarga yuboring</div>
-              <div className="mt-2 h-5 rounded-[6px] bg-white/95" />
-            </div>
           </div>
 
           {/* asosiy qism */}

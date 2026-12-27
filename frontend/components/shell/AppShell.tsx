@@ -1,13 +1,12 @@
 'use client';
 
-// Ilova qobig'i (Trendora): oq sidebar — logotip, ⌘K qidiruv, bo'limlar, ko'k amal kartasi;
+// Ilova qobig'i (Trendora): oq sidebar — logotip, ⌘K qidiruv, bo'limlar;
 // yuqori panel — sahifa sarlavhasi, muddat chipi, dumaloq ikonka tugmalar, foydalanuvchi.
 
 import { useEffect, useMemo, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import {
-  ArrowRight,
   Bell,
   CalendarClock,
   Check,
@@ -318,7 +317,7 @@ function SidebarContent({ role, collapsed, onToggle, onSearch }: { role: Role; c
           ))}
         </nav>
 
-        {collapsed ? (
+        {collapsed && (
           <div className="mt-3 flex flex-col items-center gap-1 border-t pt-3">
             <Tooltip>
               <TooltipTrigger asChild>
@@ -341,65 +340,8 @@ function SidebarContent({ role, collapsed, onToggle, onSearch }: { role: Role; c
               <TooltipContent side="right">{t('common.logout')}</TooltipContent>
             </Tooltip>
           </div>
-        ) : (
-          <PromoCard role={role} inbox={counts.inbox} />
         )}
       </div>
-    </div>
-  );
-}
-
-/** Sidebar pastidagi ko'k karta (Trendora "Upgrade to Premium" o'rnida) — rolning asosiy amali */
-function PromoCard({ role, inbox }: { role: Role; inbox: number }) {
-  const org = useCurrentOrg();
-  const campaign = useOrgActiveCampaign(role === 'akm' ? org?.id : null);
-  const now = useNow(60_000);
-  let title: string;
-  let body: string;
-  let cta: string;
-  let href: string;
-  if (role === 'akm') {
-    if (campaign && campaign.status === 'published' && org) {
-      const dl = deadlineInfo(effectiveDeadline(campaign, org.id), now);
-      title = `${periodShort(campaign.period)} hisoboti`;
-      body = dl.overdue ? dl.label : `Topshirish muddatigacha ${dl.label.replace(' qoldi', '')} qoldi.`;
-      cta = "Hisobotni to'ldirish";
-    } else {
-      title = 'Hisobotlarim';
-      body = "Faol hisobot yuborish yo'q — yuborilgan hisobotlarni ko'ring.";
-      cta = "Ko'rish";
-    }
-    href = '/akm/reports';
-  } else if (role === 'manager') {
-    if (inbox > 0) {
-      title = 'Kelgan hisobotlar';
-      body = `${inbox} ta hisobot ko'rib chiqilishini kutmoqda.`;
-      cta = "Ko'rib chiqish";
-      href = '/manager/inbox';
-    } else {
-      title = "Yangi hisobot yuborish";
-      body = "Hisobot yig'ish uchun yangi hisobot yuborish tayyorlang.";
-      cta = "Hisobot yuborish yaratish";
-      href = '/manager/campaigns/new';
-    }
-  } else {
-    title = 'Hisobot eksporti';
-    body = "Respublika bo'yicha jamlanmani Excel'da yuklab oling.";
-    cta = 'Eksport';
-    href = '/leader/exports';
-  }
-  return (
-    <div className="brand-grad relative mt-4 shrink-0 overflow-hidden rounded-2xl p-4 text-center shadow-[0_8px_20px_-8px_rgb(37_99_235/0.55)]">
-      <span className="pointer-events-none absolute -top-10 -right-8 size-28 rounded-full bg-white/10" aria-hidden />
-      <span className="pointer-events-none absolute -bottom-12 -left-10 size-28 rounded-full bg-white/[0.07]" aria-hidden />
-      <div className="relative text-[17px] leading-snug font-semibold tracking-[-0.01em]">{title}</div>
-      <div className="relative mt-1 text-[13px] leading-snug text-white/85">{body}</div>
-      <Link
-        href={href}
-        className={cn('relative mt-3.5 flex h-10 items-center justify-center gap-1.5 rounded-[10px] bg-white text-[14px] font-semibold text-[var(--brand)] shadow-[0_1px_2px_rgb(0_0_0/0.08)] transition hover:bg-white/90 focus-visible:ring-3 focus-visible:ring-white/60 focus-visible:outline-none dark:text-[#2563eb]')}
-      >
-        {cta} <ArrowRight className="size-4" />
-      </Link>
     </div>
   );
 }
