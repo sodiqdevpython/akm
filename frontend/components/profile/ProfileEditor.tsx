@@ -79,9 +79,9 @@ function getPath(o: unknown, path: string): unknown {
   return path.split('.').reduce<unknown>((acc, k) => (acc as Record<string, unknown> | undefined)?.[k], o);
 }
 
-type SectionId = 'basic' | 'director' | 'address' | 'contacts' | 'photos' | 'building' | 'social' | 'points' | 'history';
+export type SectionId = 'basic' | 'director' | 'address' | 'contacts' | 'photos' | 'building' | 'social' | 'points' | 'history';
 
-const SECTIONS: { id: SectionId; label: string; description: string; icon: ReactNode; done?: (o: Organization) => boolean }[] = [
+export const SECTIONS: { id: SectionId; label: string; description: string; icon: ReactNode; done?: (o: Organization) => boolean }[] = [
   { id: 'basic', label: 'Asosiy', description: "Tashkilotning rasmiy nomi, turi va identifikatsiya ma'lumotlari.", icon: <Landmark />, done: (o) => Boolean(o.profile.fullName && o.profile.stir) },
   { id: 'director', label: 'Rahbar', description: "Tashkilot rahbari, uning aloqa ma'lumotlari va surati.", icon: <UserRound />, done: (o) => Boolean(o.profile.director.fullName && o.profile.director.photoUrl) },
   { id: 'address', label: 'Manzil va lokatsiya', description: 'Pochta manzili va xaritadagi aniq joylashuv.', icon: <MapPin />, done: (o) => Boolean(o.profile.address.street && o.profile.location) },
@@ -106,12 +106,18 @@ export function ProfileEditor({
   readOnly,
   bypassModeration,
   compactNav,
+  section,
+  onSection,
 }: {
   org: Organization;
   readOnly?: boolean;
   bypassModeration?: boolean;
   /** tor konteynerda (tashkilotlar reestri) — chap navigatsiya o'rniga gorizontal tablar */
   compactNav?: boolean;
+  /** bo'lim tashqaridan (sahifa tablaridan) tanlanadi — ichki navigatsiya chizilmaydi */
+  section?: SectionId;
+  /** saqlashda xato topilsa — xatoli bo'limga o'tish */
+  onSection?: (id: SectionId) => void;
 }) {
   const [draft, setDraft] = useState<Organization>(() => structuredClone(org));
   const [busy, setBusy] = useState(false);
@@ -124,7 +130,12 @@ export function ProfileEditor({
   const regions = useRegions();
   const pending = moderation.filter((m) => m.orgId === org.id && m.status === 'pending');
   const pendingFields = new Set(pending.map((p) => p.field as string));
-  const [active, setActive] = useState<SectionId>('basic');
+  const [own, setOwn] = useState<SectionId>('basic');
+  const active = section ?? own;
+  const setActive = (id: SectionId) => {
+    setOwn(id);
+    onSection?.(id);
+  };
   // «Bino» ma'lumotlari birinchi ochilgandan keyin boshqa tabda ham joyida turadi — saqlanmagan tahrir yo'qolmasin
   const [buildingOpened, setBuildingOpened] = useState(false);
   if (active === 'building' && !buildingOpened) setBuildingOpened(true);
@@ -221,6 +232,7 @@ export function ProfileEditor({
       </div>
 
       {!readOnly &&
+        !section &&
         (bypassModeration ? (
           <Callout tone="info" icon={<ShieldCheck />} title="Boshqaruvchi rejimi">
             Siz boshqaruvchi sifatida tahrirlayapsiz — «moderatsiya» belgili maydonlar ham tasdiqsiz, darhol saqlanadi.
@@ -246,52 +258,54 @@ export function ProfileEditor({
         </Callout>
       )}
 
-      <div className={cn('min-w-0 overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)]', !compactNav && 'lg:grid lg:grid-cols-[232px_minmax(0,1fr)]')}>
+      <div className={cn('min-w-0 overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)]', !compactNav && !section && 'lg:grid lg:grid-cols-[232px_minmax(0,1fr)]')}>
         {/* bo'limlar (vertikal tablar) */}
-        <nav className={cn('min-w-0 border-b p-3', !compactNav && 'lg:border-r lg:border-b-0 lg:p-4')} aria-label="Profil bo'limlari">
-          <ul
-            className={cn('-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5', !compactNav && 'lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0')}
-            role="tablist"
-            aria-orientation={compactNav ? 'horizontal' : 'vertical'}
-            onKeyDown={onTabKey}
-          >
-            {SECTIONS.map((x) => {
-              const isActive = active === x.id;
-              const done = x.done?.(draft);
-              return (
-                // li — faqat joylashuv uchun; tablist'ning bevosita "bolalari" tab tugmalari bo'lishi kerak
-                <li key={x.id} role="presentation" className="shrink-0">
-                  <button
-                    type="button"
-                    role="tab"
-                    id={`${tabsId}-tab-${x.id}`}
-                    aria-selected={isActive}
-                    aria-controls={`${tabsId}-panel`}
-                    tabIndex={isActive ? 0 : -1}
-                    onClick={() => setActive(x.id)}
-                    className={cn(
-                      'flex w-full items-center gap-2.5 rounded-[10px] border border-transparent px-3 py-2 text-left text-[14px] whitespace-nowrap text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
-                      isActive && 'border-border bg-secondary font-semibold text-foreground',
-                    )}
-                  >
-                    <span className={cn('min-w-0 flex-1 truncate', !compactNav && 'lg:whitespace-normal')}>{x.label}</span>
-                    {errorTabs.has(x.id) ? (
-                      <Info className="size-4 shrink-0 text-[var(--color-error)]" aria-label="xato bor" />
-                    ) : x.done ? (
-                      done ? (
-                        <CheckCircle2 className="size-4 shrink-0 text-[var(--series-4)]" aria-label="to'ldirilgan" />
-                      ) : (
-                        <Circle className="size-4 shrink-0 text-[var(--color-text-faint)] opacity-50" aria-label="to'ldirilmagan" />
-                      )
-                    ) : null}
-                  </button>
-                </li>
-              );
-            })}
-          </ul>
-        </nav>
+        {!section && (
+          <nav className={cn('min-w-0 border-b p-3', !compactNav && 'lg:border-r lg:border-b-0 lg:p-4')} aria-label="Profil bo'limlari">
+            <ul
+              className={cn('-mx-1 flex gap-1 overflow-x-auto px-1 pb-0.5', !compactNav && 'lg:mx-0 lg:flex-col lg:overflow-visible lg:px-0 lg:pb-0')}
+              role="tablist"
+              aria-orientation={compactNav ? 'horizontal' : 'vertical'}
+              onKeyDown={onTabKey}
+            >
+              {SECTIONS.map((x) => {
+                const isActive = active === x.id;
+                const done = x.done?.(draft);
+                return (
+                  // li — faqat joylashuv uchun; tablist'ning bevosita "bolalari" tab tugmalari bo'lishi kerak
+                  <li key={x.id} role="presentation" className="shrink-0">
+                    <button
+                      type="button"
+                      role="tab"
+                      id={`${tabsId}-tab-${x.id}`}
+                      aria-selected={isActive}
+                      aria-controls={`${tabsId}-panel`}
+                      tabIndex={isActive ? 0 : -1}
+                      onClick={() => setActive(x.id)}
+                      className={cn(
+                        'flex w-full items-center gap-2.5 rounded-[10px] border border-transparent px-3 py-2 text-left text-[14px] whitespace-nowrap text-muted-foreground transition-colors outline-none hover:bg-secondary hover:text-foreground focus-visible:ring-3 focus-visible:ring-ring/50',
+                        isActive && 'border-border bg-secondary font-semibold text-foreground',
+                      )}
+                    >
+                      <span className={cn('min-w-0 flex-1 truncate', !compactNav && 'lg:whitespace-normal')}>{x.label}</span>
+                      {errorTabs.has(x.id) ? (
+                        <Info className="size-4 shrink-0 text-[var(--color-error)]" aria-label="xato bor" />
+                      ) : x.done ? (
+                        done ? (
+                          <CheckCircle2 className="size-4 shrink-0 text-[var(--series-4)]" aria-label="to'ldirilgan" />
+                        ) : (
+                          <Circle className="size-4 shrink-0 text-[var(--color-text-faint)] opacity-50" aria-label="to'ldirilmagan" />
+                        )
+                      ) : null}
+                    </button>
+                  </li>
+                );
+              })}
+            </ul>
+          </nav>
+        )}
 
-        <div className="min-w-0" role="tabpanel" id={`${tabsId}-panel`} aria-labelledby={`${tabsId}-tab-${active}`}>
+        <div className="min-w-0" {...(section ? {} : { role: 'tabpanel', id: `${tabsId}-panel`, 'aria-labelledby': `${tabsId}-tab-${active}` })}>
           {active === 'basic' && (
             <Block stacked={stacked} title="Tashkilot ma'lumotlari" description="Nomi, turi va STIR o'zgarishi boshqaruvchi tasdig'idan o'tadi.">
               <Grid>

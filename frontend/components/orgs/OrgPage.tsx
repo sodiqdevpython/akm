@@ -2,8 +2,8 @@
 
 // Bitta AKM sahifasi: birinchi tab — «Pasport» (to'liq kenglikda), qolgan tablarda qo'shimcha ma'lumotlar.
 
-import { useMemo } from 'react';
-import { Archive, ArchiveRestore, Award, ExternalLink, History, KeyRound, MapPin, MoreHorizontal, MoveRight, Pencil, Users } from 'lucide-react';
+import { useMemo, useState } from 'react';
+import { Archive, ArchiveRestore, Award, ExternalLink, History, Images, KeyRound, MapPin, MoreHorizontal, MoveRight, Pencil, Users } from 'lucide-react';
 import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -12,11 +12,12 @@ import { ScoreBadge, StatusBadge } from '@/components/common/badges';
 import { Count, LineTabsList, LineTabsTrigger } from '@/components/common/LineTabs';
 import { Section } from '@/components/common/PageHeader';
 import { EmptyState, ErrorState, PageSkeleton } from '@/components/common/states';
+import { StoredImg } from '@/components/common/StoredImg';
 import { Bar, OrgAvatar } from '@/components/common/visual';
 import { OrgMap } from '@/components/map/OrgMap';
 import { PassportSheet } from '@/components/passport/PassportSheet';
 import { usePassport, usePassportEditor } from '@/components/passport/usePassport';
-import { ProfileEditor } from '@/components/profile/ProfileEditor';
+import { ProfileEditor, SECTIONS, type SectionId } from '@/components/profile/ProfileEditor';
 import { fmtDateTime } from '@/lib/format';
 import { mapLink } from '@/lib/passport';
 import { periodShort } from '@/lib/periods';
@@ -27,6 +28,13 @@ import { useDb } from '@/services/store';
 import type { OrgLinks } from './AreaPassport';
 import { Chip, Crumbs, FullscreenButton, OrgStatusPill, Sigla, type Crumb } from './parts';
 
+/** Profil bo'limlari sahifaning o'z tablari sifatida chiqadi — suratlar va bino ma'lumoti ichkarida yashirinib qolmasin */
+const PROFILE_TABS: SectionId[] = ['photos', 'building', 'basic', 'director', 'address', 'contacts', 'social', 'points'];
+/** hamma tab bitta qatorga sig'ishi uchun qisqa nomlar */
+const SHORT: Partial<Record<SectionId, string>> = { address: 'Manzil', contacts: 'Aloqa', history: "O'zgarishlar" };
+const label = (id: SectionId) => SHORT[id] ?? SECTIONS.find((s) => s.id === id)?.label;
+const isProfileTab = (tab: string): tab is SectionId => SECTIONS.some((s) => s.id === tab);
+
 export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?: boolean; links: OrgLinks; onMove: () => void }) {
   const org = useOrg(id);
   const src = useSource();
@@ -35,6 +43,15 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
   const subs = useAllOrgSubmissions(id);
   const { data: passport, error, reload, replace } = usePassport('organization', id);
   const editor = usePassportEditor(passport, !readOnly && Boolean(passport?.blocks.length), replace, reload);
+  const [tab, setTab] = useState('passport');
+  // profil bo'limi bir marta ochilgach joyida turadi: boshqa tabga o'tilganda saqlanmagan tahrir yo'qolmaydi
+  const [section, setSection] = useState<SectionId | null>(null);
+  const openTab = (next: string) => {
+    setTab(next);
+    if (isProfileTab(next)) setSection(next);
+    // profil yoki bino ma'lumoti boshqa tabda o'zgargan bo'lishi mumkin
+    if (next === 'passport') reload();
+  };
   const orgUsers = users.filter((u) => u.orgId === id);
   const scores = useMemo(
     () => campaigns.filter((c) => subs.some((s) => s.campaignId === c.id)).map((c) => ({ c, r: orgCampaignResult(src, c.id, id) })),
@@ -45,6 +62,7 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
 
   const row = passport?.organizations[0];
   const national = org.level === 'national';
+  const photos = [...org.profile.photos].sort((a, b) => Number(b.isMain) - Number(a.isMain));
   const crumbs: Crumb[] = [{ label: 'Tashkilotlar', href: links.home }];
   if (passport && !national) {
     crumbs.push({ label: passport.region.name, href: links.region(passport.region.id) });
@@ -98,12 +116,16 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
         </div>
       </header>
 
-      {/* profil yoki bino ma'lumoti boshqa tabda o'zgargan bo'lishi mumkin — «Pasport»ga qaytilganda yangilanadi */}
-      <Tabs defaultValue="passport" onValueChange={(v) => v === 'passport' && reload()} className="gap-0">
-        <div className="overflow-x-auto [scrollbar-width:none]">
-          <LineTabsList className="w-max min-w-full">
+      <Tabs value={tab} onValueChange={openTab} className="gap-0">
+        <div className="overflow-x-auto">
+          {/* keng ekranda hamma tab ko'rinadi (sig'masa — ikkinchi qator), telefonda — gorizontal surish */}
+          <LineTabsList className="h-auto! w-max min-w-full [&>button]:h-10 md:w-full md:flex-wrap md:gap-x-5">
             <LineTabsTrigger value="passport">Pasport</LineTabsTrigger>
-            <LineTabsTrigger value="profile">Profil</LineTabsTrigger>
+            {PROFILE_TABS.map((id) => (
+              <LineTabsTrigger key={id} value={id}>
+                {label(id)} {id === 'photos' && <Count n={photos.length} />}
+              </LineTabsTrigger>
+            ))}
             <LineTabsTrigger value="users">
               Foydalanuvchilar <Count n={orgUsers.length} />
             </LineTabsTrigger>
@@ -111,6 +133,7 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
               Hisobotlar tarixi <Count n={subs.length} />
             </LineTabsTrigger>
             <LineTabsTrigger value="scores">Ball</LineTabsTrigger>
+            <LineTabsTrigger value="history">{label('history')}</LineTabsTrigger>
           </LineTabsList>
         </div>
         <TabsContent value="passport" className="mt-5 space-y-5">
@@ -131,6 +154,24 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
                 )}
               </div>
               <PassportSheet passport={passport} editor={editor} />
+              {photos.length > 0 && (
+                <section aria-label="Suratlar" className="rounded-2xl border bg-card p-5 shadow-[var(--shadow-card)]">
+                  <div className="mb-4 flex items-center gap-3">
+                    <Images className="size-5 shrink-0 text-[var(--color-primary-hex)]" />
+                    <h2 className="flex-1 text-[18px] font-semibold tracking-[-0.01em]">Suratlar</h2>
+                    <Button variant="outline" onClick={() => openTab('photos')}>
+                      Barchasi ({photos.length})
+                    </Button>
+                  </div>
+                  <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+                    {photos.slice(0, 4).map((p) => (
+                      <button key={p.id} type="button" onClick={() => openTab('photos')} className="overflow-hidden rounded-xl border outline-none focus-visible:ring-3 focus-visible:ring-ring/50">
+                        <StoredImg src={p.url} alt={p.caption || 'AKM surati'} className="aspect-[4/3] w-full object-cover" />
+                      </button>
+                    ))}
+                  </div>
+                </section>
+              )}
               {row && (row.address || external) && (
                 <section aria-label="Manzil" className="overflow-hidden rounded-2xl border bg-card shadow-[var(--shadow-card)]">
                   <div className="flex flex-wrap items-center gap-3 px-5 py-4">
@@ -153,9 +194,11 @@ export function OrgPage({ id, readOnly, links, onMove }: { id: string; readOnly?
             </>
           )}
         </TabsContent>
-        <TabsContent value="profile" className="mt-5">
-          <ProfileEditor key={org.id} org={org} readOnly={readOnly} bypassModeration />
-        </TabsContent>
+        {section && (
+          <div hidden={tab !== section} role="tabpanel" aria-label={label(section)} className="mt-5">
+            <ProfileEditor key={org.id} org={org} readOnly={readOnly} bypassModeration section={section} onSection={openTab} />
+          </div>
+        )}
         <TabsContent value="users" className="mt-5">
           {orgUsers.length === 0 ? (
             <EmptyState icon={<Users />} title="Foydalanuvchi biriktirilmagan" description="Prototipda foydalanuvchilar demo uchun cheklangan" />
